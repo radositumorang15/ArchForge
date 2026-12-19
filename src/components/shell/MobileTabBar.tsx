@@ -13,11 +13,16 @@ interface MobileTabBarProps {
 export function MobileTabBar({ onOpenDrawer }: MobileTabBarProps) {
   const pathname = usePathname();
 
-  const tabs = [
+  const tabs: Array<{
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+  }> = [
     { label: "Beranda", href: "/dashboard", icon: Home },
     { label: "Materi", href: "/tracks", icon: BookOpen },
     { label: "Latihan", href: "/practice", icon: Code2 },
-    { label: "Jadwal", href: "/schedule", icon: Calendar, badge: "12" },
+    { label: "Review", href: "/review", icon: Calendar },
   ];
 
   return (

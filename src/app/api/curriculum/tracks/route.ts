@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
-import { getTracksFromDb } from "@/lib/curriculum-service";
+import { getAllTracksSummary } from "@/lib/content-store";
+import { getUserLearningSnapshot } from "@/lib/user-data";
 
 export async function GET() {
-  try {
-    const tracks = await getTracksFromDb();
-    return NextResponse.json({ tracks });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
-  }
+  const snapshot = await getUserLearningSnapshot();
+  const tracks = getAllTracksSummary(snapshot.completedLessonIds);
+  return NextResponse.json({ tracks });
 }
-

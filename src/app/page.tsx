@@ -8,12 +8,13 @@ import {
   MessageSquare,
   Sparkles,
   CheckCircle2,
-  Terminal,
-  Zap,
 } from "lucide-react";
-import { TRACKS } from "@/data/curriculum";
+import { getAllTracksSummary, getCurriculumStats } from "@/lib/content-store";
 
 export default function LandingPage() {
+  const tracks = getAllTracksSummary();
+  const stats = getCurriculumStats();
+
   return (
     <div className="min-h-screen w-full relative bg-bg-0 text-white selection:bg-orange-500/30">
       {/* 3D Background */}
@@ -50,16 +51,22 @@ export default function LandingPage() {
 
         <div className="flex items-center gap-4">
           <Link
+            href="/tracks"
+            className="hidden sm:inline text-xs sm:text-sm font-semibold text-white/80 hover:text-white transition"
+          >
+            Kurikulum
+          </Link>
+          <Link
             href="/login"
             className="text-xs sm:text-sm font-semibold text-white/80 hover:text-white transition"
           >
             Masuk
           </Link>
           <Link
-            href="/dashboard"
+            href="/learn/python/a1-dasar/python-var-tipe-01"
             className="px-5 py-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-semibold text-xs sm:text-sm shadow-glow transition flex items-center gap-2"
           >
-            <span>Buka Dashboard</span>
+            <span>Mulai Gratis</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -80,56 +87,60 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-white/70 max-w-xl leading-relaxed">
-              Platform pembelajaran terpadu untuk mendalami <strong>Rust</strong>,{" "}
-              <strong>Python</strong>, <strong>Kotlin</strong>, dan{" "}
-              <strong>Dart/Flutter</strong> dengan simulator beban nyata, editor in-browser,
-              dan pengulangan berjarak (FSRS).
+              Platform belajar interaktif berbahasa Indonesia untuk menguasai{" "}
+              <strong>Python</strong>, <strong>Rust</strong>, <strong>Kotlin</strong>, dan{" "}
+              <strong>Dart/Flutter</strong> dengan editor Python nyata di browser (Pyodide),
+              kanvas simulator arsitektur, dan pengulangan berjarak (FSRS).
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
-                href="/dashboard"
+                href="/tracks/fondasi"
                 className="px-7 py-3 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-bold text-sm shadow-glow transition flex items-center gap-2"
               >
-                <span>Mulai Belajar Sekarang</span>
+                <span>Mulai dari Nol</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/system-design"
+                href="/practice"
                 className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 backdrop-blur transition flex items-center gap-2"
               >
-                <Cpu className="w-4 h-4 text-orange-400" />
-                <span>Coba Simulator Beban</span>
+                <Code2 className="w-4 h-4 text-orange-400" />
+                <span>Coba Bank Soal DSA</span>
               </Link>
             </div>
 
-            {/* Value Checkmarks */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-6 border-t border-white/10 text-xs text-white/70">
+            {/* Real Stats */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10 text-xs text-white/75">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-green-400" />
-                <span>Tanpa Install Compiler</span>
+                <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <span>{stats.tracks} Track • {stats.modules} Modul</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-green-400" />
-                <span>Simulator 100K RPS</span>
+                <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <span>{stats.lessons} Materi Lengkap</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-green-400" />
-                <span>PostgreSQL di Neon</span>
+                <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <span>{stats.exercises} Soal Interaktif</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <span>{stats.scenarios} Skenario SD</span>
               </div>
             </div>
           </div>
 
-          {/* Right 3D Visual Cards Showcase */}
+          {/* Right Track Showcase */}
           <div className="lg:col-span-5 relative">
             <div className="relative p-6 rounded-shell glass-shell border border-white/20 shadow-2xl space-y-4">
               <div className="flex items-center justify-between text-xs text-white/60">
                 <span className="font-semibold text-orange-400">Jalur Belajar Terkurasi</span>
-                <span>10 Track Tersedia</span>
+                <span>{stats.tracks} Track Tersedia</span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                {TRACKS.slice(0, 4).map((trk) => (
+                {tracks.slice(0, 4).map((trk) => (
                   <Link
                     key={trk.id}
                     href={`/tracks/${trk.slug}`}
@@ -146,10 +157,10 @@ export default function LandingPage() {
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white group-hover:text-orange-400 transition truncate">
-                        {trk.title.split(" ")[0]}
+                        Track {trk.code}
                       </div>
-                      <div className="text-[10px] text-white/50">
-                        {trk.lessonsCount} Lesson
+                      <div className="text-[10px] text-white/60 truncate max-w-[130px]">
+                        {trk.lessonsCount} Lesson • {trk.exercisesCount} Soal
                       </div>
                     </div>
                   </Link>
@@ -157,10 +168,10 @@ export default function LandingPage() {
               </div>
 
               <div className="p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 text-xs text-orange-300 flex items-center justify-between">
-                <span>Siap mencoba simulator System Design?</span>
+                <span>Siap merancang arsitektur di kanvas?</span>
                 <Link
                   href="/system-design"
-                  className="font-bold underline text-white hover:text-orange-200"
+                  className="font-bold underline text-white hover:text-orange-200 whitespace-nowrap ml-2"
                 >
                   Buka &rarr;
                 </Link>
@@ -176,11 +187,10 @@ export default function LandingPage() {
               <Code2 className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-white">
-              Editor & Runner Interaktif
+              Pyodide Nyata & 6 Tipe Soal
             </h3>
-            <p className="text-xs text-white/60 leading-relaxed">
-              Eksekusi kode Python via Pyodide Web Worker di browser dan kompilasi Rust
-              dengan visualisasi kepemilikan memori dan diagnostik error yang ramah.
+            <p className="text-xs text-white/65 leading-relaxed">
+              Jalankan kode Python asli langsung di browser lewat Web Worker (Pyodide) lengkap dengan tes visible + hidden, ditambah kuis MCQ, isi rumpang, Parsons, dan prediksi UI.
             </p>
           </div>
 
@@ -189,11 +199,10 @@ export default function LandingPage() {
               <Cpu className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-white">
-              Simulator Beban & Injeksi Kegagalan
+              Kanvas Simulator React Flow
             </h3>
-            <p className="text-xs text-white/60 leading-relaxed">
-              Bukan diagram statis. Drag & drop komponen Load Balancer, Redis Cache, DB
-              Primary, dan simulasikan lonjakan traffic 100K RPS serta kegagalan node.
+            <p className="text-xs text-white/65 leading-relaxed">
+              Seret node Load Balancer, Redis Cache, DB Primary/Replica, Queue, dan hubungkan jalurnya. Uji lonjakan trafik 10×, cold cache, matikan node, lalu simpan Mini-ADR.
             </p>
           </div>
 
@@ -202,11 +211,10 @@ export default function LandingPage() {
               <MessageSquare className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-white">
-              Ruang Interview & Transkrip Real-time
+              FSRS & Ruang Interview
             </h3>
-            <p className="text-xs text-white/60 leading-relaxed">
-              Latihan wawancara terstruktur dengan 4 fase: Klarifikasi masalah, Desain
-              arsitektur, Live Coding, dan Analisis Kompleksitas Big-O.
+            <p className="text-xs text-white/65 leading-relaxed">
+              Soal yang salah otomatis dijadwalkan ulang dengan algoritma FSRS (ts-fsrs). Latih komunikasi interview terstruktur dengan riwayat tersimpan di Neon PostgreSQL.
             </p>
           </div>
         </div>
@@ -214,4 +222,3 @@ export default function LandingPage() {
     </div>
   );
 }
-

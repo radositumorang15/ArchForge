@@ -1,272 +1,491 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
-  Play,
-  RotateCcw,
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  addEdge,
+  useNodesState,
+  useEdgesState,
+  Handle,
+  Position,
+  type Node,
+  type Edge,
+  type Connection,
+  type NodeProps,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import {
   Zap,
   AlertTriangle,
-  Server,
-  Layers,
-  Database,
-  HardDrive,
-  Cpu,
-  ArrowRight,
-  Plus,
   CheckCircle2,
   FileText,
   X,
-  TrendingUp,
-  DollarSign,
   Activity,
-  Sliders,
   ChevronDown,
-  Sparkles,
-  Flame,
+  Save,
+  Trash2,
+  Layers,
+  Power,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { RawSdScenario } from "@/lib/content-store";
+import { RAW_SD_SCENARIOS } from "@/lib/content-store";
 
-interface SDNode {
-  id: string;
-  type: "lb" | "api" | "cache" | "db_primary" | "queue";
-  name: string;
-  sprite: string;
-  x: number;
-  y: number;
+type ComponentKind =
+  | "client"
+  | "dns"
+  | "cdn"
+  | "lb"
+  | "gateway"
+  | "rate_limiter"
+  | "api"
+  | "cache"
+  | "db_primary"
+  | "db_replica"
+  | "queue"
+  | "worker"
+  | "object_storage";
+
+interface ArchNodeData extends Record<string, unknown> {
+  label: string;
+  kind: ComponentKind;
   capacityRps: number;
-  status: "healthy" | "overloaded" | "down";
-  latencyMs: number;
+  baseLatencyMs: number;
+  cost: number;
+  instances: number;
+  down?: boolean;
+  loadRps?: number;
+  overloaded?: boolean;
+  onToggleDown?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
-interface ScenarioData {
-  id: string;
-  scenarioNumber: number;
-  title: string;
-  level: string;
-  briefMarkdown: string;
-  functionalReqs: string[];
-  nonFunctionalReqs: {
-    targetRps: number;
-    maxP95Ms: number;
-    availability: string;
-    maxCostUnits: number;
+const NODE_CATALOG: Array<{
+  kind: ComponentKind;
+  label: string;
+  capacityRps: number;
+  baseLatencyMs: number;
+  cost: number;
+  badgeColor: string;
+}> = [
+  { kind: "client", label: "Client", capacityRps: 999999, baseLatencyMs: 0, cost: 0, badgeColor: "bg-slate-600" },
+  { kind: "cdn", label: "CDN", capacityRps: 200000, baseLatencyMs: 8, cost: 25, badgeColor: "bg-sky-600" },
+  { kind: "lb", label: "Load Balancer", capacityRps: 80000, baseLatencyMs: 3, cost: 20, badgeColor: "bg-indigo-600" },
+  { kind: "rate_limiter", label: "Rate Limiter", capacityRps: 100000, baseLatencyMs: 2, cost: 15, badgeColor: "bg-amber-600" },
+  { kind: "api", label: "API Server", capacityRps: 12000, baseLatencyMs: 18, cost: 30, badgeColor: "bg-orange-600" },
+  { kind: "cache", label: "Cache (Redis)", capacityRps: 60000, baseLatencyMs: 3, cost: 35, badgeColor: "bg-rose-600" },
+  { kind: "db_primary", label: "DB Primary", capacityRps: 4500, baseLatencyMs: 35, cost: 60, badgeColor: "bg-emerald-700" },
+  { kind: "db_replica", label: "DB Replica", capacityRps: 8000, baseLatencyMs: 22, cost: 40, badgeColor: "bg-teal-600" },
+  { kind: "queue", label: "Message Queue", capacityRps: 50000, baseLatencyMs: 6, cost: 25, badgeColor: "bg-purple-600" },
+  { kind: "worker", label: "Worker", capacityRps: 10000, baseLatencyMs: 25, cost: 20, badgeColor: "bg-fuchsia-600" },
+  { kind: "object_storage", label: "Object Storage", capacityRps: 40000, baseLatencyMs: 40, cost: 15, badgeColor: "bg-cyan-700" },
+];
+
+const COLOR_MAP = Object.fromEntries(NODE_CATALOG.map((c) => [c.kind, c.badgeColor]));
+
+function ArchNode({ id, data }: NodeProps<Node<ArchNodeData>>) {
+  const isDown = Boolean(data.down);
+  const overloaded = Boolean(data.overloaded);
+  const load = Math.round(data.loadRps || 0);
+  const totalCap = data.capacityRps * (data.instances || 1);
+  const util = totalCap > 0 && data.kind !== "client" ? Math.min(200, Math.round((load / totalCap) * 100)) : 0;
+
+  return (
+    <div
+      className={cn(
+        "min-w-[156px] rounded-xl border-2 px-3 py-2.5 shadow-lg transition-all text-white",
+        isDown
+          ? "bg-red-950/95 border-red-500 opacity-75"
+          : overloaded
+          ? "bg-amber-950/95 border-amber-400"
+          : "bg-[#221D18] border-white/20 hover:border-orange-400"
+      )}
+    >
+      <Handle type="target" position={Position.Left} className="!bg-orange-400 !w-2.5 !h-2.5" />
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <span className={cn("text-[9px] font-bold uppercase px-1.5 py-0.5 rounded text-white", COLOR_MAP[data.kind] || "bg-slate-600")}>
+          {data.kind.replace("_", " ")}
+        </span>
+        <div className="flex items-center gap-1">
+          {data.kind !== "client" && data.onToggleDown && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                data.onToggleDown?.(id);
+              }}
+              title={isDown ? "Hidupkan node" : "Matikan node (Chaos)"}
+              className="p-0.5 rounded hover:bg-white/15 text-white/70 hover:text-white"
+            >
+              <Power className={cn("w-3 h-3", isDown ? "text-red-400" : "text-green-400")} />
+            </button>
+          )}
+          {data.kind !== "client" && data.onDelete && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                data.onDelete?.(id);
+              }}
+              title="Hapus node"
+              className="p-0.5 rounded hover:bg-white/15 text-white/50 hover:text-red-300"
+            >
+              <Trash2 className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="text-xs font-bold truncate">{data.label}</div>
+      {data.kind !== "client" && (
+        <div className="mt-1.5 space-y-1 text-[10px] font-mono text-white/75">
+          <div className="flex justify-between">
+            <span>{isDown ? "DOWN" : `${load.toLocaleString()} rps`}</span>
+            <span>{isDown ? "—" : `${util}%`}</span>
+          </div>
+          <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className={cn(
+                "h-full transition-all",
+                isDown ? "bg-red-500" : util > 100 ? "bg-red-400" : util > 75 ? "bg-amber-400" : "bg-emerald-400"
+              )}
+              style={{ width: `${Math.min(100, util)}%` }}
+            />
+          </div>
+        </div>
+      )}
+      <Handle type="source" position={Position.Right} className="!bg-orange-400 !w-2.5 !h-2.5" />
+    </div>
+  );
+}
+
+const nodeTypes = { archNode: ArchNode };
+
+function createDefaultGraph(): { nodes: Node<ArchNodeData>[]; edges: Edge[] } {
+  return {
+    nodes: [
+      { id: "n-client", type: "archNode", position: { x: 20, y: 150 }, data: { label: "Client / Browser", kind: "client", capacityRps: 999999, baseLatencyMs: 0, cost: 0, instances: 1 } },
+      { id: "n-lb", type: "archNode", position: { x: 220, y: 150 }, data: { label: "Load Balancer", kind: "lb", capacityRps: 80000, baseLatencyMs: 3, cost: 20, instances: 1 } },
+      { id: "n-api", type: "archNode", position: { x: 430, y: 150 }, data: { label: "API Server", kind: "api", capacityRps: 12000, baseLatencyMs: 18, cost: 30, instances: 1 } },
+      { id: "n-cache", type: "archNode", position: { x: 650, y: 70 }, data: { label: "Cache Redis", kind: "cache", capacityRps: 60000, baseLatencyMs: 3, cost: 35, instances: 1 } },
+      { id: "n-db", type: "archNode", position: { x: 650, y: 230 }, data: { label: "DB Primary", kind: "db_primary", capacityRps: 4500, baseLatencyMs: 35, cost: 60, instances: 1 } },
+    ],
+    edges: [
+      { id: "e-c-lb", source: "n-client", target: "n-lb", animated: true },
+      { id: "e-lb-api", source: "n-lb", target: "n-api", animated: true },
+      { id: "e-api-cache", source: "n-api", target: "n-cache", animated: true },
+      { id: "e-api-db", source: "n-api", target: "n-db", animated: true },
+    ],
   };
-  chaosEvents: Array<{
-    tick: number;
-    kind: string;
-    targetNode: string;
-    detail: string;
-  }>;
-  rubricRules: Array<{
-    ruleId: string;
-    weight: number;
-    checkDescription: string;
-    failFeedback: string;
-  }>;
-  adrPrompts: string[];
 }
 
-export function SystemDesignSimulator() {
-  const [scenarios, setScenarios] = useState<ScenarioData[]>([]);
-  const [selectedScenarioIndex, setSelectedScenarioIndex] = useState<number>(0);
-  const [scenarioDropdownOpen, setScenarioDropdownOpen] = useState(false);
+interface SystemDesignSimulatorProps {
+  initialScenarioId?: string;
+}
 
-  const [nodes, setNodes] = useState<SDNode[]>([
-    {
-      id: "node-lb-1",
-      type: "lb",
-      name: "Load Balancer NGINX",
-      sprite: "/assets/3d/node/node-load-balancer.webp",
-      x: 60,
-      y: 120,
-      capacityRps: 50000,
-      status: "healthy",
-      latencyMs: 2,
-    },
-    {
-      id: "node-api-1",
-      type: "api",
-      name: "API Server Cluster (Rust/Axum)",
-      sprite: "/assets/3d/node/node-api-server.webp",
-      x: 240,
-      y: 80,
-      capacityRps: 20000,
-      status: "healthy",
-      latencyMs: 15,
-    },
-    {
-      id: "node-cache-1",
-      type: "cache",
-      name: "Cache Redis Cluster",
-      sprite: "/assets/3d/node/node-cache.webp",
-      x: 440,
-      y: 40,
-      capacityRps: 60000,
-      status: "healthy",
-      latencyMs: 3,
-    },
-    {
-      id: "node-db-1",
-      type: "db_primary",
-      name: "Neon PostgreSQL Primary",
-      sprite: "/assets/3d/node/node-db-primary.webp",
-      x: 440,
-      y: 180,
-      capacityRps: 8000,
-      status: "healthy",
-      latencyMs: 45,
-    },
-    {
-      id: "node-queue-1",
-      type: "queue",
-      name: "Event Queue (Kafka)",
-      sprite: "/assets/3d/node/node-queue.webp",
-      x: 240,
-      y: 220,
-      capacityRps: 30000,
-      status: "healthy",
-      latencyMs: 8,
-    },
-  ]);
-
-  const [rps, setRps] = useState<number>(15000);
-  const [isSimulating, setIsSimulating] = useState<boolean>(false);
-  const [spikeActive, setSpikeActive] = useState<boolean>(false);
-  const [adrDrawerOpen, setAdrDrawerOpen] = useState<boolean>(false);
-  const [adrNotes, setAdrNotes] = useState<string>(
-    "Kami memilih Cache-Aside dengan Redis di depan PostgreSQL untuk menahan 90% query read URL shortener. Load Balancer membagi traffic secara seimbang."
+export function SystemDesignSimulator({ initialScenarioId }: SystemDesignSimulatorProps) {
+  const scenarios: RawSdScenario[] = RAW_SD_SCENARIOS;
+  const initialIdx = Math.max(
+    0,
+    initialScenarioId
+      ? scenarios.findIndex((s) => s.id === initialScenarioId)
+      : 0
   );
 
-  // Fetch all 8 scenarios from Neon DB
+  const [selectedScenarioIndex, setSelectedScenarioIndex] = useState(initialIdx);
+  const [scenarioDropdownOpen, setScenarioDropdownOpen] = useState(false);
+
+  const defaultGraph = useMemo(() => createDefaultGraph(), []);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node<ArchNodeData>>(defaultGraph.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(defaultGraph.edges);
+
+  const activeScenario = scenarios[selectedScenarioIndex] || scenarios[0];
+  const baseTargetRps = activeScenario?.trafficProfile?.[0]?.rps || 1000;
+
+  const [rps, setRps] = useState<number>(baseTargetRps);
+  const [spikeActive, setSpikeActive] = useState(false);
+  const [coldCache, setColdCache] = useState(false);
+  const [adrDrawerOpen, setAdrDrawerOpen] = useState(false);
+  const [adrNotes, setAdrNotes] = useState("");
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
-    async function loadScenarios() {
-      try {
-        const res = await fetch("/api/curriculum/scenarios");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.scenarios && data.scenarios.length > 0) {
-            setScenarios(data.scenarios);
-          }
+    setRps(activeScenario?.trafficProfile?.[0]?.rps || 1000);
+    setSpikeActive(false);
+    setColdCache(false);
+    setSaveMessage(null);
+  }, [activeScenario]);
+
+  const onConnect = useCallback(
+    (connection: Connection) =>
+      setEdges((eds) => addEdge({ ...connection, animated: true }, eds)),
+    [setEdges]
+  );
+
+  const handleToggleDown = useCallback(
+    (id: string) => {
+      setNodes((nds) =>
+        nds.map((n) =>
+          n.id === id ? { ...n, data: { ...n.data, down: !n.data.down } } : n
+        )
+      );
+    },
+    [setNodes]
+  );
+
+  const handleDeleteNode = useCallback(
+    (id: string) => {
+      setNodes((nds) => nds.filter((n) => n.id !== id));
+      setEdges((eds) => eds.filter((e) => e.source !== id && e.target !== id));
+    },
+    [setNodes, setEdges]
+  );
+
+  const handleAddNode = (item: (typeof NODE_CATALOG)[number]) => {
+    const newId = `n-${item.kind}-${Date.now().toString(36)}`;
+    const newNode: Node<ArchNodeData> = {
+      id: newId,
+      type: "archNode",
+      position: { x: 260 + Math.round(Math.random() * 240), y: 60 + Math.round(Math.random() * 220) },
+      data: {
+        label: item.label,
+        kind: item.kind,
+        capacityRps: item.capacityRps,
+        baseLatencyMs: item.baseLatencyMs,
+        cost: item.cost,
+        instances: 1,
+        down: false,
+      },
+    };
+    setNodes((nds) => [...nds, newNode]);
+  };
+
+  // Real graph-based load propagation & bottleneck/SPOF simulation
+  const sim = useMemo(() => {
+    const effectiveRps = spikeActive ? rps * 10 : rps;
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    const outMap = new Map<string, string[]>();
+    for (const e of edges) {
+      if (!outMap.has(e.source)) outMap.set(e.source, []);
+      outMap.get(e.source)!.push(e.target);
+    }
+
+    const loads = new Map<string, number>();
+    const visited = new Set<string>();
+    const clientNodes = nodes.filter((n) => n.data.kind === "client");
+    const queue: Array<{ id: string; rps: number }> = clientNodes.map((c) => ({
+      id: c.id,
+      rps: effectiveRps / Math.max(1, clientNodes.length),
+    }));
+
+    const hasHealthyCache = nodes.some((n) => n.data.kind === "cache" && !n.data.down);
+    const cacheHitRate = hasHealthyCache ? (coldCache ? 0.15 : 0.85) : 0;
+
+    while (queue.length > 0) {
+      const { id, rps: incoming } = queue.shift()!;
+      if (visited.has(id) && incoming < 1) continue;
+      const node = nodeMap.get(id);
+      if (!node || node.data.down) continue;
+      visited.add(id);
+
+      loads.set(id, (loads.get(id) || 0) + incoming);
+      const targets = (outMap.get(id) || []).filter((tid) => {
+        const tn = nodeMap.get(tid);
+        return tn && !tn.data.down;
+      });
+      if (targets.length === 0) continue;
+
+      const cacheTargets = targets.filter((tid) => nodeMap.get(tid)?.data.kind === "cache");
+      const dbTargets = targets.filter((tid) =>
+        ["db_primary", "db_replica"].includes(String(nodeMap.get(tid)?.data.kind))
+      );
+
+      if (cacheTargets.length > 0 && dbTargets.length > 0) {
+        const toCache = incoming;
+        const toDb = incoming * (1 - cacheHitRate);
+        const others = targets.filter((tid) => !cacheTargets.includes(tid) && !dbTargets.includes(tid));
+
+        for (const tid of cacheTargets) {
+          queue.push({ id: tid, rps: toCache / cacheTargets.length });
         }
-      } catch (err) {
-        console.error("Failed to load scenarios from DB:", err);
+        for (const tid of dbTargets) {
+          queue.push({ id: tid, rps: toDb / dbTargets.length });
+        }
+        for (const tid of others) {
+          queue.push({ id: tid, rps: (incoming * 0.25) / others.length });
+        }
+      } else {
+        const split = incoming / targets.length;
+        for (const tid of targets) {
+          queue.push({ id: tid, rps: split });
+        }
       }
     }
-    loadScenarios();
-  }, []);
 
-  const activeScenario =
-    scenarios[selectedScenarioIndex] || {
-      id: "sd-scenario-1",
-      scenarioNumber: 1,
-      title: "URL Shortener Berkinerja Tinggi (Bitly-scale)",
-      level: "intermediate",
-      briefMarkdown:
-        "Rancang layanan pemendek URL dengan target 100K RPS puncak, latensi p95 < 50ms, dan ketersediaan 99.99%.",
-      functionalReqs: [
-        "Generate short URL 7-karakter Base62",
-        "Redirection 301/302 latensi rendah",
-        "Custom alias dan expired link",
-        "Agregasi analytics kunjungan",
-      ],
-      nonFunctionalReqs: {
-        targetRps: 100000,
-        maxP95Ms: 50,
-        availability: "99.99%",
-        maxCostUnits: 300,
-      },
-      chaosEvents: [
-        {
-          tick: 15,
-          kind: "traffic_spike_10x",
-          targetNode: "node-lb-1",
-          detail: "Lonjakan trafik viral 10x (Spike)",
-        },
-        {
-          tick: 30,
-          kind: "kill_node",
-          targetNode: "node-cache-1",
-          detail: "Cache Redis mengalami crash OOM",
-        },
-      ],
-      rubricRules: [
-        {
-          ruleId: "r1",
-          weight: 40,
-          checkDescription: "Kapasitas cache mampu menahan minimal 85% read traffic",
-          failFeedback: "Tambahkan cluster cache untuk melindungi primary database",
-        },
-      ],
-      adrPrompts: [
-        "Mengapa memilih Base62 dibanding UUIDv4?",
-        "Trade-off HTTP 301 vs 302 untuk analytics tracking",
-      ],
-    };
+    let p95Ms = 10;
+    let errorRate = 0;
+    let totalCost = 0;
+    const overloadedNames: string[] = [];
 
-  // Calculated metrics
-  const currentLoad = spikeActive ? rps * 10 : rps;
-  const dbCapacity = 8000;
-  const cacheHitRatio = nodes.some((n) => n.type === "cache" && n.status === "healthy") ? 0.88 : 0.05;
-  const dbLoad = currentLoad * (1 - cacheHitRatio);
-  const isDbOverloaded = dbLoad > dbCapacity;
-  const p95Latency = isDbOverloaded ? 480 : Math.round(18 + currentLoad / 2500);
-  const errorRate = isDbOverloaded ? 12.4 : 0.02;
-  const monthlyCost = Math.round(120 + currentLoad * 0.008);
+    for (const n of nodes) {
+      totalCost += n.data.cost * (n.data.instances || 1);
+      if (n.data.kind === "client" || n.data.down) continue;
+      const load = loads.get(n.id) || 0;
+      const cap = n.data.capacityRps * (n.data.instances || 1);
+      const ratio = cap > 0 ? load / cap : 0;
 
-  const handleToggleSpike = () => {
-    setSpikeActive(!spikeActive);
-  };
+      if (load > 0) {
+        p95Ms += n.data.baseLatencyMs * (ratio > 1 ? 1 + (ratio - 1) * 4 : 1 + ratio * 0.5);
+      }
+      if (ratio > 1) {
+        overloadedNames.push(n.data.label);
+        errorRate = Math.max(errorRate, Math.min(95, Math.round(((ratio - 1) / ratio) * 1000) / 10));
+      }
+    }
 
-  const handleKillNode = (id: string) => {
-    setNodes(
-      nodes.map((n) =>
-        n.id === id ? { ...n, status: n.status === "down" ? "healthy" : "down" } : n
-      )
+    const healthyApiCount = nodes.filter((n) => n.data.kind === "api" && !n.data.down).length;
+    const hasReplica = nodes.some((n) => n.data.kind === "db_replica" && !n.data.down);
+    const hasLb = nodes.some((n) => n.data.kind === "lb" && !n.data.down);
+    const hasQueue = nodes.some((n) => n.data.kind === "queue" && !n.data.down);
+    const reachedAnyDb = nodes.some(
+      (n) => (n.data.kind === "db_primary" || n.data.kind === "db_replica") && (loads.get(n.id) || 0) > 0
     );
+
+    if (!reachedAnyDb && effectiveRps > 0) {
+      errorRate = 100;
+    }
+
+    // Score calculation (deterministic rules)
+    const checks = [
+      { label: "Jalur Client → API → DB terhubung aktif", ok: reachedAnyDb, weight: 25 },
+      { label: "Load Balancer tersedia di jalur masuk", ok: hasLb, weight: 15 },
+      { label: "Strategi Caching (Redis/CDN) aktif", ok: hasHealthyCache, weight: 20 },
+      { label: "Tidak ada overload pada RPS aktif", ok: overloadedNames.length === 0 && errorRate < 1, weight: 20 },
+      { label: "Redundansi (≥2 API atau DB Replica)", ok: healthyApiCount >= 2 || hasReplica, weight: 10 },
+      { label: "Mini-ADR berisi alasan trade-off", ok: adrNotes.trim().length >= 30, weight: 10 },
+    ];
+    const score = checks.reduce((sum, c) => sum + (c.ok ? c.weight : 0), 0);
+
+    return {
+      effectiveRps,
+      loads,
+      p95Ms: Math.round(p95Ms),
+      errorRate,
+      cacheHitRate: Math.round(cacheHitRate * 100),
+      totalCost,
+      overloadedNames,
+      checks,
+      score,
+      hasQueue,
+      reachedAnyDb,
+    };
+  }, [nodes, edges, rps, spikeActive, coldCache, adrNotes]);
+
+  const renderedNodes = useMemo(
+    () =>
+      nodes.map((n) => {
+        const load = sim.loads.get(n.id) || 0;
+        const cap = n.data.capacityRps * (n.data.instances || 1);
+        return {
+          ...n,
+          data: {
+            ...n.data,
+            loadRps: load,
+            overloaded: !n.data.down && n.data.kind !== "client" && load > cap,
+            onToggleDown: handleToggleDown,
+            onDelete: handleDeleteNode,
+          },
+        };
+      }),
+    [nodes, sim.loads, handleToggleDown, handleDeleteNode]
+  );
+
+  const handleSaveAttempt = async () => {
+    setSaving(true);
+    setSaveMessage(null);
+    try {
+      const res = await fetch("/api/sd/attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scenarioId: activeScenario.id,
+          graph: {
+            nodes: nodes.map(({ id, position, data }) => ({
+              id,
+              position,
+              label: data.label,
+              kind: data.kind,
+              down: data.down,
+            })),
+            edges: edges.map(({ id, source, target }) => ({ id, source, target })),
+          },
+          adrNotes,
+          simResult: {
+            effectiveRps: sim.effectiveRps,
+            p95Ms: sim.p95Ms,
+            errorRate: sim.errorRate,
+            cacheHitRate: sim.cacheHitRate,
+            totalCost: sim.totalCost,
+          },
+          score: sim.score,
+          rubric: sim.checks,
+        }),
+      });
+      if (res.ok) {
+        setSaveMessage("Tersimpan ke database!");
+      } else {
+        const d = await res.json().catch(() => ({}));
+        setSaveMessage(d.error || "Login diperlukan untuk menyimpan ke DB.");
+      }
+    } catch {
+      setSaveMessage("Gagal menyimpan (offline).");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const addNode = (type: SDNode["type"], name: string, sprite: string, cap: number) => {
-    const newNode: SDNode = {
-      id: `node-${Date.now()}`,
-      type,
-      name,
-      sprite,
-      x: 100 + Math.random() * 300,
-      y: 80 + Math.random() * 150,
-      capacityRps: cap,
-      status: "healthy",
-      latencyMs: 10,
-    };
-    setNodes([...nodes, newNode]);
+  const handleResetGraph = () => {
+    const fresh = createDefaultGraph();
+    setNodes(fresh.nodes);
+    setEdges(fresh.edges);
+    setSpikeActive(false);
+    setColdCache(false);
   };
 
   return (
     <div className="space-y-4">
-      {/* Top Scenario Selector Bar */}
+      {/* Header Scenario Picker */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-card bg-surface-50 border border-line">
         <div className="relative">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => setScenarioDropdownOpen(!scenarioDropdownOpen)}
-              className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 text-xs font-bold uppercase tracking-wider transition border border-orange-500/30"
+              className="flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 text-xs font-bold uppercase tracking-wider transition border border-orange-500/30"
             >
-              <span>Skenario {activeScenario.scenarioNumber}</span>
+              <span>Skenario #{activeScenario.order}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
-            <h2 className="text-base font-bold text-ink-900">{activeScenario.title}</h2>
+            <h2 className="text-base sm:text-lg font-bold text-ink-900">{activeScenario.title}</h2>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-200 text-ink-700 capitalize">
+              {activeScenario.level}
+            </span>
           </div>
-          <p className="text-xs text-ink-500 mt-1 max-w-2xl">{activeScenario.briefMarkdown}</p>
+          <p className="text-xs text-ink-500 mt-1 max-w-2xl">{activeScenario.story}</p>
 
-          {/* Scenario Selection Dropdown */}
           {scenarioDropdownOpen && (
-            <div className="absolute left-0 top-full mt-2 w-80 sm:w-96 rounded-xl bg-white border border-line shadow-2xl p-2 z-50 animate-in fade-in space-y-1">
+            <div className="absolute left-0 top-full mt-2 w-80 sm:w-96 rounded-xl bg-white border border-line shadow-2xl p-2 z-50 space-y-1">
               <div className="text-[11px] font-bold text-ink-400 px-2 py-1 uppercase tracking-wider">
-                Pilih Skenario Simulator ({scenarios.length || 8} Skenario di Neon DB):
+                Pilih Skenario ({scenarios.length} Tersedia):
               </div>
               {scenarios.map((sc, idx) => (
                 <button
                   key={sc.id}
+                  type="button"
                   onClick={() => {
                     setSelectedScenarioIndex(idx);
                     setScenarioDropdownOpen(false);
@@ -278,50 +497,51 @@ export function SystemDesignSimulator() {
                       : "hover:bg-surface-100 text-ink-700"
                   )}
                 >
-                  <div className="truncate">
-                    <span className="font-mono text-ink-500 mr-1.5">#{sc.scenarioNumber}</span>
-                    <span>{sc.title}</span>
-                  </div>
-                  <span className="text-[10px] uppercase font-semibold text-ink-400 ml-2">
-                    {sc.level}
+                  <span className="truncate">
+                    <span className="font-mono text-ink-400 mr-1.5">#{sc.order}</span>
+                    {sc.title}
                   </span>
+                  <span className="text-[10px] uppercase text-ink-400 ml-2">{sc.level}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleResetGraph}
+            className="px-3 py-1.5 rounded-full bg-white border border-line hover:border-orange-400 text-xs font-semibold text-ink-700 inline-flex items-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reset Kanvas
+          </button>
           <a
             href="/tracks/system-design"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 border border-orange-500/30 text-xs font-semibold shadow-xs transition"
+            className="px-3 py-1.5 rounded-full bg-orange-500/10 hover:bg-orange-500/20 text-orange-700 border border-orange-500/30 text-xs font-semibold inline-flex items-center gap-1.5"
           >
-            <Layers className="w-3.5 h-3.5 text-orange-500" />
-            <span>Materi Teori Track F (10 Modul)</span>
+            <Layers className="w-3.5 h-3.5" /> Materi Track F
           </a>
-
           <button
+            type="button"
             onClick={() => setAdrDrawerOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-ink-700 border border-line hover:border-orange-500 text-xs font-semibold shadow-sm transition"
+            className="px-3 py-1.5 rounded-full bg-ink-900 hover:bg-black text-white text-xs font-semibold inline-flex items-center gap-1.5"
           >
-            <FileText className="w-3.5 h-3.5 text-orange-500" />
-            <span>Mini-ADR ({adrNotes ? "Tercatat" : "Kosong"})</span>
+            <FileText className="w-3.5 h-3.5 text-orange-400" />
+            <span>Mini-ADR & Simpan</span>
           </button>
         </div>
       </div>
 
-      {/* Functional & Non-Functional Requirements Chips */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-xl bg-surface-50 border border-line text-xs">
+      {/* Requirements strip */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-xl bg-surface-50 border border-line text-xs">
         <div>
           <span className="font-bold text-ink-800 text-[11px] uppercase tracking-wider block mb-1.5">
             Kebutuhan Fungsional:
           </span>
           <div className="flex flex-wrap gap-1.5">
-            {activeScenario.functionalReqs?.map((req, rIdx) => (
-              <span
-                key={rIdx}
-                className="px-2 py-0.5 rounded bg-white border border-line text-[11px] text-ink-700"
-              >
+            {activeScenario.functional.map((req, i) => (
+              <span key={i} className="px-2 py-0.5 rounded bg-white border border-line text-[11px] text-ink-700">
                 ✓ {req}
               </span>
             ))}
@@ -329,297 +549,189 @@ export function SystemDesignSimulator() {
         </div>
         <div>
           <span className="font-bold text-ink-800 text-[11px] uppercase tracking-wider block mb-1.5">
-            Kebutuhan Non-Fungsional (SLO):
+            Estimasi Cepat (Back-of-Envelope):
           </span>
-          <div className="flex flex-wrap gap-2 text-[11px]">
-            <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-700 font-mono font-bold">
-              Target RPS: {activeScenario.nonFunctionalReqs?.targetRps?.toLocaleString() || "100,000"}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-700 font-mono font-bold">
-              Max p95: {activeScenario.nonFunctionalReqs?.maxP95Ms || 50}ms
-            </span>
-            <span className="px-2 py-0.5 rounded bg-green-500/10 text-green-700 font-mono font-bold">
-              Ketersediaan: {activeScenario.nonFunctionalReqs?.availability || "99.99%"}
-            </span>
+          <div className="flex flex-wrap gap-1.5 text-[11px]">
+            {Object.entries(activeScenario.estimation || {}).map(([k, v]) => (
+              <span key={k} className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-800 font-mono font-semibold">
+                {k}: {v}
+              </span>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Simulator Workspace Grid */}
+      {/* Main Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Component Palette (Left 2 cols on desktop) */}
-        <div className="lg:col-span-2 bg-surface-50 p-3 rounded-card border border-line space-y-2 select-none">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-2">
-            Palet Komponen
+        {/* Palette */}
+        <div className="lg:col-span-2 bg-surface-50 p-3 rounded-card border border-line space-y-1.5 max-h-[480px] overflow-y-auto">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-ink-500 mb-1">
+            Tambah Node
           </div>
-          <button
-            onClick={() =>
-              addNode("lb", "Load Balancer", "/assets/3d/node/node-load-balancer.webp", 50000)
-            }
-            className="w-full flex items-center gap-2 p-2 rounded-xl bg-white border border-line hover:border-orange-500/50 hover:shadow-sm text-xs font-medium text-ink-800 transition text-left"
-          >
-            <Image
-              src="/assets/3d/node/node-load-balancer.webp"
-              alt="LB"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
-            <span>+ Load Balancer</span>
-          </button>
-
-          <button
-            onClick={() =>
-              addNode("api", "API Server", "/assets/3d/node/node-api-server.webp", 20000)
-            }
-            className="w-full flex items-center gap-2 p-2 rounded-xl bg-white border border-line hover:border-orange-500/50 hover:shadow-sm text-xs font-medium text-ink-800 transition text-left"
-          >
-            <Image
-              src="/assets/3d/node/node-api-server.webp"
-              alt="API"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
-            <span>+ API Server</span>
-          </button>
-
-          <button
-            onClick={() =>
-              addNode("cache", "Cache Redis", "/assets/3d/node/node-cache.webp", 60000)
-            }
-            className="w-full flex items-center gap-2 p-2 rounded-xl bg-white border border-line hover:border-orange-500/50 hover:shadow-sm text-xs font-medium text-ink-800 transition text-left"
-          >
-            <Image
-              src="/assets/3d/node/node-cache.webp"
-              alt="Cache"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
-            <span>+ Cache Redis</span>
-          </button>
-
-          <button
-            onClick={() =>
-              addNode("db_primary", "Neon DB Replica", "/assets/3d/node/node-db-primary.webp", 8000)
-            }
-            className="w-full flex items-center gap-2 p-2 rounded-xl bg-white border border-line hover:border-orange-500/50 hover:shadow-sm text-xs font-medium text-ink-800 transition text-left"
-          >
-            <Image
-              src="/assets/3d/node/node-db-primary.webp"
-              alt="DB"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
-            <span>+ Neon DB</span>
-          </button>
-
-          <button
-            onClick={() =>
-              addNode("queue", "Kafka Queue", "/assets/3d/node/node-queue.webp", 30000)
-            }
-            className="w-full flex items-center gap-2 p-2 rounded-xl bg-white border border-line hover:border-orange-500/50 hover:shadow-sm text-xs font-medium text-ink-800 transition text-left"
-          >
-            <Image
-              src="/assets/3d/node/node-queue.webp"
-              alt="Queue"
-              width={24}
-              height={24}
-              className="object-contain"
-            />
-            <span>+ Kafka Queue</span>
-          </button>
+          {NODE_CATALOG.filter((c) => c.kind !== "client").map((item) => (
+            <button
+              key={item.kind}
+              type="button"
+              onClick={() => handleAddNode(item)}
+              className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-white border border-line hover:border-orange-400 text-[11px] font-semibold text-ink-800 transition text-left"
+            >
+              <span className="truncate">+ {item.label}</span>
+              <span className="text-[10px] font-mono text-ink-400">${item.cost}</span>
+            </button>
+          ))}
         </div>
 
-        {/* Central Canvas (7 cols on desktop) */}
-        <div className="lg:col-span-7 bg-[#1A1612] rounded-card border border-white/10 relative h-[420px] overflow-hidden select-none flex flex-col justify-between p-4 shadow-inner">
-          {/* Dot Grid Canvas Background */}
-          <div
-            className="absolute inset-0 opacity-20 pointer-events-none"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle, #ffffff 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          />
-
-          {/* Canvas Nodes with 3D sprites */}
-          <div className="relative flex-1">
-            {nodes.map((node) => (
-              <div
-                key={node.id}
-                onClick={() => handleKillNode(node.id)}
-                className={cn(
-                  "absolute p-2 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all border backdrop-blur-md",
-                  node.status === "down"
-                    ? "bg-red-950/60 border-red-500 opacity-60 scale-95"
-                    : isDbOverloaded && node.type === "db_primary"
-                    ? "bg-yellow-950/60 border-yellow-500 animate-pulse"
-                    : "bg-surface-50/10 border-white/20 hover:border-orange-500 hover:scale-105"
-                )}
-                style={{
-                  left: `${node.x}px`,
-                  top: `${node.y}px`,
-                  width: "120px",
-                }}
-                title="Klik untuk simulasi Chaos (Kill/Restore Node)"
-              >
-                <div className="w-12 h-12 relative mb-1">
-                  <Image
-                    src={node.sprite}
-                    alt={node.name}
-                    width={48}
-                    height={48}
-                    className={cn(
-                      "object-contain transition",
-                      node.status === "down" && "grayscale opacity-50"
-                    )}
-                  />
-                </div>
-                <div className="text-[11px] font-bold text-white text-center truncate w-full">
-                  {node.name}
-                </div>
-                <div className="flex items-center gap-1 mt-0.5">
-                  <span
-                    className={cn(
-                      "w-1.5 h-1.5 rounded-full",
-                      node.status === "down"
-                        ? "bg-red-500"
-                        : node.type === "db_primary" && isDbOverloaded
-                        ? "bg-yellow-400"
-                        : "bg-green-400"
-                    )}
-                  />
-                  <span className="text-[10px] text-white/60 font-mono">
-                    {node.status === "down"
-                      ? "DOWN"
-                      : `${node.capacityRps.toLocaleString()} RPS`}
-                  </span>
-                </div>
-              </div>
-            ))}
+        {/* Interactive React Flow Canvas */}
+        <div className="lg:col-span-7 flex flex-col gap-2">
+          <div className="h-[440px] rounded-card overflow-hidden border border-white/10 bg-[#14110E] shadow-inner">
+            <ReactFlow
+              nodes={renderedNodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              nodeTypes={nodeTypes}
+              fitView
+              proOptions={{ hideAttribution: true }}
+            >
+              <Background color="#3a3129" gap={20} size={1.2} />
+              <Controls className="!bg-[#221D18] !border-white/15 !text-white" />
+              <MiniMap className="!bg-[#1b1612] !border-white/15" nodeColor="#ee833a" />
+            </ReactFlow>
           </div>
 
-          {/* Canvas Bottom Floating Controls */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-black/60 backdrop-blur-md border border-white/10">
+          {/* Traffic & Chaos Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#1A1612] text-white border border-white/10 text-xs">
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-white/80">Beban Trafik:</span>
+              <span className="text-white/70 font-semibold">Trafik:</span>
               <input
                 type="range"
-                min="1000"
-                max="50000"
-                step="1000"
+                min={500}
+                max={50000}
+                step={500}
                 value={rps}
                 onChange={(e) => setRps(Number(e.target.value))}
-                className="w-32 accent-orange-500 cursor-pointer"
+                className="w-32 sm:w-40 accent-orange-500 cursor-pointer"
               />
-              <span className="text-xs font-mono font-bold text-orange-400">
-                {currentLoad.toLocaleString()} RPS
+              <span className="font-mono font-bold text-orange-400">
+                {sim.effectiveRps.toLocaleString()} RPS
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <button
-                onClick={handleToggleSpike}
+                type="button"
+                onClick={() => setColdCache((v) => !v)}
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm",
+                  "px-3 py-1.5 rounded-lg text-[11px] font-bold transition border",
+                  coldCache
+                    ? "bg-sky-600 border-sky-400 text-white"
+                    : "bg-white/10 border-white/15 text-white/80 hover:bg-white/20"
+                )}
+              >
+                {coldCache ? "Cold Cache AKTIF" : "Simulasi Cold Cache"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpikeActive((v) => !v)}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 border",
                   spikeActive
-                    ? "bg-red-500 text-white animate-bounce"
-                    : "bg-surface-50/20 text-white hover:bg-surface-50/30 border border-white/20"
+                    ? "bg-red-600 border-red-400 text-white animate-pulse"
+                    : "bg-white/10 border-white/15 text-white/80 hover:bg-white/20"
                 )}
               >
                 <Zap className="w-3.5 h-3.5" />
-                <span>{spikeActive ? "Spike 10x AKTIF" : "Injeksi Spike 10x"}</span>
+                {spikeActive ? "Spike 10× AKTIF" : "Spike 10×"}
               </button>
             </div>
           </div>
+          <p className="text-[11px] text-ink-500">
+            Tips: Tarik node untuk memindahkan, seret titik oranye kiri/kanan untuk menghubungkan edge, klik ikon Power pada node untuk mematikan (chaos test).
+          </p>
         </div>
 
-        {/* Live Metrics & Telemetry (Right 3 cols on desktop) */}
+        {/* Live Telemetry & Rubric */}
         <div className="lg:col-span-3 bg-surface-50 p-4 rounded-card border border-line space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-line">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-orange-500" />
               <h3 className="font-bold text-xs uppercase tracking-wider text-ink-900">
-                Telemetri Sistem
+                Telemetri Live
               </h3>
             </div>
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-ping" />
+            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-700">
+              Skor: {sim.score}/100
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 bg-white rounded-xl border border-line shadow-sm">
-              <div className="text-[11px] text-ink-500">Latensi p95</div>
-              <div
-                className={cn(
-                  "text-lg font-bold font-mono mt-0.5",
-                  p95Latency > 50 ? "text-red-500" : "text-green-600"
-                )}
-              >
-                {p95Latency}ms
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="p-2.5 bg-white rounded-xl border border-line">
+              <div className="text-[10px] text-ink-500">Latensi p95</div>
+              <div className={cn("text-base font-bold font-mono", sim.p95Ms > 100 ? "text-red-600" : "text-green-600")}>
+                {sim.p95Ms}ms
               </div>
             </div>
-
-            <div className="p-3 bg-white rounded-xl border border-line shadow-sm">
-              <div className="text-[11px] text-ink-500">Error Rate</div>
-              <div
-                className={cn(
-                  "text-lg font-bold font-mono mt-0.5",
-                  errorRate > 1 ? "text-red-500" : "text-green-600"
-                )}
-              >
-                {errorRate}%
+            <div className="p-2.5 bg-white rounded-xl border border-line">
+              <div className="text-[10px] text-ink-500">Error Rate</div>
+              <div className={cn("text-base font-bold font-mono", sim.errorRate > 1 ? "text-red-600" : "text-green-600")}>
+                {sim.errorRate}%
               </div>
             </div>
-
-            <div className="p-3 bg-white rounded-xl border border-line shadow-sm">
-              <div className="text-[11px] text-ink-500">Cache Hit Ratio</div>
-              <div className="text-lg font-bold font-mono mt-0.5 text-orange-600">
-                {(cacheHitRatio * 100).toFixed(0)}%
-              </div>
+            <div className="p-2.5 bg-white rounded-xl border border-line">
+              <div className="text-[10px] text-ink-500">Cache Hit</div>
+              <div className="text-base font-bold font-mono text-orange-600">{sim.cacheHitRate}%</div>
             </div>
-
-            <div className="p-3 bg-white rounded-xl border border-line shadow-sm">
-              <div className="text-[11px] text-ink-500">Estimasi Biaya</div>
-              <div className="text-lg font-bold font-mono mt-0.5 text-ink-900">
-                ${monthlyCost}/bln
-              </div>
+            <div className="p-2.5 bg-white rounded-xl border border-line">
+              <div className="text-[10px] text-ink-500">Biaya Relatif</div>
+              <div className="text-base font-bold font-mono text-ink-900">${sim.totalCost}</div>
             </div>
           </div>
 
-          {/* Bottleneck Analysis */}
-          <div className="p-3 rounded-xl bg-white border border-line text-xs space-y-1.5">
-            <span className="font-bold text-ink-800 block">Status Arsitektur:</span>
-            {isDbOverloaded ? (
-              <div className="text-red-600 flex items-start gap-1.5">
-                <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span>
-                  <strong>Database Bottleneck!</strong> Beban tulis/miss cache melebihi kapasitas 8.000 RPS Neon DB Primary. Tambahkan Read Replica atau perbesar cache cluster!
+          {sim.overloadedNames.length > 0 ? (
+            <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-[11px] flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-500" />
+              <span>
+                <strong>Bottleneck:</strong> {sim.overloadedNames.join(", ")} melebihi kapasitas! Tambah instance, Cache, atau DB Replica.
+              </span>
+            </div>
+          ) : !sim.reachedAnyDb ? (
+            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+              Hubungkan jalur dari <strong>Client</strong> hingga ke <strong>DB Primary/Replica</strong> agar request terlayani.
+            </div>
+          ) : (
+            <div className="p-2.5 rounded-xl bg-green-50 border border-green-200 text-green-800 text-[11px] flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-green-600" />
+              <span>Semua node berada di bawah kapasitas pada beban saat ini.</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5 pt-1 border-t border-line">
+            <div className="text-[11px] font-bold text-ink-700">Rubrik Otomatis:</div>
+            {sim.checks.map((c, i) => (
+              <div key={i} className="flex items-start gap-2 text-[11px]">
+                <span className={cn("font-bold mt-0.5", c.ok ? "text-green-600" : "text-ink-300")}>
+                  {c.ok ? "✓" : "○"}
+                </span>
+                <span className={c.ok ? "text-ink-800" : "text-ink-500"}>
+                  {c.label} <span className="font-mono text-ink-400">({c.weight})</span>
                 </span>
               </div>
-            ) : (
-              <div className="text-green-700 flex items-start gap-1.5">
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span>
-                  Sistem sehat. Cache Redis berhasil menyerap mayoritas beban query baca sesuai SLO.
-                </span>
-              </div>
-            )}
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Mini-ADR Drawer */}
+      {/* Mini-ADR Drawer (saves to DB /api/sd/attempts) */}
       {adrDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end">
           <div className="w-full max-w-md h-full bg-white shadow-2xl p-6 overflow-y-auto space-y-4">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="font-bold text-base text-ink-900">
-                Catatan Keputusan Arsitektur (Mini-ADR)
+                Mini-ADR & Trade-off
               </h3>
               <button
+                type="button"
                 onClick={() => setAdrDrawerOpen(false)}
                 className="p-1 rounded-lg hover:bg-surface-100 text-ink-500"
               >
@@ -628,45 +740,43 @@ export function SystemDesignSimulator() {
             </div>
 
             <div className="space-y-3 text-xs text-ink-700">
-              <p>
-                Tuliskan justifikasi trade-off arsitektur yang kamu pilih untuk skenario ini:
-              </p>
+              <p className="font-semibold text-ink-900">Pertimbangan utama untuk skenario ini:</p>
+              <ul className="list-disc pl-4 space-y-1 text-ink-600">
+                {activeScenario.tradeoffs.map((t, i) => (
+                  <li key={i}>{t}</li>
+                ))}
+              </ul>
+
+              <label className="block font-bold text-ink-900 pt-2">
+                Tuliskan keputusan & alasan arsitekturmu (minimal 30 karakter untuk skor penuh):
+              </label>
               <textarea
                 rows={6}
                 value={adrNotes}
                 onChange={(e) => setAdrNotes(e.target.value)}
-                placeholder="Misal: Memilih Redis dibanding Memcached karena butuh struktur data sorted sets dan TTL otomatis..."
+                placeholder="Contoh: Memakai Cache-Aside dengan Redis di depan PostgreSQL untuk menahan 85% trafik baca, ditambah Load Balancer agar tidak ada SPOF di API Server..."
                 className="w-full p-3 rounded-xl border border-line bg-surface-50 text-xs text-ink-900 focus:outline-none focus:border-orange-500"
               />
 
-              <div className="space-y-2 pt-2">
-                <div className="font-bold text-ink-900">Checklist Rubrik Penilaian:</div>
-                {activeScenario.rubricRules && activeScenario.rubricRules.length > 0 ? (
-                  activeScenario.rubricRules.map((rubric) => (
-                    <label key={rubric.ruleId} className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" defaultChecked className="accent-orange-500" />
-                      <span>{rubric.checkDescription} ({rubric.weight} poin)</span>
-                    </label>
-                  ))
-                ) : (
-                  <>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" defaultChecked className="accent-orange-500" />
-                      <span>Tidak ada SPOF di jalur kritis request baca</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" defaultChecked className="accent-orange-500" />
-                      <span>Strategi Caching jelas (Cache-Aside dengan TTL 24 jam)</span>
-                    </label>
-                  </>
-                )}
+              <div className="p-3 rounded-xl bg-surface-50 border border-line text-[11px] space-y-1">
+                <div className="font-bold text-ink-900">Solusi Referensi:</div>
+                <p className="text-ink-600">{activeScenario.referenceSolution}</p>
               </div>
 
+              {saveMessage && (
+                <div className="p-2.5 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-xs font-semibold">
+                  {saveMessage}
+                </div>
+              )}
+
               <button
-                onClick={() => setAdrDrawerOpen(false)}
-                className="w-full py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-semibold mt-4 shadow-sm"
+                type="button"
+                disabled={saving}
+                onClick={handleSaveAttempt}
+                className="w-full py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white font-semibold shadow-sm inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                Simpan Keputusan (ADR)
+                <Save className="w-4 h-4" />
+                <span>{saving ? "Menyimpan..." : "Simpan ADR & Hasil Simulasi"}</span>
               </button>
             </div>
           </div>

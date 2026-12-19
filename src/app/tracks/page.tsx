@@ -1,35 +1,26 @@
 import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { TracksCatalogueView } from "@/components/tracks/TracksCatalogueView";
-import { getTracksFromDb } from "@/lib/curriculum-service";
+import { getAllTracksSummary } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
+import { getUserLearningSnapshot } from "@/lib/user-data";
 
 export default async function TracksPage() {
-  const [tracksFromDb, user] = await Promise.all([
-    getTracksFromDb(),
+  const [user, snapshot] = await Promise.all([
     getCurrentUserProfile(),
+    getUserLearningSnapshot(),
   ]);
-
-  const mapped = tracksFromDb.map((t) => ({
-    id: t.id,
-    slug: t.slug,
-    title: t.title,
-    tagline: t.subtitle,
-    category: t.category,
-    level: t.levelRange,
-    emblem: t.emblem,
-    color: t.color,
-    progressPercent: t.progressPercent,
-    modulesCount: t.modulesCount,
-    lessonsCount: t.lessonsCount,
-  }));
+  const tracks = getAllTracksSummary(snapshot.completedLessonIds);
 
   return (
     <AppShell
       user={user}
-      breadcrumbs={[{ label: "ArchForge", href: "/dashboard" }, { label: "Katalog Track" }]}
+      breadcrumbs={[
+        { label: "ArchForge", href: "/dashboard" },
+        { label: "Katalog Track" },
+      ]}
     >
-      <TracksCatalogueView initialTracks={mapped} />
+      <TracksCatalogueView initialTracks={tracks} />
     </AppShell>
   );
 }

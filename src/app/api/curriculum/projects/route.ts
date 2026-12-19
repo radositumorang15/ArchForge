@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
-import { getProjectsFromDb } from "@/lib/curriculum-service";
+import { RAW_PROJECTS, RAW_TRACKS } from "@/lib/content-store";
 
 export async function GET() {
-  try {
-    const projects = await getProjectsFromDb();
-    return NextResponse.json({ projects });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
-  }
+  const trackMap = new Map(RAW_TRACKS.map((t) => [t.id, t]));
+  const projects = RAW_PROJECTS.map((p) => {
+    const tId = p.track || p.tracks?.[0] || "cross-track";
+    const t = trackMap.get(tId);
+    return {
+      ...p,
+      trackId: tId,
+      trackSlug: t?.id || "tracks",
+      trackTitle: t ? `Track ${t.code} — ${t.title}` : "Lintas Track (Capstone)",
+    };
+  });
+  return NextResponse.json({ projects });
 }
-

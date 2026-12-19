@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell/AppShell";
-import { getTrackBySlugFromDb } from "@/lib/curriculum-service";
+import { getTrackDetail } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { TRACKS } from "@/data/curriculum";
-import { Play, CheckCircle2, BookOpen, ArrowRight, Award, Target, FolderGit2 } from "lucide-react";
+import { getUserLearningSnapshot } from "@/lib/user-data";
+import { Play, CheckCircle2, BookOpen, ArrowRight, Target, FolderGit2 } from "lucide-react";
 
 interface TrackDetailPageProps {
   params: Promise<{ track: string }>;
@@ -14,66 +14,16 @@ interface TrackDetailPageProps {
 
 export default async function TrackDetailPage({ params }: TrackDetailPageProps) {
   const { track: trackSlug } = await params;
-  
-  const [dbTrack, user] = await Promise.all([
-    getTrackBySlugFromDb(trackSlug),
-    getCurrentUserProfile(),
-  ]);
-  
-  // Fallback if not found in DB
-  const fallbackTrack = TRACKS.find((t) => t.slug === trackSlug || t.id === trackSlug) || TRACKS[0];
 
-  const track = dbTrack || {
-    id: fallbackTrack.id,
-    slug: fallbackTrack.slug,
-    title: fallbackTrack.title,
-    subtitle: fallbackTrack.tagline,
-    levelRange: fallbackTrack.level,
-    category: fallbackTrack.category,
-    emblem: fallbackTrack.emblem,
-    color: fallbackTrack.color,
-    progressPercent: fallbackTrack.progressPercent,
-    modulesCount: fallbackTrack.modulesCount,
-    lessonsCount: fallbackTrack.lessonsCount,
-    modules: fallbackTrack.modules.map((m) => ({
-      id: m.id,
-      trackId: fallbackTrack.id,
-      code: m.id.toUpperCase(),
-      title: m.title,
-      difficulty: "beginner",
-      orderIndex: 0,
-      learningGoals: ["Memahami konsep dasar", "Menerapkan latihan kode"],
-      lessons: m.lessons.map((l) => ({
-        id: l.id,
-        moduleId: m.id,
-        title: l.title,
-        level: "beginner",
-        estMinutes: 20,
-        prereq: [],
-        objectives: l.objectives,
-        tags: [fallbackTrack.id],
-        interactiveWidget: null,
-        mdxBody: l.description,
-        srsCardsAuto: true,
-        orderIndex: 0,
-      })),
-    })),
-    projects: fallbackTrack.projectBrief
-      ? [
-          {
-            id: `proj-${fallbackTrack.id}`,
-            trackId: fallbackTrack.id,
-            tier: "project_2_intermediate",
-            title: fallbackTrack.projectBrief.title,
-            briefMarkdown: fallbackTrack.projectBrief.description,
-            starterRepoTemplate: "https://github.com/archforge-starters/template",
-            ciWorkflowPath: ".github/workflows/ci.yml",
-            acceptanceCriteria: fallbackTrack.projectBrief.acceptanceCriteria,
-            rubricChecklist: [],
-          },
-        ]
-      : [],
-  };
+  const [user, snapshot] = await Promise.all([
+    getCurrentUserProfile(),
+    getUserLearningSnapshot(),
+  ]);
+
+  const track = getTrackDetail(trackSlug, snapshot.completedLessonIds);
+  if (!track) {
+    notFound();
+  }
 
   return (
     <AppShell
@@ -90,7 +40,7 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
           <div className="flex items-center gap-5">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#1E1914] to-[#2E2720] flex items-center justify-center p-2.5 border border-white/10 shadow-lg flex-shrink-0">
               <Image
-                src={track.emblem || "/assets/3d/emblem/emblem-rust@2x.webp"}
+                src={track.emblem}
                 alt={track.title}
                 width={64}
                 height={64}
@@ -98,53 +48,59 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
               />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-600 text-xs font-bold uppercase tracking-wider">
                   {track.category}
                 </span>
-                <span className="text-xs text-ink-500">• Level {track.levelRange}</span>
+                <span className="text-xs text-ink-500">• {track.levelRange}</span>
+                <span className="text-xs text-ink-500">
+                  • {track.modulesCount} Modul • {track.lessonsCount} Lesson • {track.exercisesCount} Soal
+                </span>
               </div>
               <h1 className="text-2xl font-bold text-ink-900 mt-1">{track.title}</h1>
-              <p className="text-xs text-ink-500 mt-1 max-w-2xl leading-relaxed">{track.subtitle}</p>
+              <p className="text-xs text-ink-600 mt-1 max-w-2xl leading-relaxed">{track.subtitle}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-4 self-end md:self-auto">
             <div className="text-right">
-              <div className="text-xs text-ink-500">Progres Track</div>
+              <div className="text-xs text-ink-500">Progres Kamu</div>
               <div className="text-xl font-bold font-mono text-orange-600">
                 {track.progressPercent}%
+              </div>
+              <div className="text-[11px] text-ink-400">
+                {track.completedLessonsCount}/{track.lessonsCount} lesson
               </div>
             </div>
           </div>
         </div>
 
         {/* Portfolio Projects for this Track */}
-        {track.projects && track.projects.length > 0 && (
+        {track.projects.length > 0 && (
           <div className="p-5 rounded-card bg-surface-50 border border-line space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FolderGit2 className="w-5 h-5 text-orange-500" />
                 <h3 className="font-bold text-ink-900 text-sm">
-                  Proyek Portofolio Terkait Track Ini
+                  Proyek Portofolio Track Ini ({track.projects.length})
                 </h3>
               </div>
-              <span className="text-xs text-ink-500">{track.projects.length} Proyek Terdaftar</span>
+              <Link href="/projects" className="text-xs font-semibold text-orange-600 hover:underline">
+                Kelola & Kumpulkan →
+              </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {track.projects.map((proj: any) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {track.projects.map((proj) => (
                 <div
                   key={proj.id}
-                  className="p-4 rounded-xl bg-white border border-line hover:border-orange-500/50 transition space-y-2"
+                  className="p-4 rounded-xl bg-white border border-line space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 text-[11px] font-bold uppercase">
-                      {proj.tier.replace(/_/g, " ")}
-                    </span>
-                  </div>
+                  <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-700 text-[10px] font-bold uppercase">
+                    Tier {proj.tier} • ±{proj.estHours} jam
+                  </span>
                   <h4 className="font-bold text-ink-900 text-xs sm:text-sm">{proj.title}</h4>
                   <p className="text-[11px] text-ink-500 line-clamp-2 leading-relaxed">
-                    {proj.briefMarkdown}
+                    {proj.brief}
                   </p>
                 </div>
               ))}
@@ -157,81 +113,67 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-ink-900 flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-orange-500" />
-              <span>Silabus & Modul Pembelajaran ({track.modules?.length || 0} Modul)</span>
+              <span>Silabus & Modul ({track.modules.length} Modul)</span>
             </h2>
-            <span className="text-xs text-ink-500">Live data dari Neon PostgreSQL</span>
           </div>
 
           <div className="space-y-3">
-            {track.modules && track.modules.map((mod: any, modIdx: number) => (
+            {track.modules.map((mod, modIdx) => (
               <div
                 key={mod.id}
                 className="p-4 rounded-xl bg-surface-50 border border-line space-y-3"
               >
-                <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-surface-200 text-ink-700 text-xs font-mono font-bold">
-                      {mod.code || `M${modIdx + 1}`}
+                      M{modIdx + 1}
                     </span>
                     <h3 className="font-bold text-sm text-ink-900">{mod.title}</h3>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-ink-500">
-                    <span className="capitalize">{mod.difficulty}</span>
-                    <span>•</span>
-                    <span>{mod.lessons.length > 0 ? `${mod.lessons.length} Lesson` : "Kurikulum Inti"}</span>
-                  </div>
+                  <span className="text-xs text-ink-500">{mod.lessons.length} Lesson</span>
                 </div>
 
-                {mod.learningGoals && mod.learningGoals.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {mod.learningGoals.map((goal: string, gIdx: number) => (
-                      <span
-                        key={gIdx}
-                        className="px-2 py-0.5 rounded-full bg-surface-100 text-[11px] text-ink-600 border border-line/60 flex items-center gap-1"
-                      >
-                        <Target className="w-3 h-3 text-orange-500" />
-                        {goal}
-                      </span>
-                    ))}
-                  </div>
+                {mod.goal && (
+                  <p className="text-xs text-ink-600 flex items-start gap-1.5">
+                    <Target className="w-3.5 h-3.5 text-orange-500 mt-0.5 flex-shrink-0" />
+                    <span>{mod.goal}</span>
+                  </p>
                 )}
 
                 <div className="space-y-2 pt-1">
-                  {mod.lessons.length > 0 ? (
-                    mod.lessons.map((lsn: any) => (
-                      <Link
-                        key={lsn.id}
-                        href={`/learn/${track.slug}/${mod.code.toLowerCase()}/${lsn.id}`}
-                        className="p-3 rounded-lg bg-white border border-line hover:border-orange-500/50 hover:shadow-sm flex items-center justify-between gap-3 transition group"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-7 h-7 rounded-full bg-orange-500/10 text-orange-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                  {mod.lessons.map((lsn) => (
+                    <Link
+                      key={lsn.id}
+                      href={`/learn/${track.slug}/${mod.id}/${lsn.id}`}
+                      className="p-3 rounded-lg bg-white border border-line hover:border-orange-500/50 hover:shadow-sm flex items-center justify-between gap-3 transition group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-7 h-7 rounded-full bg-orange-500/10 text-orange-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                          {lsn.completed ? (
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          ) : (
                             <Play className="w-3 h-3 fill-current ml-0.5" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-ink-900 truncate group-hover:text-orange-600 transition">
+                            {lsn.title}
                           </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-ink-900 truncate group-hover:text-orange-600 transition">
-                              {lsn.title}
-                            </div>
-                            <div className="text-[11px] text-ink-500">
-                              {lsn.estMinutes}m • {lsn.level}
-                            </div>
+                          <div className="text-[11px] text-ink-500 flex flex-wrap items-center gap-1.5">
+                            <span>{lsn.estMinutes}m</span>
+                            <span>•</span>
+                            <span className="capitalize">
+                              {lsn.tier === 1 ? "Pemula" : lsn.tier === 2 ? "Menengah" : lsn.tier === 3 ? "Lanjut" : "Expert"}
+                            </span>
+                            <span>•</span>
+                            <span>{lsn.exerciseCount} soal</span>
                           </div>
                         </div>
+                      </div>
 
-                        <ArrowRight className="w-4 h-4 text-ink-400 group-hover:text-orange-500 transition-transform group-hover:translate-x-0.5 flex-shrink-0" />
-                      </Link>
-                    ))
-                  ) : (
-                    <div className="p-3 rounded-lg bg-white/60 border border-dashed border-line text-xs text-ink-500 flex items-center justify-between">
-                      <span>Materi interaktif & latihan kode untuk modul ini siap diakses</span>
-                      <Link
-                        href={`/learn/${track.slug}/${mod.code.toLowerCase()}/master`}
-                        className="text-xs font-bold text-orange-600 hover:underline flex items-center gap-1"
-                      >
-                        Mulai Belajar <ArrowRight className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  )}
+                      <ArrowRight className="w-4 h-4 text-ink-400 group-hover:text-orange-500 transition-transform group-hover:translate-x-0.5 flex-shrink-0" />
+                    </Link>
+                  ))}
                 </div>
               </div>
             ))}

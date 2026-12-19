@@ -1,111 +1,97 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, CheckCircle2, Award, Sparkles } from "lucide-react";
-import { TRACKS, TrackItem } from "@/data/curriculum";
+import { ArrowRight, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface TrackViewItem {
-  id: string;
-  slug: string;
-  title: string;
-  tagline: string;
-  category: string;
-  level: string;
-  emblem: string;
-  color: string;
-  progressPercent: number;
-  modulesCount: number;
-  lessonsCount: number;
-}
+import { getRecommendedPaths, type CatalogTrackSummary } from "@/lib/content-store";
 
 interface TracksCatalogueViewProps {
-  initialTracks?: TrackViewItem[];
+  initialTracks: CatalogTrackSummary[];
 }
 
 export function TracksCatalogueView({ initialTracks }: TracksCatalogueViewProps) {
-  const [trackList, setTrackList] = useState<TrackViewItem[]>(
-    initialTracks && initialTracks.length > 0 ? initialTracks : TRACKS
-  );
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
-  const [isLoading, setIsLoading] = useState(!initialTracks || initialTracks.length === 0);
-
-  useEffect(() => {
-    async function loadTracks() {
-      try {
-        const res = await fetch("/api/curriculum/tracks");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.tracks && data.tracks.length > 0) {
-            const mapped: TrackViewItem[] = data.tracks.map((t: any) => ({
-              id: t.id,
-              slug: t.slug,
-              title: t.title,
-              tagline: t.subtitle,
-              category: t.category,
-              level: t.levelRange,
-              emblem: t.emblem,
-              color: t.color,
-              progressPercent: t.progressPercent || 0,
-              modulesCount: t.modulesCount || 4,
-              lessonsCount: t.lessonsCount || 12,
-            }));
-            setTrackList(mapped);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load tracks from API, using fallback:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    if (!initialTracks || initialTracks.length === 0) {
-      loadTracks();
-    }
-  }, [initialTracks]);
+  const paths = getRecommendedPaths();
 
   const categories = [
     "Semua",
-    "Bahasa",
     "Fondasi",
+    "Bahasa",
+    "Interview",
     "Arsitektur",
     "ML & CV",
     "UI/UX",
-    "Interview",
   ];
 
   const filteredTracks =
     selectedCategory === "Semua"
-      ? trackList
-      : trackList.filter((t) => t.category === selectedCategory);
+      ? initialTracks
+      : initialTracks.filter((t) => t.category === selectedCategory);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-line">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-line">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-ink-900">
               Katalog Jalur Belajar (Tracks)
             </h1>
-            <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-600 text-xs font-bold border border-orange-500/20">
-              11 Track Aktif di Neon DB
+            <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-600 text-xs font-bold border border-orange-500/20">
+              {initialTracks.length} Track Lengkap
             </span>
           </div>
           <p className="text-xs sm:text-sm text-ink-500 mt-1">
-            Dari fondasi coding nol, sistem berkinerja tinggi, arsitektur IT, hingga interview live.
+            Mulai dari fondasi komputasi tanpa pengalaman, lalu naik bertahap ke bahasa pemrograman, algoritma, dan arsitektur sistem.
           </p>
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none">
+      {/* Recommended Guided Paths (PRD §8) */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold text-ink-900">
+          <Compass className="w-4 h-4 text-orange-500" />
+          <span>Bingung Mulai dari Mana? Pilih Jalur Terpandu</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {paths.map((p) => (
+            <div
+              key={p.id}
+              className="p-4 rounded-2xl bg-surface-50 border border-line space-y-3 flex flex-col justify-between"
+            >
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-700 border border-orange-500/20">
+                  {p.badge}
+                </span>
+                <h3 className="text-sm font-bold text-ink-900 pt-1">{p.title}</h3>
+                <p className="text-xs text-ink-500 leading-relaxed">{p.desc}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-line/70">
+                {p.steps.map((s, i) => (
+                  <React.Fragment key={s.href}>
+                    {i > 0 && <ArrowRight className="w-3 h-3 text-ink-300" />}
+                    <Link
+                      href={s.href}
+                      className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-line hover:border-orange-400 text-ink-700 hover:text-orange-600 transition"
+                    >
+                      {s.label}
+                    </Link>
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Filter Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {categories.map((cat) => (
           <button
             key={cat}
+            type="button"
             onClick={() => setSelectedCategory(cat)}
             className={cn(
               "px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition",
@@ -128,22 +114,21 @@ export function TracksCatalogueView({ initialTracks }: TracksCatalogueViewProps)
             className="p-5 rounded-card bg-surface-50 border border-line hover:border-orange-500/50 hover:shadow-card transition flex flex-col justify-between group"
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full bg-white text-ink-700 text-[11px] font-semibold border border-line">
                   {track.category}
                 </span>
                 <span className="text-[11px] text-ink-500 font-medium">
-                  {track.level}
+                  {track.levelRange}
                 </span>
               </div>
 
-              {/* 3D Emblem Showcase */}
               <div className="w-full h-32 rounded-2xl bg-gradient-to-tr from-[#1E1914] to-[#2E2720] flex items-center justify-center p-3 border border-white/10 shadow-inner group-hover:scale-[1.02] transition-transform">
                 <Image
-                  src={track.emblem || "/assets/3d/emblem/emblem-rust@2x.webp"}
+                  src={track.emblem}
                   alt={track.title}
-                  width={96}
-                  height={96}
+                  width={92}
+                  height={92}
                   className="object-contain drop-shadow-md"
                 />
               </div>
@@ -153,7 +138,7 @@ export function TracksCatalogueView({ initialTracks }: TracksCatalogueViewProps)
                   {track.title}
                 </h3>
                 <p className="text-xs text-ink-500 mt-1 line-clamp-2 leading-relaxed">
-                  {track.tagline}
+                  {track.subtitle}
                 </p>
               </div>
             </div>
@@ -161,7 +146,7 @@ export function TracksCatalogueView({ initialTracks }: TracksCatalogueViewProps)
             <div className="mt-5 pt-3 border-t border-line/80 space-y-2">
               <div className="flex items-center justify-between text-xs text-ink-600">
                 <span>
-                  {track.modulesCount} Modul • {track.lessonsCount} Lesson
+                  {track.modulesCount} Modul • {track.lessonsCount} Lesson • {track.exercisesCount} Soal
                 </span>
                 <span className="font-mono font-bold text-orange-600">
                   {track.progressPercent}%
@@ -170,7 +155,7 @@ export function TracksCatalogueView({ initialTracks }: TracksCatalogueViewProps)
 
               <div className="w-full h-1.5 rounded-full bg-surface-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-orange-500"
+                  className="h-full rounded-full bg-orange-500 transition-all"
                   style={{ width: `${track.progressPercent}%` }}
                 />
               </div>

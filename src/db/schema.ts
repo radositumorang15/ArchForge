@@ -36,7 +36,7 @@ export const modules = pgTable("modules", {
     .notNull(),
   code: text("code").notNull(),
   title: text("title").notNull(),
-  difficulty: text("difficulty").notNull(), // 'beginner' | 'intermediate' | 'advanced' | 'professional'
+  difficulty: text("difficulty").notNull(),
   orderIndex: smallint("order_index").notNull(),
   learningGoals: jsonb("learning_goals").$type<string[]>().notNull(),
 });
@@ -47,7 +47,7 @@ export const lessons = pgTable("lessons", {
     .references(() => modules.id, { onDelete: "cascade" })
     .notNull(),
   title: text("title").notNull(),
-  level: text("level").notNull(), // 'beginner' | 'intermediate' | 'advanced' | 'professional'
+  level: text("level").notNull(),
   estMinutes: smallint("est_minutes").default(20).notNull(),
   prereq: text("prereq").array().default([]).notNull(),
   objectives: text("objectives").array().notNull(),
@@ -67,16 +67,16 @@ export const exercises = pgTable("exercises", {
   lessonId: text("lesson_id")
     .references(() => lessons.id, { onDelete: "cascade" })
     .notNull(),
-  level: text("level").notNull(), // 'beginner' | 'intermediate' | 'advanced' | 'professional'
-  kind: text("kind").notNull(), // 'code' | 'mcq' | 'fill-blank' | 'parsons' | 'sd-scenario' | 'ui-predict' | 'project'
-  language: text("language"), // 'python' | 'rust' | 'kotlin' | 'dart' | null
-  runner: text("runner"), // 'pyodide' | 'judge0' | 'kotlin-playground' | 'dartpad' | null
+  level: text("level").notNull(),
+  kind: text("kind").notNull(),
+  language: text("language"),
+  runner: text("runner"),
   promptMarkdown: text("prompt_markdown").notNull(),
   starterCode: text("starter_code"),
   options: jsonb("options"),
   tests: jsonb("tests").$type<{
-    visible: Array<{ name: string; input?: string; expected?: string; code?: string }>;
-    hidden: Array<{ name: string; input?: string; expected?: string; code?: string }>;
+    visible: Array<{ name: string; input?: string; expected?: string; code?: string; call?: string; expect?: string; stdin?: string; setup?: string }>;
+    hidden: Array<{ name: string; input?: string; expected?: string; code?: string; call?: string; expect?: string; stdin?: string; setup?: string }>;
   } | null>(),
   limits: jsonb("limits").$type<{ timeMs: number; memoryMb: number } | null>(),
   interviewMeta: jsonb("interview_meta").$type<{
@@ -96,7 +96,7 @@ export const sdScenarios = pgTable("sd_scenarios", {
   lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
   scenarioNumber: smallint("scenario_number").notNull(),
   title: text("title").notNull(),
-  level: text("level").notNull(), // 'intermediate' | 'advanced' | 'professional'
+  level: text("level").notNull(),
   briefMarkdown: text("brief_markdown").notNull(),
   functionalReqs: text("functional_reqs").array().notNull(),
   nonFunctionalReqs: jsonb("non_functional_reqs").$type<{
@@ -138,7 +138,7 @@ export const trackProjects = pgTable("track_projects", {
   trackId: text("track_id")
     .references(() => tracks.id, { onDelete: "cascade" })
     .notNull(),
-  tier: text("tier").notNull(), // 'project_1_basic' | 'project_2_intermediate' | 'project_3_capstone' | 'cross_track_capstone'
+  tier: text("tier").notNull(),
   title: text("title").notNull(),
   briefMarkdown: text("brief_markdown").notNull(),
   starterRepoTemplate: text("starter_repo_template").notNull(),
@@ -150,7 +150,7 @@ export const trackProjects = pgTable("track_projects", {
 });
 
 // ==========================================
-// B. TABEL PENGGUNA & AUTH
+// B. TABEL PENGGUNA & AUTH (selaras migrate.js)
 // ==========================================
 
 export const users = pgTable("users", {
@@ -177,6 +177,7 @@ export const profiles = pgTable("profiles", {
   authUserId: text("auth_user_id").unique().notNull(),
   displayName: text("display_name"),
   locale: text("locale").default("id"),
+  bio: text("bio"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
@@ -186,10 +187,9 @@ export const lessonProgress = pgTable(
     userId: uuid("user_id")
       .references(() => profiles.id, { onDelete: "cascade" })
       .notNull(),
-    lessonId: text("lesson_id")
-      .references(() => lessons.id, { onDelete: "cascade" })
-      .notNull(),
-    status: text("status").notNull(), // 'started' | 'completed'
+    lessonId: text("lesson_id").notNull(),
+    status: text("status").notNull(),
+    notes: text("notes"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lessonId] })]
@@ -202,9 +202,7 @@ export const submissions = pgTable(
     userId: uuid("user_id")
       .references(() => profiles.id, { onDelete: "cascade" })
       .notNull(),
-    exerciseId: text("exercise_id")
-      .references(() => exercises.id, { onDelete: "cascade" })
-      .notNull(),
+    exerciseId: text("exercise_id").notNull(),
     language: text("language").notNull(),
     code: text("code").notNull(),
     passed: boolean("passed").notNull(),
@@ -222,6 +220,9 @@ export const reviewCards = pgTable(
       .references(() => profiles.id, { onDelete: "cascade" })
       .notNull(),
     sourceId: text("source_id").notNull(),
+    question: text("question"),
+    answer: text("answer"),
+    track: text("track"),
     due: timestamp("due", { withTimezone: true }).notNull(),
     stability: real("stability"),
     difficulty: real("difficulty"),
@@ -238,7 +239,7 @@ export const reviewLogs = pgTable("review_logs", {
   cardId: bigint("card_id", { mode: "number" }).references(() => reviewCards.id, {
     onDelete: "cascade",
   }),
-  rating: smallint("rating").notNull(), // 1..4
+  rating: smallint("rating").notNull(),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }).defaultNow(),
 });
 
@@ -247,9 +248,7 @@ export const sdAttempts = pgTable("sd_attempts", {
   userId: uuid("user_id")
     .references(() => profiles.id, { onDelete: "cascade" })
     .notNull(),
-  scenarioId: text("scenario_id")
-    .references(() => sdScenarios.id, { onDelete: "cascade" })
-    .notNull(),
+  scenarioId: text("scenario_id").notNull(),
   graph: jsonb("graph").notNull(),
   adrNotes: text("adr_notes"),
   simResult: jsonb("sim_result"),
@@ -263,10 +262,13 @@ export const interviewSessions = pgTable("interview_sessions", {
   userId: uuid("user_id")
     .references(() => profiles.id, { onDelete: "cascade" })
     .notNull(),
-  kind: text("kind").notNull(), // 'coding' | 'system_design'
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }).defaultNow(),
   endedAt: timestamp("ended_at", { withTimezone: true }),
+  currentPhase: text("current_phase").default("clarification"),
   phases: jsonb("phases"),
+  transcript: jsonb("transcript"),
   outcome: jsonb("outcome"),
 });
 
@@ -277,14 +279,12 @@ export const projectSubmissions = pgTable(
     userId: uuid("user_id")
       .references(() => profiles.id, { onDelete: "cascade" })
       .notNull(),
-    projectId: text("project_id")
-      .references(() => trackProjects.id, { onDelete: "cascade" })
-      .notNull(),
+    projectId: text("project_id").notNull(),
     repoUrl: text("repo_url").notNull(),
     demoUrl: text("demo_url"),
     screenshots: text("screenshots").array(),
     rubricSelf: jsonb("rubric_self"),
-    status: text("status").default("in_progress").notNull(), // 'in_progress' | 'submitted' | 'completed'
+    status: text("status").default("in_progress").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },
@@ -299,4 +299,3 @@ export const streaks = pgTable("streaks", {
   longest: integer("longest").default(0),
   lastDay: date("last_day"),
 });
-

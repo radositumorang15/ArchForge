@@ -21,10 +21,10 @@ export default async function ScenarioPage({ params }: ScenarioPageProps) {
       breadcrumbs={[
         { label: "ArchForge", href: "/dashboard" },
         { label: "Simulator System Design", href: "/system-design" },
-        { label: scenario.toUpperCase() },
+        { label: scenario },
       ]}
     >
-      <SystemDesignSimulator />
+      <SystemDesignSimulator initialScenarioId={scenario} />
     </AppShell>
   );
 }

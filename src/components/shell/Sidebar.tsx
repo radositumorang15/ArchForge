@@ -43,7 +43,16 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
   );
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  const navItems = [
+  const navItems: Array<{
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    hasSubmenu?: boolean;
+    isOpen?: boolean;
+    toggle?: () => void;
+    subItems?: Array<{ label: string; href: string }>;
+  }> = [
     { label: "Beranda", href: "/dashboard", icon: Home },
     {
       label: "Materi & Silabus",
@@ -54,49 +63,50 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
       toggle: () => setTracksOpen(!tracksOpen),
       subItems: [
         { label: "Semua Track & Modul", href: "/tracks" },
-        { label: "System Design & Arsitektur IT", href: "/tracks/system-design" },
-        { label: "Peran & Praktik Arsitek", href: "/tracks/arsitek" },
-        { label: "Rust: Dari Nol ke Sistem", href: "/tracks/rust-sistem" },
-        { label: "Python: Dari Nol ke Data/ML", href: "/tracks/python-data-ml" },
-        { label: "Kotlin & Jetpack Compose", href: "/tracks/kotlin-compose" },
-        { label: "Dart & Flutter UI", href: "/tracks/dart-flutter" },
-        { label: "Struktur Data & Algoritma", href: "/tracks/dsa-live-coding" },
-        { label: "Fondasi Komputasi", href: "/tracks/fondasi" },
-        { label: "Machine Learning & CV", href: "/tracks/ml-cv" },
-        { label: "Persiapan Interview", href: "/tracks/interview" },
-        { label: "Desain UI/UX & Antarmuka", href: "/tracks/ui-ux" },
+        { label: "0. Fondasi Komputasi", href: "/tracks/fondasi" },
+        { label: "A. Python (Dari Nol → ML)", href: "/tracks/python" },
+        { label: "B. Rust (Dari Nol → Sistem)", href: "/tracks/rust" },
+        { label: "C. Kotlin & Jetpack Compose", href: "/tracks/kotlin" },
+        { label: "D. Dart & Flutter UI", href: "/tracks/dart-flutter" },
+        { label: "E. DSA & Live Coding", href: "/tracks/dsa" },
+        { label: "F. System Design & Arsitektur", href: "/tracks/system-design" },
+        { label: "G. Peran & Praktik Arsitek", href: "/tracks/arsitek" },
+        { label: "H. Machine Learning & CV", href: "/tracks/ml-cv" },
+        { label: "I. Persiapan Interview", href: "/tracks/interview" },
+        { label: "J. Desain UI/UX", href: "/tracks/ui-ux" },
       ],
     },
     { label: "Simulator Arsitektur", href: "/system-design", icon: Cpu },
     { label: "Latihan DSA & Kuis", href: "/practice", icon: Code2 },
-    { label: "Simulasi Wawancara", href: "/interview", icon: MessageSquare, badge: "1" },
-    { label: "Proyek & Tugas", href: "/projects", icon: CheckSquare, badge: "3" },
-    { label: "Jadwal & SRS", href: "/schedule", icon: Calendar, badge: "12" },
+    { label: "Simulasi Wawancara", href: "/interview", icon: MessageSquare },
+    { label: "Proyek & Tugas", href: "/projects", icon: CheckSquare },
+    { label: "Review SRS (FSRS)", href: "/review", icon: Flame },
+    { label: "Jadwal Belajar", href: "/schedule", icon: Calendar },
     { label: "Progres Belajar", href: "/progress", icon: TrendingUp },
     { label: "Portofolio Publik", href: "/portfolio", icon: Layers },
   ];
 
   const bottomItems = [
+    { label: "Design System", href: "/design-system", icon: Layers },
     { label: "Bantuan", href: "/help", icon: HelpCircle },
     { label: "Pengaturan", href: "/settings", icon: Settings },
   ];
 
   const recentItems = [
     {
-      title: "Ownership (Rust)",
-      href: "/learn/rust/dasar-rust/ownership-dan-move",
-      emblem: "/assets/3d/emblem/emblem-rust@2x.webp",
-      badge: "2",
+      title: "Python: Variabel & Tipe",
+      href: "/learn/python/a1-dasar/python-var-tipe-01",
+      emblem: "/assets/3d/emblem/emblem-python@2x.webp",
     },
     {
-      title: "URL Shortener",
+      title: "Rust: Ownership & Move",
+      href: "/learn/rust/b2-inti-rust/rust-ownership-01",
+      emblem: "/assets/3d/emblem/emblem-rust@2x.webp",
+    },
+    {
+      title: "SD: URL Shortener",
       href: "/system-design/url-shortener",
       emblem: "/assets/3d/emblem/emblem-system-design@2x.webp",
-    },
-    {
-      title: "Two Sum & Sliding Window",
-      href: "/practice",
-      emblem: "/assets/3d/emblem/emblem-dsa@2x.webp",
     },
   ];
 
@@ -282,11 +292,6 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
                   <span className="flex-1 text-[12px] truncate group-hover:text-white">
                     {item.title}
                   </span>
-                  {item.badge && (
-                    <span className="w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">
-                      {item.badge}
-                    </span>
-                  )}
                 </Link>
               ))}
             </div>
