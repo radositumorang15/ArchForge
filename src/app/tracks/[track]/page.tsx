@@ -75,6 +75,29 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
           </div>
         </div>
 
+        {/* Dedicated Rust 0 -> 10 Project-Based Course Banner */}
+        {track.id === "rust" && (
+          <Link
+            href="/rust-roadmap"
+            className="p-5 rounded-2xl bg-gradient-to-r from-[#231C16] to-[#3B2618] text-white border border-orange-500/30 flex flex-wrap items-center justify-between gap-4 hover:border-orange-400 transition shadow-md"
+          >
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/30">
+                Baru • Lengkap 6 Bulan
+              </span>
+              <h3 className="text-base font-bold">
+                Course Rust Project-Based: Level 0 → 10 + 18 Project & 3 Capstone
+              </h3>
+              <p className="text-xs text-white/75">
+                Termasuk CLI greet, Tebak angka, Text toolkit, Mini grep, JSON parser, Interpreter, Thread pool, Chat TCP, REST API Mari Ban, FFI Flutter, Proc-macro, LSM DB engine, jadwal 24 minggu, dan Checklist Expert!
+              </p>
+            </div>
+            <span className="px-4 py-2 rounded-full bg-orange-500 text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
+              Buka Course <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+        )}
+
         {/* Portfolio Projects for this Track */}
         {track.projects.length > 0 && (
           <div className="p-5 rounded-card bg-surface-50 border border-line space-y-3">

@@ -57,6 +57,7 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
 
   // Advanced / secondary tools neatly grouped & collapsible
   const advancedItems = [
+    { label: "Course Rust 0→10", href: "/rust-roadmap", icon: BookOpen },
     { label: "Proyek Portofolio", href: "/projects", icon: CheckSquare },
     { label: "Simulasi Interview", href: "/interview", icon: MessageSquare },
     { label: "Jadwal Belajar", href: "/schedule", icon: Calendar },
