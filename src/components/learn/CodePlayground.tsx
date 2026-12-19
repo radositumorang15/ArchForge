@@ -341,7 +341,7 @@ export function CodePlayground({
   const totalTestsCount = testCases.length + hiddenTestCases.length;
 
   return (
-    <div className="w-full bg-[#181512] rounded-media border border-line overflow-hidden shadow-card flex flex-col">
+    <div className="w-full max-w-full min-w-0 bg-[#181512] rounded-media border border-line overflow-hidden shadow-card flex flex-col">
       {/* Top Header Bar */}
       <div className="min-h-10 bg-[#1D1A16] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] text-white/70 text-xs">
         <div className="flex items-center gap-2">
@@ -573,8 +573,42 @@ export function CodePlayground({
                     </div>
                     <p>{serverUnconfiguredMsg}</p>
                     <p className="text-yellow-200/80 text-[11px]">
-                      Kamu tetap bisa menulis kode, menyalinnya ke compiler lokal (mis. <code>cargo run</code> / <code>play.kotlinlang.org</code> / DartPad), membuka Hint 1–3, dan menandai materi selesai.
+                      Kamu tetap bisa menulis kode, menyalinnya ke compiler lokal (mis. <code>cargo run</code>), atau langsung mengujinya di playground resmi:
                     </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {language === "rust" && (
+                        <a
+                          href={`https://play.rust-lang.org/?version=stable&mode=debug&edition=2021&code=${encodeURIComponent(code)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500 hover:bg-orange-400 text-white font-semibold text-[11px] transition"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Jalankan di Rust Playground</span>
+                        </a>
+                      )}
+                      {language === "kotlin" && (
+                        <a
+                          href="https://play.kotlinlang.org/"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-semibold text-[11px] transition"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Buka Kotlin Playground</span>
+                        </a>
+                      )}
+                      {language === "dart" && (
+                        <button
+                          type="button"
+                          onClick={() => setViewMode("embed")}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-semibold text-[11px] transition"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          <span>Buka DartPad Embed</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
