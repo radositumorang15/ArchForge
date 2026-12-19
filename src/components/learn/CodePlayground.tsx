@@ -251,11 +251,21 @@ export function CodePlayground({
     setTestResults([]);
     setActiveTab("output");
 
+    const allTests = [
+      ...testCases.map((t) => ({ ...t, hidden: false })),
+      ...hiddenTestCases.map((t) => ({ ...t, hidden: true })),
+    ];
+
     try {
       const res = await fetch("/api/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language, code, stdin: stdinInput }),
+        body: JSON.stringify({
+          language,
+          code,
+          stdin: stdinInput,
+          tests: language === "rust" ? allTests : undefined,
+        }),
       });
       const data = await res.json();
 
@@ -276,16 +286,30 @@ export function CodePlayground({
 
       setStdout(data.stdout || "");
       setStderr(data.stderr || "");
+      setBeginnerTip(data.tip || null);
+      setTestResults(data.results || []);
       setExecutionTime(data.timeMs ?? null);
+
+      if ((data.results || []).length > 0 && !data.stderr) {
+        setActiveTab("tests");
+      }
+
       const passed = Boolean(data.passed);
       if (onAttempt) onAttempt(passed, code, data);
-      if (passed && onSuccess) onSuccess(code, data);
+      if (passed && allTests.length > 0) {
+        try {
+          confetti({ particleCount: 55, spread: 70, origin: { y: 0.7 } });
+        } catch {
+          // ignore
+        }
+        if (onSuccess) onSuccess(code, data);
+      }
     } catch (err) {
       setStderr(err instanceof Error ? err.message : "Gagal menghubungi server eksekusi.");
     } finally {
       setIsRunning(false);
     }
-  }, [language, code, stdinInput, onAttempt, onSuccess]);
+  }, [language, code, stdinInput, testCases, hiddenTestCases, onAttempt, onSuccess]);
 
   const handleRun = useCallback(() => {
     if (effectiveRunner === "pyodide") {
@@ -354,7 +378,11 @@ export function CodePlayground({
             main.{EXT_MAP[language] || "txt"}
           </span>
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80 uppercase font-semibold">
-            {effectiveRunner === "pyodide" ? "Pyodide (Browser)" : effectiveRunner}
+            {effectiveRunner === "pyodide"
+              ? "Pyodide (Browser)"
+              : language === "rust"
+              ? "rustc / Playground"
+              : effectiveRunner}
           </span>
           {workerStatus === "loading" && (
             <span className="text-[11px] text-orange-300 flex items-center gap-1">
