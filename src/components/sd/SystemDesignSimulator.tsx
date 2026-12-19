@@ -212,6 +212,7 @@ export function SystemDesignSimulator({ initialScenarioId }: SystemDesignSimulat
   const [adrNotes, setAdrNotes] = useState("");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showBeginnerGuide, setShowBeginnerGuide] = useState(true);
 
   useEffect(() => {
     setRps(activeScenario?.trafficProfile?.[0]?.rps || 1000);
@@ -458,6 +459,27 @@ export function SystemDesignSimulator({ initialScenarioId }: SystemDesignSimulat
 
   return (
     <div className="space-y-4">
+      {/* Beginner 3-Step Quick Guide */}
+      {showBeginnerGuide && (
+        <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink-800">
+          <div className="space-y-1">
+            <div className="font-bold text-orange-900">Baru Pertama Kali Pakai Simulator? Ikuti 3 Langkah Ini:</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-ink-700">
+              <span><strong>1.</strong> Geser slider <strong>Trafik</strong> atau klik <strong>Spike 10×</strong> untuk melihat komponen mana yang kewalahan (kuning/merah).</span>
+              <span><strong>2.</strong> Klik <strong>+ API Server / + DB Replica / + Cache</strong> lalu tarik titik oranye untuk menyambungkan.</span>
+              <span><strong>3.</strong> Buka <strong>Mini-ADR & Simpan</strong> untuk mencatat alasan keputusan desainmu.</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowBeginnerGuide(false)}
+            className="px-3 py-1 rounded-full bg-white border border-orange-200 text-orange-700 font-semibold hover:bg-orange-100 whitespace-nowrap self-start sm:self-center"
+          >
+            Mengerti, Tutup
+          </button>
+        </div>
+      )}
+
       {/* Header Scenario Picker */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-card bg-surface-50 border border-line">
         <div className="relative">
