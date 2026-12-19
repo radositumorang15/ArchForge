@@ -82,45 +82,19 @@ export function RustCourseView() {
   const checkedCount = Object.values(checkedExpert).filter(Boolean).length;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      {/* Hero Banner */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[#1E1914] to-[#342318] text-white border border-white/10 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div className="flex items-start gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-black/30 border border-white/10 p-2 flex items-center justify-center flex-shrink-0">
-            <Image
-              src="/assets/3d/emblem/emblem-rust@2x.webp"
-              alt="Rust Course"
-              width={48}
-              height={48}
-              className="object-contain"
-            />
+    <div className="space-y-5">
+      {/* Compact Unified Progress Bar */}
+      <div className="p-4 rounded-2xl bg-surface-50 border border-line flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <div className="text-sm font-bold text-ink-900">
+            Progres Proyek Level 0–10: {completedLevelsCount}/{RUST_LEVELS.length} Level • {totalProjects} Project • 3 Capstone
           </div>
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/30">
-              Project-Based • ±6 Bulan (10 jam/minggu)
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight">
-              Course Rust: Rookie sampai Expert
-            </h1>
-            <p className="text-xs sm:text-sm text-white/70 max-w-xl">
-              {RUST_LEVELS.length} level (0–10), {totalProjects} project bertahap, dan 3 capstone.
-              Pola tiap level: <strong>konsep → latihan kecil → project → kriteria lulus</strong>.
-            </p>
-          </div>
+          <p className="text-xs text-ink-500">
+            Pola tiap level: <strong>konsep → latihan kecil → project → kriteria lulus</strong> (terintegrasi dengan 16 materi Track B di atas).
+          </p>
         </div>
-
-        <div className="text-left sm:text-right flex-shrink-0">
-          <div className="text-xs text-white/60">Progres Level</div>
-          <div className="text-2xl font-bold font-mono text-orange-400">
-            {completedLevelsCount}/{RUST_LEVELS.length}
-          </div>
-          <Link
-            href="/tracks/rust"
-            className="text-[11px] font-semibold text-white/80 hover:text-orange-300 underline inline-flex items-center gap-1 mt-1"
-          >
-            <span>Lihat Track B Interaktif</span>
-            <ArrowRight className="w-3 h-3" />
-          </Link>
+        <div className="text-xs font-mono font-bold text-orange-600 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20">
+          Expert Checklist: {checkedCount}/12
         </div>
       </div>
 

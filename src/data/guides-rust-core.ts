@@ -1,169 +1,202 @@
 export const RUST_CORE_GUIDES: Record<string, string> = {
-  "rust-cargo-var-01": `## Kenapa Rust Terasa "Ketat" di Awal?
-Di Python/JavaScript, bug tipe data atau memori sering baru meledak saat dipakai pengguna. **Rust membalik itu:** compiler \`rustc\` cerewet saat kamu coding supaya programmu **aman dan super cepat** saat rilis!
+  "rust-cargo-var-01": `## Persiapan & Mindset Rust (Level 0)
+Kenapa Rust berbeda dari bahasa lain? Di Python/JS, banyak bug baru muncul saat aplikasi dipakai user. **Rust membalik itu:** compiler \`rustc\` cerewet saat coding agar programmu mendapat **memory safety tanpa garbage collector**, **zero-cost abstraction**, dan **fearless concurrency**.
 
-## Perkakas Wajib: \`cargo\`
-- \`cargo new halo\` → membuat proyek Rust baru
+### Toolchain Wajib
+- **\`rustup\`** — pengelola versi Rust (\`toolchain stable\`)
+- **\`rust-analyzer\`** — ekstensi VS Code untuk autocomplete & pesan error langsung
+- **\`cargo clippy\`** — linter yang mengajari gaya Rust idiomatik
+- **\`cargo fmt\` (\`rustfmt\`)** — formatter kode otomatis
+- **\`cargo doc --open\`** — membuka dokumentasi lengkap crate di browser
+
+### Perintah Cargo Sehari-hari
+- \`cargo new halo\` → buat proyek baru (\`Cargo.toml\`, \`src/main.rs\`, folder build \`target/\`)
 - \`cargo check\` → cek error paling cepat (tanpa bikin file biner)
-- \`cargo run\` → kompilasi dan jalankan
+- \`cargo build\` / \`cargo run\` → kompilasi & jalankan
 - \`cargo test\` → jalankan semua tes otomatis
+- \`cargo add nama_crate\` → tambah dependensi
 
-## \`let\` vs \`let mut\` (Immutable secara Default!)
+## \`let\`, \`let mut\`, Shadowing, \`const\`, dan \`static\`
 \`\`\`rust
+const MAX_POIN: u32 = 100;         // wajib tulis tipe, dievaluasi saat compile
+static APP_NAME: &str = "ArchForge";
+
 fn main() {
-    let skor = 10;          // immutable: tidak bisa diubah!
-    // skor = 20;           // ❌ ditolak compiler
+    let skor = 10;                 // immutable secara default
+    // skor = 20;                  // ditolak compiler!
 
-    let mut nyawa = 3;      // mutable: sengaja diizinkan berubah
+    let mut nyawa = 3;             // mutable: sengaja diizinkan berubah
     nyawa -= 1;
-    println!("skor={skor}, nyawa={nyawa}");
 
-    // Shadowing: boleh deklarasi ulang nama sama (bahkan ganti tipe)
+    // Shadowing: deklarasi ulang nama sama (bahkan ganti tipe!)
     let teks = "42";
     let teks: i32 = teks.parse().unwrap();
-    println!("angka={teks}");
+    println!("{APP_NAME}: skor={skor}/{MAX_POIN}, nyawa={nyawa}, angka={teks}");
 }
 \`\`\`
 
-## Tips Pemula
-> Jangan takut melihat pesan error Rust! Compiler \`rustc\` terkenal sangat ramah — selalu baca baris **\`help:\`** di bagian bawah error.`,
+> **Tips membaca error:** Rust error adalah guru terbaik — **baca dari atas** dan ikuti saran **\`help:\`**.
 
-  "rust-tipe-fungsi-alur-01": `## Tipe Data & Fungsi di Rust
-Rust bersifat **statis & ketat** — kamu menulis tipe parameter dan kembalian fungsi dengan jelas:
+## Mini-Project (Level 0): CLI \`greet\`
+Buat program yang membaca nama dari \`std::env::args()\` dan mendukung flag \`--upper\`:
+\`\`\`bash
+cargo run -- Rado --upper   # HALO, RADO!
+\`\`\`
+**Kriteria lulus:** \`cargo clippy\` bersih, \`cargo fmt\` rapi, repo ada di GitHub dengan README.`,
+
+  "rust-tipe-fungsi-alur-01": `## Tipe Skalar, Majemuk & Overflow (Level 1)
+- **Skalar:** \`i8..i128\`, \`u8..u128\`, \`usize\` (indeks/panjang), \`f32\`/\`f64\`, \`bool\`, \`char\` (4 byte Unicode).
+- **Menangani overflow integer secara aman:**
+  - \`wrapping_add\` — membungkus balik jika melewati batas
+  - \`checked_add\` — mengembalikan \`Option<T>\` (\`None\` jika overflow)
+  - \`saturating_add\` — mentok di nilai maksimum/minimum
+- **Majemuk:** **tuple** \`(i32, &str)\`, **array** \`[i32; 5]\` (ukuran tetap di Stack) vs **\`Vec<T>\`** (ukuran dinamis di Heap).
+
+## Fungsi, Expression vs Statement & Alur Kontrol
 \`\`\`rust
+/// Menjumlahkan dua integer (doc comment muncul di cargo doc).
 fn tambah(a: i32, b: i32) -> i32 {
-    a + b   // TANPA titik koma ';' = otomatis menjadi nilai return!
+    a + b   // TANPA ';' = expression yang otomatis jadi nilai return!
 }
 
 fn main() {
-    let hasil = tambah(4, 6);
-    let label = if hasil >= 10 { "besar" } else { "kecil" };
-    println!("{hasil} adalah {label}");
-
-    for i in 1..=3 {
-        println!("putaran {i}");
+    let mut i = 0;
+    let hasil = loop {
+        i += 1;
+        if i == 3 { break i * 10; } // loop bisa mengembalikan nilai!
+    };
+    'luar: for x in 1..=2 {         // label loop untuk break keluar bersarang
+        for y in 1..=2 {
+            if x * y == 2 { break 'luar; }
+        }
     }
+    println!("hasil={hasil}, tambah={}", tambah(4, 6));
 }
 \`\`\`
 
-## Jebakan Nomor 1 Pemula Rust
-- Menambahkan titik koma \`;\` pada baris terakhir fungsi yang seharusnya mengembalikan nilai (\`a + b;\`) mengubahnya menjadi *statement* yang mengembalikan unit \`()\`, bukan \`i32\`!
-- \`1..3\` berhenti di \`2\`; pakai \`1..=3\` jika ingin ikut angka \`3\`.`,
+### Input Pengguna (\`std::io::stdin\`) & Dasar \`match\`/\`if let\`
+- Gunakan \`let mut buf = String::new(); std::io::stdin().read_line(&mut buf)?;\` lalu \`.trim().parse::<u32>()\`.
+- **Jebakan pemula:** menambah \`;\` di baris terakhir fungsi return mengubahnya jadi statement bernilai \`()\`. \`1..3\` berhenti di \`2\`; pakai \`1..=3\` jika ikut \`3\`.
 
-  "rust-ownership-01": `## Analogi Cepat: Buku Perpustakaan
-Bayangkan sebuah buku fisik (**data di Heap**, misalnya \`String\`):
+## Latihan & Mini-Project (Level 1)
+- **Latihan:** Konversi suhu, Fibonacci, FizzBuzz, cek prima, kalkulator sederhana, Rustlings (\`variables\`, \`functions\`, \`if\`, \`primitive_types\`).
+- **Project 1A — Tebak Angka:** crate \`rand\` (1–100), petunjuk lebih besar/kecil, hitung percobaan, tangani input non-angka tanpa crash.
+- **Project 1B — Todo CLI (in-memory):** menu tambah/lihat/selesai/hapus di \`Vec<(String, bool)>\`.
+- **Lulus jika:** nol \`unwrap()\` pada input user & nol warning \`clippy\`.`,
+
+  "rust-ownership-01": `## Analogi Cepat: Buku Perpustakaan (Level 2)
+Bayangkan sebuah buku fisik (**data di Heap**, misalnya \`String\` atau \`Vec<T>\`):
 1. **Setiap nilai punya tepat 1 pemilik (*owner*).**
-2. Jika buku diberikan ke teman (**move**), kamu tidak boleh membacanya lagi — kepemilikan sudah pindah!
-3. Saat pemilik keluar dari \`scope { ... }\`, buku otomatis dikembalikan/dibersihkan (**drop**).
+2. Saat pemilik keluar dari \`scope { ... }\`, nilai otomatis di-**drop** (memori bersih!).
+3. Ownership bisa dipindahkan (**move**) — pemilik lama langsung tidak valid.
 
-Itulah cara Rust mencegah *memory leak* dan *double-free* **tanpa Garbage Collector**.
+Inilah cara Rust bebas *memory leak* & *double-free* **tanpa Garbage Collector**.
 
-## Move vs Copy
+## \`String\` vs \`&str\`, Move vs Copy vs Clone
 \`\`\`rust
 fn main() {
-    // Integer kecil di Stack -> COPY (keduanya tetap valid)
+    // Tipe kecil di Stack (implement Copy) -> COPY, keduanya valid
     let a = 5;
     let b = a;
     println!("a={a}, b={b}");
 
-    // String di Heap -> MOVE (s1 menjadi tidak valid)
+    // String di Heap -> MOVE (s1 menjadi invalid!)
     let s1 = String::from("ArchForge");
     let s2 = s1;
-    // println!("{s1}");  // ❌ error[E0382]: borrow of moved value
+    // println!("{s1}");  // error[E0382]: borrow of moved value
     println!("s2={s2}");
+
+    // Clone = salin penuh data di Heap (gunakan secara sadar)
+    let s3 = s2.clone();
+    println!("{s2} & {s3}");
 }
 \`\`\`
 
-## 3 Cara Jika Masih Butuh \`s1\`
-1. **Borrow (\`&s1\`)** — paling cepat & idiomatik.
-2. **Clone (\`s1.clone()\`)** — menyalin penuh data di Heap.
-3. **Kembalikan ownership** dari fungsi.
+## Latihan Wajib (Level 2)
+Tulis **10 potongan kode yang sengaja gagal** (*use after move*, dua \`&mut\`, return reference lokal), prediksi error sebelum compile, dan kerjakan Rustlings (\`move_semantics\`, \`strings\`, \`vecs\`).`,
 
-> Coba klik tombol **Visualisator Memori** di atas untuk melihat animasi Stack vs Heap saat terjadi *Move*!`,
-
-  "rust-borrowing-lifetimes-01": `## Analogi Cepat: Izin Google Docs (Borrowing)
-Meminjam (**borrowing**) punya 1 aturan emas:
+  "rust-borrowing-lifetimes-01": `## Reference, Borrowing & Aturan Google Docs (Level 2 & 4)
 - **Banyak pembaca (\`&T\`) sekaligus:** BOLEH!
-- **Satu penulis (\`&mut T\`) eksklusif:** BOLEH, **tapi saat ada penulis tidak boleh ada pembaca/penulis lain** bersamaan!
+- **Satu penulis (\`&mut T\`) eksklusif:** BOLEH, tapi **tidak boleh bercampur** dengan pembaca/penulis lain.
+- **Non-Lexical Lifetimes (NLL):** borrow berakhir di **titik pemakaian terakhirnya**, bukan selalu di akhir kurung kurawal \`}\`.
+- **Dangling reference dicegah compile-time:** compiler menolak fungsi yang mencoba mengembalikan \`&String\` milik variabel lokal yang sudah di-drop.
 
+## Slice: \`&str\`, \`&[T]\`, \`&mut [T]\`
+Slice meminjam sebagian data berurutan **tanpa menyalin**:
 \`\`\`rust
-fn tambah_seru(teks: &mut String) {
-    teks.push('!');
+fn kata_pertama(s: &str) -> &str {
+    s.split_whitespace().next().unwrap_or("")
 }
 
-fn panjang(teks: &String) -> usize {
-    teks.len()
-}
-
-fn main() {
-    let mut pesan = String::from("Halo Rust");
-    let n = panjang(&pesan);       // pinjam baca (&)
-    println!("{pesan} ({n} byte)");
-
-    tambah_seru(&mut pesan);       // pinjam ubah (&mut)
-    println!("{pesan}");
+fn jumlah_slice(nums: &[i32]) -> i32 {
+    nums.iter().sum()
 }
 \`\`\`
 
-## Apa Itu Lifetimes (\`'a\`)?
-**Lifetime** hanyalah janji kepada compiler bahwa sebuah referensi **tidak akan hidup lebih lama** daripada data aslinya (mencegah *dangling pointer*).
+## Lifetimes (\`'a\`), Elision Rules & \`'static\`
 \`\`\`rust
 fn terpanjang<'a>(x: &'a str, y: &'a str) -> &'a str {
     if x.len() >= y.len() { x } else { y }
 }
-\`\`\`
-Artinya: *"referensi hasil tetap valid selama **keduanya** (\`x\` dan \`y\`) masih valid."*`,
 
-  "rust-struct-enum-match-01": `## \`struct\`: Mengelompokkan Data Terkait
+struct Parser<'a> { input: &'a str } // struct meminjam teks tanpa alokasi!
+\`\`\`
+- **3 Elision Rules:** Rust sering menebak lifetime otomatis bila 1 input ref → 1 output ref, atau method dengan \`&self\`.
+- **\`'static\`:** data hidup selama seluruh umur program (contoh: string literal \`"halo"\`).
+
+## Project 2 (Level 2): Text Toolkit
+CLI pembaca file dengan perintah \`count\` (kata/baris/karakter), \`longest\`, \`reverse\`, dan \`freq\` (10 kata terbanyak). Semua fungsi **wajib menerima \`&str\` atau \`&[String]\`** tanpa \`clone()\` berlebihan.`,
+
+  "rust-struct-enum-match-01": `## \`struct\`, \`impl\`, Method vs Associated Function (Level 3)
 \`\`\`rust
-struct User {
-    nama: String,
-    umur: u32,
+#[derive(Debug)]
+struct Persegi { lebar: u32, tinggi: u32 } // named struct (ada juga tuple & unit struct)
+
+impl Persegi {
+    fn baru(lebar: u32, tinggi: u32) -> Self { Self { lebar, tinggi } } // associated fn
+    fn luas(&self) -> u32 { self.lebar * self.tinggi }                  // method
 }
 \`\`\`
 
-## \`enum\` + \`match\`: Kekuatan Super Rust!
-Berbeda dari bahasa lain, **varian enum Rust bisa membawa data sendiri**, dan \`match\` **memaksa kita menangani SEMUA kemungkinan**:
+## \`enum\`, Pattern Matching Lengkap, \`if let\`, \`let else\`, \`while let\`
 \`\`\`rust
-enum Status {
-    Loading,
-    Sukses(String),
-    Error(i32),
-}
+enum Command { Tambah(String), Selesai(usize), Keluar }
 
-fn cetak(s: Status) {
-    match s {
-        Status::Loading => println!("Sedang memuat..."),
-        Status::Sukses(data) => println!("Hasil: {data}"),
-        Status::Error(kode) => println!("Gagal kode: {kode}"),
+fn proses(cmd: Command) {
+    match cmd {
+        Command::Tambah(teks) => println!("+ {teks}"),
+        Command::Selesai(idx) => println!("✓ #{idx}"),
+        Command::Keluar => println!("Sampai jumpa"),
     }
 }
+
+fn wajib_angka(teks: &str) -> i32 {
+    let Ok(n) = teks.parse::<i32>() else { return 0; }; // let-else rapi!
+    n
+}
 \`\`\`
 
-> Jika nanti kamu menambah varian baru di \`enum Status\`, compiler langsung menandai **semua \`match\`** yang belum menanganinya!`,
+## Project 3A (Level 3): Mini grep (\`rgrep\`)
+Cari pola di satu/banyak file dengan **\`clap\`** (\`-i\` abaikan kapital, \`-n\` nomor baris, \`-r\` rekursif), output berwarna, error file hilang ditangani rapi, **minimal 10 unit test**.`,
 
-  "rust-option-result-01": `## Tidak Ada \`null\` dan Tidak Ada \`try/catch\` di Rust!
-Sebagai gantinya, Rust memakai dua enum yang jujur:
-- **\`Option<T>\`:** bisa berisi \`Some(nilai)\` atau \`None\` (kosong).
-- **\`Result<T, E>\`:** bisa berisi \`Ok(hasil)\` atau \`Err(error)\`.
+  "rust-option-result-01": `## \`Option<T>\` & \`Result<T, E>\` Mendalam (Level 3)
+Rust mengganti \`null\` dan exception dengan dua enum eksplisit:
+- **\`Option<T>\`:** \`Some(v)\` atau \`None\` (gunakan \`.map()\`, \`.and_then()\`, \`.unwrap_or_default()\`).
+- **\`Result<T, E>\`:** \`Ok(v)\` atau \`Err(e)\` + operator **\`?\`** untuk propagasi error otomatis.
 
+## File I/O (\`std::fs\`, \`BufReader\`, \`BufWriter\`, \`PathBuf\`) & \`serde_json\`
 \`\`\`rust
-fn bagi(a: f64, b: f64) -> Result<f64, String> {
-    if b == 0.0 {
-        return Err(String::from("Tidak bisa dibagi nol"));
-    }
-    Ok(a / b)
-}
+use std::fs::File;
+use std::io::{BufReader, BufWriter};
 
-fn main() {
-    match bagi(10.0, 2.0) {
-        Ok(hasil) => println!("Hasil = {hasil}"),
-        Err(e) => println!("Error: {e}"),
-    }
+fn simpan_json<T: serde::Serialize>(path: &std::path::Path, data: &T) -> std::io::Result<()> {
+    let file = File::create(path)?;
+    let writer = BufWriter::new(file);
+    serde_json::to_writer_pretty(writer, data)?;
+    Ok(())
 }
 \`\`\`
 
-## Operator \`?\` (Jalan Pintas Bersih)
-Kalau fungsi mengembalikan \`Result\`, tulis \`?\` di belakang operasi yang bisa gagal: jika \`Ok\`, lanjut; jika \`Err\`, langsung kembalikan error ke pemanggil.
-> **Tips pemula:** Hindari \`.unwrap()\` di kode produksi karena program akan langsung *panic* (crash) jika nilainya \`None\`/\`Err\`.`,
+## Project 3B (Level 3): Inventory / Todo Persisten
+Aplikasi CLI manajemen stok (contoh: barang toko ban): tambah, ubah, hapus, cari, laporan stok menipis, simpan ke \`data.json\` dengan **\`serde_json\`**. Pisahkan modul **\`model.rs\`, \`storage.rs\`, \`cli.rs\`, \`error.rs\`** tanpa \`unwrap()\` di kode produksi.`,
 };

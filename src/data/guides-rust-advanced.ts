@@ -1,219 +1,149 @@
 export const RUST_ADVANCED_GUIDES: Record<string, string> = {
-  "rust-trait-generics-01": `## Analogi Cepat: Colokan Listrik Universal (Trait)
-**Trait** di Rust mirip *kontrak perilaku* (seperti \`interface\` di Kotlin/TypeScript). Selama suatu tipe mengimplementasikan kontrak \`Ringkas\`, fungsi mana pun yang menerima \`&impl Ringkas\` bisa memakainya — tanpa peduli tipe aslinya apa!
-
+  "rust-trait-generics-01": `## Generics, Monomorphization & Trait Standar (Level 4)
 \`\`\`rust
-trait Ringkas {
-    fn ringkasan(&self) -> String;
+trait Shape {
+    fn area(&self) -> f64;
+    fn perimeter(&self) -> f64;
+    fn draw(&self) { println!("Menggambar shape (luas={:.1})", self.area()); } // default method
 }
 
-struct Artikel { judul: String }
-
-impl Ringkas for Artikel {
-    fn ringkasan(&self) -> String {
-        format!("Artikel: {}", self.judul)
-    }
-}
-
-fn cetak_ringkasan<T: Ringkas>(item: &T) {
-    println!("{}", item.ringkasan());
+fn cetak_static<T: Shape>(s: &T) { s.draw(); }       // static dispatch (monomorphization, super cepat)
+fn cetak_impl(s: &impl Shape) { s.draw(); }          // sintaks ringkas impl Trait
+fn cetak_dinamis(shapes: &[Box<dyn Shape>]) {        // dynamic dispatch (koleksi heterogen)
+    for s in shapes { s.draw(); }
 }
 \`\`\`
 
-## Kenapa Generics Rust Cepat? (*Monomorphization*)
-Compiler Rust membuat versi khusus fungsi generik untuk setiap tipe nyata saat kompilasi — **nol biaya tambahan saat runtime (*zero-cost abstraction*)**!
+### Konsep Trait Wajib Level 4
+- **Trait standar:** \`Debug\`, \`Display\`, \`Clone\`, \`Copy\`, \`PartialEq/Eq\`, \`PartialOrd/Ord\`, \`Hash\`, \`Default\`, \`From/Into\`, \`TryFrom\`, \`AsRef\`, \`Deref\`, \`Drop\`.
+- **\`dyn Trait\` & Object Safety:** tidak boleh punya generic method atau mengembalikan \`Self\`.
+- **Associated types** (mis. \`type Item;\` di \`Iterator\`), **operator overloading** (\`Add\`, \`Index\`).
+- **Newtype pattern** (\`struct Meters(f64);\`), **marker trait** (\`Send\`, \`Sync\`), dan **blanket implementation** (\`impl<T: Display> ToString for T\`).
 
-## Trait Bawaan yang Wajib Dikenal
-- \`Debug\` (\`#[derive(Debug)]\`) → cetak struct dengan \`{:?}\`
-- \`Clone\` → duplikasi eksplisit data
-- \`PartialEq\` / \`Eq\` → bandingkan dengan \`==\``,
+## Project 4A & 4B (Level 4)
+- **4A — Shape Library:** bandingkan \`Vec<Box<dyn Shape>>\` vs versi generic static dispatch.
+- **4B — JSON Parser dari Nol:** tokenizer & recursive-descent parser menghasilkan \`enum Value\`, memakai lifetime \`'a\` agar meminjam input tanpa menyalin string, error memuat baris & kolom, **≥30 test** termasuk JSON rusak.`,
 
-  "rust-closure-iterator-01": `## Analogi Cepat: Pipa Produksi (Iterator)
-**Iterator** di Rust bersifat **lazy (malas)**: rangkaian \`.filter()\` dan \`.map()\` **belum bekerja** sebelum kamu memanggil *consumer* seperti \`.collect()\`, \`.sum()\`, atau \`.for_each()\`.
+  "rust-closure-iterator-01": `## Closure (\`Fn\`, \`FnMut\`, \`FnOnce\`) & Iterator Lanjutan (Level 5)
+- **\`Fn\`** — meminjam immutable (bisa dipanggil berkali-kali)
+- **\`FnMut\`** — meminjam mutable (mengubah state yang ditangkap)
+- **\`FnOnce\`** — memindahkan/menghabiskan nilai (hanya dipanggil sekali)
 
 \`\`\`rust
-fn main() {
-    let angka = vec![1, 2, 3, 4, 5, 6];
-    let hasil: Vec<i32> = angka
-        .iter()
-        .filter(|&&x| x % 2 == 0)   // closure: fungsi mini tanpa nama
-        .map(|&x| x * 10)
-        .collect();
-    println!("{:?}", hasil); // [20, 40, 60]
-}
+let angka = vec![1, 2, 3, 4, 5, 6];
+let hasil: Vec<i32> = angka.iter().filter(|&&x| x % 2 == 0).map(|&x| x * 10).collect();
+// Adapter penting: enumerate, zip, flat_map, take_while, windows, chunks
+// Consumer penting: collect, fold, sum, any, all, find
 \`\`\`
 
-## Kenapa Sering Lebih Baik dari Loop Manual?
-- Lebih mudah dibaca sebagai alur transformasi data (*ambil → saring → ubah → kumpulkan*).
-- Optimizer LLVM mengompilasinya **secepat loop manual** tanpa alokasi array sementara di tengah-tengah.`,
+## Smart Pointer & Struktur Data Rekursif
+- **\`Box<T>\`:** alokasi Heap tunggal (wajib untuk *linked list*, *binary search tree*, atau **LRU cache**).
+- **\`Rc<T>\`:** banyak pemilik di **1 thread** (gunakan **\`Weak<T>\`** untuk mencegah *reference cycle*).
+- **\`RefCell<T>\` / \`Cell<T>\`:** *interior mutability* (cek borrow saat runtime). Pola klasik: **\`Rc<RefCell<T>>\`**.
+- **\`Cow<'a, str>\`:** pinjam bila tidak diubah, baru *clone* kalau perlu modifikasi.
+- **Util memori:** \`Option::take\`, \`std::mem::swap\`, \`std::mem::replace\`, serta pattern guard & binding \`@\`.
 
-  "rust-koleksi-modul-01": `## 3 Koleksi Heap Paling Sering Dipakai
-| Koleksi | Kegunaan | Catatan |
-|---|---|---|
-| \`Vec<T>\` | Daftar dinamis (array tumbuh) | Elemen berjajar di heap, akses \`O(1)\` |
-| \`String\` | Teks UTF-8 yang bisa diubah | Pakai \`&str\` untuk parameter baca |
-| \`HashMap<K, V>\` | Peta key → value | Gunakan \`.entry(k).or_insert(0)\` untuk hitung frekuensi |
+## Project 5B (Level 5): Interpreter Bahasa Mini
+Variabel, aritmetika, \`if\`, \`while\`, fungsi: **lexer → parser → AST → evaluator** memakai \`Rc<RefCell<Env>>\`. Lulus jika bisa menjalankan **Fibonacci rekursif**!`,
 
+  "rust-koleksi-modul-01": `## Koleksi Lengkap & Struktur Modul / Workspace (Level 3 & 5)
+| Koleksi | Kegunaan |
+|---|---|
+| \`Vec<T>\` / \`VecDeque<T>\` | Daftar dinamis / antrean dua ujung |
+| \`HashMap<K, V>\` / \`HashSet<T>\` | Lookup \`O(1)\` (pakai \`.entry(k).or_insert(0)\`) |
+| \`BTreeMap<K, V>\` | Terurut — ideal untuk rentang & **indeks TTL kedaluwarsa** |
+
+- Pisahkan \`src/lib.rs\` (logika inti mudah dites) dan \`src/main.rs\` (entrypoint tipis).
+- Gunakan **Cargo Workspace** untuk proyek multi-crate (mis. \`core\`, \`server\`, \`cli\`).
+- Crate populer: \`serde\`, \`serde_json\`, \`clap\`, \`chrono\`.
+
+## Project 5A (Level 5): Key-Value Store + Persistensi TTL
+REPL interaktif mendukung \`SET\`, \`GET\`, \`DEL\`, \`EXPIRE\`, \`KEYS\`, snapshot disk, \`HashMap\` + \`BTreeMap\` untuk indeks TTL.`,
+
+  "rust-error-handling-01": `## Error Handling Idiomatik Produksi (Level 3 & 8)
+- **Custom error + \`From\`:** konversi error otomatis dengan operator \`?\`.
+- **\`thiserror\`** untuk library/domain error terstruktur; **\`anyhow\`** untuk aplikasi CLI.
+- **\`Box<dyn Error>\`** untuk prototipe cepat.
+- **Di Axum:** implementasikan \`IntoResponse\` pada enum error agar pesan publik aman & tidak membocorkan detail internal DB.`,
+
+  "rust-testing-docs-01": `## Testing Lanjutan, Profiling & Performa (Level 10)
+### 1. Testing Kelas Produksi
+- **Unit & integration test** (\`#[cfg(test)]\`, folder \`tests/\`, **doctest** di \`///\`).
+- **\`proptest\`** (*property-based testing* — menguji ribuan input acak otomatis).
+- **\`cargo-fuzz\`** (mencari crash/panic pada parser JSON Level 4B!).
+- **\`insta\`** (snapshot testing), **\`cargo-nextest\`**, **\`cargo-llvm-cov\`** (coverage).
+- **Kualitas:** \`clippy::pedantic\`, \`cargo-deny\`, \`cargo-audit\`, \`cargo-semver-checks\`.
+
+### 2. Profiling & Optimasi Terukur
+- **\`criterion\`** (\`cargo bench\`), **\`flamegraph\`**, \`perf\`, \`cargo-llvm-lines\`.
+- Optimasi binary: \`opt-level\`, \`lto\`, \`codegen-units\`, \`strip\`.
+- Hindari alokasi: \`with_capacity\`, \`SmallVec\`, arena, *cache locality*, SIMD dasar, \`#[inline]\`, *struct-of-arrays*, \`bytes::Bytes\`.
+- **Publikasi crate ke \`crates.io\`:** metadata lengkap, README, changelog, doctest, dan CI rilis.`,
+
+  "rust-thread-channel-01": `## Thread, Channel & Data Parallelism (Level 6)
 \`\`\`rust
-use std::collections::HashMap;
-
-fn main() {
-    let mut hitung = HashMap::new();
-    for kata in ["apel", "jeruk", "apel"] {
-        *hitung.entry(kata).or_insert(0) += 1;
-    }
-    println!("{:?}", hitung); // {"apel": 2, "jeruk": 1}
-}
-\`\`\`
-
-## Merapikan Kode dengan Modul
-- Secara default semua item di modul \`mod\` bersifat **private** — tambahkan \`pub\` agar bisa dipakai dari luar.
-- Pisahkan file besar menjadi \`src/lib.rs\` (logika inti) dan \`src/main.rs\` (CLI/server tipis) supaya mudah dites!`,
-
-  "rust-error-handling-01": `## Pola Error Handling Standar di Rust
-Di dunia nyata, bedakan 2 kebutuhan:
-1. **Membuat library / crate reusable:** gunakan **\`thiserror\`** untuk mendefinisikan enum error yang rapi dan terstruktur.
-2. **Membuat aplikasi (CLI / web server):** gunakan **\`anyhow::Result<T>\`** dengan \`.context("...")\` agar pesan error mudah dibaca manusia.
-
-\`\`\`rust
-use std::fs;
-use std::num::ParseIntError;
-
-fn baca_angka(path: &str) -> Result<i32, Box<dyn std::error::Error>> {
-    let teks = fs::read_to_string(path)?; // '?' langsung lempar Err jika gagal
-    let n: i32 = teks.trim().parse()?;
-    Ok(n)
-}
-\`\`\`
-
-## Aturan Praktis
-- Jangan pakai \`.unwrap()\` di handler server — 1 input buruk bisa mematikan thread/request.
-- Gunakan \`expect("alasan jelas")\` hanya untuk kondisi yang benar-benar mustahil gagal.`,
-
-  "rust-testing-docs-01": `## Tes Bawaan Tanpa Library Tambahan!
-Rust sudah menyediakan \`cargo test\` langsung dari kotak:
-\`\`\`rust
-pub fn tambah(a: i32, b: i32) -> i32 {
-    a + b
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn tes_tambah() {
-        assert_eq!(tambah(2, 3), 5);
-    }
-}
-\`\`\`
-
-## 3 Jenis Tes di Rust
-1. **Unit test:** di dalam \`src/\` memakai \`#[cfg(test)]\`.
-2. **Integration test:** di folder \`tests/\` (menguji API publik crate).
-3. **Doc test:** contoh kode di komentar \`///\` otomatis dikompilasi & dijalankan saat \`cargo test\`!`,
-
-  "rust-thread-channel-01": `## Analogi Cepat: Ban Berjalan Pabrik (Channel)
-Motto konkurensi modern: *"Jangan berbagi memori untuk berkomunikasi; berkomunikasilah dengan mengirim pesan!"*
-Di Rust, \`mpsc::channel()\` menyediakan pengirim (\`tx\`) dan penerima (\`rx\`):
-
-\`\`\`rust
+use std::thread;
 use std::sync::mpsc;
-use std::thread;
 
-fn main() {
-    let (tx, rx) = mpsc::channel();
-    thread::spawn(move || {
-        tx.send(String::from("Halo dari worker!")).unwrap();
-    });
-    println!("{}", rx.recv().unwrap());
-}
+let (tx, rx) = mpsc::channel(); // ada juga sync_channel & crossbeam-channel
+thread::spawn(move || { tx.send("Halo worker!").unwrap(); });
+println!("{}", rx.recv().unwrap());
 \`\`\`
+- **\`std::thread::scope\`:** meminjam data lokal ke thread tanpa butuh \`'static\` atau \`Arc\`.
+- **\`rayon\` (\`par_iter\`):** paralelisasi loop data dalam 1 baris!
+- **Latihan klasik:** hitung prima 1–10 juta (serial vs paralel) & *dining philosophers* bebas deadlock.
 
-## Kenapa \`move\` Wajib di \`thread::spawn\`?
-Karena thread baru bisa hidup lebih lama daripada fungsi pembuatnya — keyword \`move\` memindahkan kepemilikan variabel ke dalam thread sehingga dijamin aman dari *dangling reference*!`,
+## Project 6A & 6B (Level 6)
+- **6A — Thread Pool Sendiri:** \`ThreadPool::new(n)\` + \`execute(job)\` dengan graceful shutdown (\`Drop\`).
+- **6B — Web Crawler Paralel:** \`reqwest\` (blocking) di atas ThreadPool, batas concurrency, laporan waktu, Ctrl+C shutdown.`,
 
-  "rust-arc-mutex-send-sync-01": `## Kapan Butuh \`Arc<Mutex<T>>\`?
-Jika beberapa thread **memang harus** mengubah 1 data bersama (misalnya counter global):
-- **\`Arc<T>\` (*Atomic Reference Counting*):** memungkinkan banyak thread ikut memiliki nilai yang sama.
-- **\`Mutex<T>\`:** memastikan hanya 1 thread boleh mengunci & mengubah \`T\` pada satu waktu.
+  "rust-arc-mutex-send-sync-01": `## Shared State, Atomic & Memory Ordering (Level 6)
+- **\`Arc<Mutex<T>>\`** untuk tulis bersama; **\`RwLock<T>\`** saat banyak pembaca & jarang menulis.
+- **Deadlock & poisoning:** selalu kunci mutex dalam urutan konsisten!
+- **\`Send\` / \`Sync\`:** alasan compiler menolak \`Rc<T>\` lintas thread.
+- **\`AtomicUsize\` & \`Ordering\`:** \`Relaxed\` (counter saja), \`Acquire\`/\`Release\` (sinkronisasi data antar thread), \`SeqCst\` (urutan global paling ketat), plus *compare-and-swap (CAS)*.
+- **Primitif lain:** \`Condvar\`, \`Barrier\`, \`OnceLock\`, \`LazyLock\`.
 
-\`\`\`rust
-use std::sync::{Arc, Mutex};
-use std::thread;
+> **Kriteria lulus Level 6:** stress test 1000 job bebas deadlock & bisa menjelaskan perbedaan \`Ordering::Relaxed\` vs \`SeqCst\`.`,
 
-fn main() {
-    let counter = Arc::new(Mutex::new(0));
-    let mut handles = vec![];
-    for _ in 0..4 {
-        let c = Arc::clone(&counter);
-        handles.push(thread::spawn(move || {
-            let mut val = c.lock().unwrap();
-            *val += 1;
-        }));
-    }
-    for h in handles { h.join().unwrap(); }
-    println!("Total = {}", *counter.lock().unwrap()); // 4
-}
-\`\`\`
+  "rust-async-tokio-01": `## Async/Await, Tokio & Networking (Level 7)
+- **Model async:** \`Future\` adalah *state machine* ringan — **bukan thread OS**!
+- **Tokio:** \`#[tokio::main]\`, \`tokio::spawn\`, \`JoinHandle\`, \`join!\`, **\`select!\`**.
+- **Async I/O:** \`TcpListener\`, \`TcpStream\`, \`AsyncReadExt\`/\`AsyncWriteExt\`, \`tokio-util\` framing.
+- **Channel async:** \`mpsc\`, **\`broadcast\`** (fan-out room chat), \`watch\`, \`oneshot\`.
+- **Sinkronisasi & shutdown:** \`tokio::sync::Mutex\`, \`Semaphore\`, timeout, **\`CancellationToken\`**.
+- **Jebakan async:** jangan blocking di async, **jangan tahan \`MutexGuard\` melewati \`.await\`**, pahami \`Pin\`/\`Unpin\` & \`Send\` bound.
+- **Observability:** **\`tracing\`** + \`tracing-subscriber\`.
 
-## \`Send\` dan \`Sync\`
-Compiler otomatis menolak tipe non-thread-safe (seperti \`Rc<T>\`) saat kamu mencoba mengirimnya ke thread lain. Hasilnya: **Bebas Data Race sejak compile-time!**`,
+## Project 7 (Level 7): Chat Server TCP Multi-Room
+Perintah \`/nick\`, \`/join room\`, \`/msg user\`, \`/quit\`, broadcast per room, heartbeat & timeout idle, logging \`tracing\`, client CLI terpisah, uji **500 klien simulasi** tanpa task bocor.`,
 
-  "rust-async-tokio-01": `## Bedanya Thread OS vs Task Async (Tokio)
-- **Thread OS:** berat (±2 MB stack per thread). Ribuan thread mulai boros.
-- **Async task (Tokio):** sangat ringan (ratusan byte). Satu server bisa menangani **puluhan ribu koneksi serentak** dengan mudah!
+  "rust-axum-serde-sqlx-01": `## Backend Produksi: Axum + SQLx + Postgres (Level 8)
+- **Axum + Tower:** router, extractor (\`Path\`, \`Query\`, \`Json\`, \`State\`), middleware, rate limiter *token bucket*, pagination, *idempotency key*.
+- **SQLx:** query terverifikasi compile-time, migrasi, pool, transaksi atomik, indeks, hindari N+1.
+- **Keamanan:** password **\`argon2\`**, **JWT**, middleware auth, **RBAC** (\`admin\`/\`kasir\`), validasi (\`validator\`).
+- **Dokumentasi & Operasi:** **\`utoipa\`** (OpenAPI), \`dotenvy\`/\`config\`, \`tracing\` terstruktur, integration test.
+- **Deploy:** **\`Dockerfile\` multi-stage + \`cargo-chef\`** (image produksi <100 MB), health check, CI GitHub Actions (\`fmt\`, \`clippy\`, \`test\`).
 
-\`\`\`rust
-// Di Cargo.toml: tokio = { version = "1", features = ["full"] }
-#[tokio::main]
-async fn main() {
-    let t1 = tokio::spawn(async { "data A" });
-    let t2 = tokio::spawn(async { "data B" });
-    let (a, b) = tokio::join!(t1, t2);
-    println!("{:?} & {:?}", a, b);
-}
-\`\`\`
+## Project 8 (Level 8): REST API Sistem Toko (Versi Mari Ban)
+Entitas produk, stok, transaksi penjualan atomik, pelanggan, user RBAC, login JWT, pencarian berindeks + pagination, OpenAPI, Docker Compose, dan integration test otomatis.`,
 
-## Jebakan Nomor 1 Async Rust
-> **Jangan pernah** memanggil operasi *blocking* berat (seperti \`std::thread::sleep\` atau kompresi video CPU penuh) langsung di dalam \`async fn\` — gunakan \`tokio::time::sleep\` atau \`tokio::task::spawn_blocking\`.`,
+  "rust-wasm-ffi-unsafe-01": `## Unsafe, FFI, Macro, WASM & Systems (Level 9–10)
+### 1. Unsafe & FFI (Level 9)
+- **5 kemampuan \`unsafe\`:** deref raw pointer (\`*const T\`/\`*mut T\`), panggil fn unsafe, akses \`static mut\`, impl unsafe trait, akses field union.
+- **Primitif rendah:** \`NonNull\`, \`MaybeUninit\`, \`ManuallyDrop\`, \`PhantomData\`, \`repr(C)\`, \`repr(transparent)\`.
+- **Deteksi UB:** **Miri** & AddressSanitizer. Selalu tulis komentar **\`// SAFETY:\`**.
+- **FFI:** \`extern "C"\`, \`#[no_mangle]\`, \`cbindgen\`, \`bindgen\`, \`CString\`/\`CStr\`, integrasi Flutter (**\`flutter_rust_bridge\`** / \`dart:ffi\`).
+- **Macro:** deklaratif (\`macro_rules!\`, hygiene) & prosedural (**\`syn\`, \`quote\`, \`proc-macro2\`, \`trybuild\`**).
+- **WASM:** \`wasm-bindgen\`, \`wasm-pack\`, target \`wasm32\`.
 
-  "rust-axum-serde-sqlx-01": `## Stack Backend Rust Paling Populer
-1. **Axum:** framework HTTP modern di atas Tokio & Tower.
-2. **Serde:** serialisasi/deserialisasi JSON super cepat dengan \`#[derive(Serialize, Deserialize)]\`.
-3. **SQLx:** query PostgreSQL **dicek langsung saat compile-time**!
+### 2. Systems & Storage Engine (Level 10)
+- Low-level I/O, **\`mmap\` (\`memmap2\`)**, konsep \`epoll\`/\`io_uring\`, signal, **\`no_std\`** & embedded dasar.
+- Struktur data database: **B-tree**, **skip list**, **LSM-tree**, **bloom filter**, **WAL (write-ahead log)**.
 
-\`\`\`rust
-use axum::{routing::get, Json, Router};
-use serde::Serialize;
-
-#[derive(Serialize)]
-struct Health { ok: bool }
-
-async fn health() -> Json<Health> {
-    Json(Health { ok: true })
-}
-
-// Router::new().route("/health", get(health))
-\`\`\`
-
-## Kenapa Ini Cocok untuk Gateway Judge0 ArchForge?
-Keamanan memori, *footprint* RAM kecil, *concurrency* tinggi, dan pesan error JSON terstruktur membuat Axum ideal sebagai gerbang rate-limit & antrean sandbox.`,
-
-  "rust-wasm-ffi-unsafe-01": `## Rust → WebAssembly (WASM)
-Dengan \`wasm-pack\` dan \`#[wasm_bindgen]\`, logika berat (misalnya **engine simulasi System Design** atau pemrosesan gambar) bisa ditulis dalam Rust, dikompilasi ke \`.wasm\`, lalu dijalankan langsung di browser!
-
-\`\`\`rust
-use wasm_bindgen::prelude::*;
-
-#[wasm_bindgen]
-pub fn hitung_latensi(beban: f64, kapasitas: f64) -> f64 {
-    if beban >= kapasitas { return 999.0; }
-    10.0 / (1.0 - beban / kapasitas)
-}
-\`\`\`
-
-## Menggunakan \`unsafe\` Secara Bertanggung Jawab
-\`unsafe\` **bukan** berarti mematikan seluruh keamanan Rust — ia hanya membuka 5 kemampuan tingkat rendah (seperti memanggil fungsi C/FFI atau *raw pointer*).
-> **Aturan emas:** Bungkus blok \`unsafe\` sekecil mungkin di dalam fungsi publik yang *aman* dan tulis komentar \`// SAFETY:\` yang menjelaskan alasannya.`,
+## Project 9A, 9B, 10 & 3 Capstone
+- **9A — Library Rust untuk Flutter:** komputasi berat via FFI + benchmark vs Dart murni.
+- **9B — \`#[derive(Builder)]\`: proc-macro** dengan error compile-time jelas & test \`trybuild\`.
+- **10 — Database Engine Mini (LSM-Tree):** WAL + memtable + flush SSTable + compaction + bloom filter + recovery crash + server TCP + benchmark \`criterion\` + \`proptest\` + fuzzing.
+- **3 Capstone (4 minggu):** (A) Platform Analisis Saham, (B) Sistem Toko Offline-First, (C) Pipeline Media.`,
 };
