@@ -6,11 +6,28 @@ import { AppShell } from "@/components/shell/AppShell";
 import { getTrackDetail } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
 import { getUserLearningSnapshot } from "@/lib/user-data";
-import { RustCourseView } from "@/components/rust/RustCourseView";
-import { Play, CheckCircle2, BookOpen, ArrowRight, Target, FolderGit2 } from "lucide-react";
+import { RUST_LEVELS, type RustProjectSpec } from "@/data/rust-course";
+import { RustExtrasPanel } from "@/components/rust/RustCourseView";
+import { Play, CheckCircle2, BookOpen, ArrowRight, Target, FolderGit2, Wrench } from "lucide-react";
 
 interface TrackDetailPageProps {
   params: Promise<{ track: string }>;
+}
+
+// Pemetaan tunggal Level 0–10 Rust langsung masuk ke dalam 6 modul Track B (b1..b6)
+const RUST_MODULE_LEVEL_MAP: Record<string, { levels: number[]; badge: string }> = {
+  "b1-dasar": { levels: [0, 1], badge: "Level 0–1 • 1 minggu" },
+  "b2-inti-rust": { levels: [2, 3], badge: "Level 2–3 • 3 minggu" },
+  "b3-abstraksi": { levels: [4, 5], badge: "Level 4–5 • 4 minggu" },
+  "b4-keandalan": { levels: [], badge: "Level 3 & 10 (Testing/Profiling)" },
+  "b5-konkurensi": { levels: [6, 7], badge: "Level 6–7 • 4 minggu" },
+  "b6-sistem-web": { levels: [8, 9, 10], badge: "Level 8–10 • 8 minggu" },
+};
+
+function getRustProjectsForModule(moduleId: string): RustProjectSpec[] {
+  const mapping = RUST_MODULE_LEVEL_MAP[moduleId];
+  if (!mapping || mapping.levels.length === 0) return [];
+  return RUST_LEVELS.filter((l) => mapping.levels.includes(l.level)).flatMap((l) => l.projects);
 }
 
 export default async function TrackDetailPage({ params }: TrackDetailPageProps) {
@@ -109,7 +126,7 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
           </div>
         )}
 
-        {/* Modules Syllabus */}
+        {/* SINGLE UNIFIED Modules Syllabus */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-ink-900 flex items-center gap-2">
@@ -118,76 +135,133 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
             </h2>
           </div>
 
-          <div className="space-y-3">
-            {track.modules.map((mod, modIdx) => (
-              <div
-                key={mod.id}
-                className="p-4 rounded-xl bg-surface-50 border border-line space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-surface-200 text-ink-700 text-xs font-mono font-bold">
-                      M{modIdx + 1}
-                    </span>
-                    <h3 className="font-bold text-sm text-ink-900">{mod.title}</h3>
+          <div className="space-y-4">
+            {track.modules.map((mod, modIdx) => {
+              const rustMeta = track.id === "rust" ? RUST_MODULE_LEVEL_MAP[mod.id] : undefined;
+              const moduleProjects = track.id === "rust" ? getRustProjectsForModule(mod.id) : [];
+
+              return (
+                <div
+                  key={mod.id}
+                  className="p-4 sm:p-5 rounded-2xl bg-surface-50 border border-line space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-surface-200 text-ink-700 text-xs font-mono font-bold">
+                        M{modIdx + 1}
+                      </span>
+                      <h3 className="font-bold text-sm sm:text-base text-ink-900">{mod.title}</h3>
+                      {rustMeta && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-700 text-[10px] font-bold border border-orange-500/20">
+                          {rustMeta.badge}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-ink-500">{mod.lessons.length} Lesson</span>
                   </div>
-                  <span className="text-xs text-ink-500">{mod.lessons.length} Lesson</span>
-                </div>
 
-                {mod.goal && (
-                  <p className="text-xs text-ink-600 flex items-start gap-1.5">
-                    <Target className="w-3.5 h-3.5 text-orange-500 mt-0.5 flex-shrink-0" />
-                    <span>{mod.goal}</span>
-                  </p>
-                )}
+                  {mod.goal && (
+                    <p className="text-xs text-ink-600 flex items-start gap-1.5">
+                      <Target className="w-3.5 h-3.5 text-orange-500 mt-0.5 flex-shrink-0" />
+                      <span>{mod.goal}</span>
+                    </p>
+                  )}
 
-                <div className="space-y-2 pt-1">
-                  {mod.lessons.map((lsn) => (
-                    <Link
-                      key={lsn.id}
-                      href={`/learn/${track.slug}/${mod.id}/${lsn.id}`}
-                      className="p-3 rounded-lg bg-white border border-line hover:border-orange-500/50 hover:shadow-sm flex items-center justify-between gap-3 transition group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-7 h-7 rounded-full bg-orange-500/10 text-orange-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">
-                          {lsn.completed ? (
-                            <CheckCircle2 className="w-4 h-4 text-green-600" />
-                          ) : (
-                            <Play className="w-3 h-3 fill-current ml-0.5" />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold text-ink-900 truncate group-hover:text-orange-600 transition">
-                            {lsn.title}
+                  {/* Lessons inside this module */}
+                  <div className="space-y-2 pt-1">
+                    {mod.lessons.map((lsn) => (
+                      <Link
+                        key={lsn.id}
+                        href={`/learn/${track.slug}/${mod.id}/${lsn.id}`}
+                        className="p-3 rounded-lg bg-white border border-line hover:border-orange-500/50 hover:shadow-sm flex items-center justify-between gap-3 transition group"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-orange-500/10 text-orange-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">
+                            {lsn.completed ? (
+                              <CheckCircle2 className="w-4 h-4 text-green-600" />
+                            ) : (
+                              <Play className="w-3 h-3 fill-current ml-0.5" />
+                            )}
                           </div>
-                          <div className="text-[11px] text-ink-500 flex flex-wrap items-center gap-1.5">
-                            <span>{lsn.estMinutes}m</span>
-                            <span>•</span>
-                            <span className="capitalize">
-                              {lsn.tier === 1 ? "Pemula" : lsn.tier === 2 ? "Menengah" : lsn.tier === 3 ? "Lanjut" : "Expert"}
-                            </span>
-                            <span>•</span>
-                            <span>{lsn.exerciseCount} soal</span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-ink-900 truncate group-hover:text-orange-600 transition">
+                              {lsn.title}
+                            </div>
+                            <div className="text-[11px] text-ink-500 flex flex-wrap items-center gap-1.5">
+                              <span>{lsn.estMinutes}m</span>
+                              <span>•</span>
+                              <span className="capitalize">
+                                {lsn.tier === 1 ? "Pemula" : lsn.tier === 2 ? "Menengah" : lsn.tier === 3 ? "Lanjut" : "Expert"}
+                              </span>
+                              <span>•</span>
+                              <span>{lsn.exerciseCount} soal</span>
+                            </div>
                           </div>
                         </div>
+
+                        <ArrowRight className="w-4 h-4 text-ink-400 group-hover:text-orange-500 transition-transform group-hover:translate-x-0.5 flex-shrink-0" />
+                      </Link>
+                    ))}
+                  </div>
+
+                  {/* Unified Project-Based Milestones RIGHT INSIDE this module */}
+                  {moduleProjects.length > 0 && (
+                    <div className="pt-2 border-t border-line/80 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-ink-600 flex items-center gap-1.5">
+                        <Wrench className="w-3.5 h-3.5 text-orange-500" />
+                        <span>Project Praktik Modul Ini ({moduleProjects.length})</span>
                       </div>
-
-                      <ArrowRight className="w-4 h-4 text-ink-400 group-hover:text-orange-500 transition-transform group-hover:translate-x-0.5 flex-shrink-0" />
-                    </Link>
-                  ))}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {moduleProjects.map((proj) => (
+                          <details
+                            key={proj.id}
+                            className="p-3 rounded-xl bg-white border border-line open:border-orange-400 transition group"
+                          >
+                            <summary className="cursor-pointer text-xs font-bold text-ink-900 flex items-center justify-between gap-2 list-none">
+                              <span>{proj.title}</span>
+                              <span className="text-[10px] font-normal text-orange-600 whitespace-nowrap">
+                                Detail ▾
+                              </span>
+                            </summary>
+                            <div className="mt-2.5 pt-2 border-t border-line/60 space-y-2 text-[11px] text-ink-700">
+                              <p className="leading-relaxed">{proj.summary}</p>
+                              {proj.command && (
+                                <pre className="p-2 rounded bg-[#141210] text-emerald-300 font-mono text-[10.5px] overflow-x-auto">
+                                  {proj.command}
+                                </pre>
+                              )}
+                              {proj.folderTree && (
+                                <pre className="p-2 rounded bg-[#141210] text-white/85 font-mono text-[10.5px] overflow-x-auto">
+                                  {proj.folderTree}
+                                </pre>
+                              )}
+                              <ol className="list-decimal pl-4 space-y-0.5">
+                                {proj.milestones.map((m, i) => (
+                                  <li key={i}>{m}</li>
+                                ))}
+                              </ol>
+                              <div className="p-2 rounded bg-green-50 border border-green-200 text-green-900">
+                                <strong>Lulus jika:</strong> {proj.passCriteria}
+                              </div>
+                            </div>
+                          </details>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Integrated Project-Based Roadmap, Capstones, Schedule & Expert Checklist inside Track B (Rust) */}
+        {/* Non-duplicate Track B Extras: Capstones, 24-Week Schedule, Resources & Expert Checklist */}
         {track.id === "rust" && (
-          <div className="pt-6 border-t border-line space-y-4">
-            <h2 className="text-lg font-bold text-ink-900">
-              Peta Proyek Bertingkat (Level 0–10), Capstone & Checklist Expert
+          <div className="pt-4 border-t border-line space-y-3">
+            <h2 className="text-base font-bold text-ink-900">
+              Capstone, Jadwal 24 Minggu, Sumber Resmi & Checklist Expert
             </h2>
-            <RustCourseView />
+            <RustExtrasPanel />
           </div>
         )}
       </div>
