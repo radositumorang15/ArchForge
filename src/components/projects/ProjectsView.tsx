@@ -10,9 +10,13 @@ import {
   Copy,
   Check,
   Loader2,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RAW_PROJECTS, RAW_TRACKS, getTrackVisualMeta } from "@/lib/content-store";
+import { PROJECT_BLUEPRINTS } from "@/data/project-blueprints";
 
 interface ExistingSubmission {
   project_id: string;
@@ -49,6 +53,8 @@ export function ProjectsView({ initialSubmissions = [] }: ProjectsViewProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const [copiedCi, setCopiedCi] = useState<string | null>(null);
+  const [openBlueprint, setOpenBlueprint] = useState<Record<string, boolean>>({});
+  const [copiedStarter, setCopiedStarter] = useState<string | null>(null);
 
   const getTierLabel = (tier: number) => {
     if (tier === 1) return "Dasar (P1)";
@@ -273,6 +279,73 @@ export function ProjectsView({ initialSubmissions = [] }: ProjectsViewProps) {
                     ))}
                   </ul>
                 </div>
+
+                {/* In-app Step-by-Step Blueprint */}
+                {PROJECT_BLUEPRINTS[proj.id] && (
+                  <div className="rounded-xl border border-orange-200 bg-orange-50/50 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenBlueprint((prev) => ({ ...prev, [proj.id]: !prev[proj.id] }))
+                      }
+                      className="w-full px-3 py-2 flex items-center justify-between text-xs font-bold text-orange-800 hover:bg-orange-100/60 transition"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5" />
+                        Panduan Langkah-demi-Langkah & Kode Awal
+                      </span>
+                      {openBlueprint[proj.id] ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </button>
+                    {openBlueprint[proj.id] && (
+                      <div className="p-3 pt-1 space-y-2.5 text-xs text-ink-700 border-t border-orange-200/70">
+                        <div>
+                          <div className="font-bold text-[11px] text-ink-800 mb-1">Struktur Folder:</div>
+                          <pre className="p-2 rounded-lg bg-[#141210] text-white/85 font-mono text-[11px] overflow-x-auto">
+                            {PROJECT_BLUEPRINTS[proj.id].folderTree}
+                          </pre>
+                        </div>
+                        <div>
+                          <div className="font-bold text-[11px] text-ink-800 mb-1">Milestone Pengerjaan:</div>
+                          <ol className="list-decimal pl-4 space-y-1">
+                            {PROJECT_BLUEPRINTS[proj.id].milestones.map((m, idx) => (
+                              <li key={idx}>{m}</li>
+                            ))}
+                          </ol>
+                        </div>
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-bold text-[11px] text-ink-800">Kode Awal:</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(PROJECT_BLUEPRINTS[proj.id].starterSnippet).catch(() => {});
+                                setCopiedStarter(proj.id);
+                                setTimeout(() => setCopiedStarter(null), 1500);
+                              }}
+                              className="text-[11px] font-semibold text-orange-700 hover:underline inline-flex items-center gap-1"
+                            >
+                              {copiedStarter === proj.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                              {copiedStarter === proj.id ? "Tersalin" : "Salin Kode"}
+                            </button>
+                          </div>
+                          <pre className="p-2 rounded-lg bg-[#141210] text-orange-200 font-mono text-[11px] overflow-x-auto">
+                            {PROJECT_BLUEPRINTS[proj.id].starterSnippet}
+                          </pre>
+                        </div>
+                        <div className="text-[11px] text-ink-600">
+                          <strong>Perintah tes:</strong>{" "}
+                          <code className="px-1.5 py-0.5 rounded bg-white border border-line font-mono">
+                            {PROJECT_BLUEPRINTS[proj.id].testCommand}
+                          </code>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Self Rubric Checklist */}
                 <div className="space-y-1">

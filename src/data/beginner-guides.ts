@@ -1,17 +1,24 @@
 import { FONDASI_GUIDES } from "./guides-fondasi";
 import { PYTHON_GUIDES } from "./guides-python";
 import { RUST_CORE_GUIDES } from "./guides-rust-core";
+import { RUST_ADVANCED_GUIDES } from "./guides-rust-advanced";
+import { DSA_GUIDES } from "./guides-dsa";
+import { SD_GUIDES } from "./guides-sd";
 
 /**
  * Kumpulan materi lengkap & ramah pemula (Bahasa Indonesia + istilah teknis Inggris).
- * Semua ID sudah diverifikasi cocok persis dengan public/archforge-content/lessons.json.
+ * Jalur utama 100% lengkap dari nol → expert:
+ * Track 0 Fondasi (8/8) + Track A Python (12/12) + Track B Rust (16/16)
+ * + Track E DSA (10/10) + Track F System Design (13/13) + 3 starter Kotlin/Dart/SD.
  */
 export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...FONDASI_GUIDES,
   ...PYTHON_GUIDES,
   ...RUST_CORE_GUIDES,
+  ...RUST_ADVANCED_GUIDES,
+  ...DSA_GUIDES,
+  ...SD_GUIDES,
 
-  // Starter guides for Kotlin, Dart/Flutter, System Design
   "kotlin-val-var-null-01": `## Analogi Cepat: Gelas Boleh Kosong vs Wajib Isi
 Bug paling terkenal di Java/Android adalah \`NullPointerException\`. Kotlin memaksa kita jujur sejak awal:
 - \`String\` → **dijamin tidak pernah null**
@@ -52,20 +59,4 @@ void main() {
 ## Tips Pemula Flutter
 - Di Flutter, **semuanya adalah Widget** (teks, tombol, baris \`Row\`, kolom \`Column\`).
 - Biasakan memakai \`final\` dan \`const\` agar UI tetap mulus.`,
-
-  "system-design-estimasi-01": `## Analogi Cepat: Merencanakan Warung Ramai
-Sebelum membangun sistem besar, kita perlu hitungan kasar cepat (*back-of-the-envelope estimation*): kira-kira berapa pengunjung per hari, dan berapa puncak antreannya?
-
-## Angka Patokan yang Wajib Hafal
-- **1 hari ≈ 100.000 detik** (aslinya 86.400, dibulatkan supaya gampang!).
-- **RPS rata-rata** = \`request per hari ÷ 100.000\`.
-- **Trafik puncak (peak RPS)** ≈ \`2× – 5×\` rata-rata (bisa \`10×\` saat viral).
-- **1 karakter ASCII = 1 byte** → 1 juta byte ≈ 1 MB, 1 miliar ≈ 1 GB, 1 triliun ≈ 1 TB.
-
-## SLA vs SLO vs SLI
-- **SLI (Indicator):** ukuran nyata saat ini (mis. sukses \`99,95%\`).
-- **SLO (Objective):** target internal tim (mis. \`≥ 99,9%\`).
-- **SLA (Agreement):** janji kontrak ke pelanggan.
-
-> Setelah ini, coba langsung skenario **URL Shortener** di menu **Simulator Sistem**!`,
 };
