@@ -4,12 +4,15 @@ import { RUST_CORE_GUIDES } from "./guides-rust-core";
 import { RUST_ADVANCED_GUIDES } from "./guides-rust-advanced";
 import { DSA_GUIDES } from "./guides-dsa";
 import { SD_GUIDES } from "./guides-sd";
+import { ARSITEK_GUIDES } from "./guides-arsitek";
+import { INTERVIEW_GUIDES } from "./guides-interview";
 
 /**
  * Kumpulan materi lengkap & ramah pemula (Bahasa Indonesia + istilah teknis Inggris).
  * Jalur utama 100% lengkap dari nol → expert:
  * Track 0 Fondasi (8/8) + Track A Python (12/12) + Track B Rust (16/16)
- * + Track E DSA (10/10) + Track F System Design (13/13) + 3 starter Kotlin/Dart/SD.
+ * + Track E DSA (10/10) + Track F System Design (13/13)
+ * + Track G Architect (8/8) + Track I Interview (3/3) + starter Kotlin/Dart/UI-UX.
  */
 export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...FONDASI_GUIDES,
@@ -18,6 +21,8 @@ export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...RUST_ADVANCED_GUIDES,
   ...DSA_GUIDES,
   ...SD_GUIDES,
+  ...ARSITEK_GUIDES,
+  ...INTERVIEW_GUIDES,
 
   "kotlin-val-var-null-01": `## Analogi Cepat: Gelas Boleh Kosong vs Wajib Isi
 Bug paling terkenal di Java/Android adalah \`NullPointerException\`. Kotlin memaksa kita jujur sejak awal:
