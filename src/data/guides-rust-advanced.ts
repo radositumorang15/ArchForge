@@ -58,7 +58,31 @@ Variabel, aritmetika, \`if\`, \`while\`, fungsi: **lexer → parser → AST → 
 - Crate populer: \`serde\`, \`serde_json\`, \`clap\`, \`chrono\`.
 
 ## Project 5A (Level 5): Key-Value Store + Persistensi TTL
-REPL interaktif mendukung \`SET\`, \`GET\`, \`DEL\`, \`EXPIRE\`, \`KEYS\`, snapshot disk, \`HashMap\` + \`BTreeMap\` untuk indeks TTL.`,
+REPL interaktif mendukung \`SET\`, \`GET\`, \`DEL\`, \`EXPIRE\`, \`KEYS\`, snapshot disk, \`HashMap\` + \`BTreeMap\` untuk indeks TTL.
+
+## Memilih Koleksi yang Tepat
+\`Vec<T>\` adalah pilihan bawaan: rapat di memori, iterasi cepat, tambah di ujung amortisasi O(1). Beralihlah hanya bila pola akses menuntut: \`VecDeque\` untuk antrean dua ujung, \`HashMap\` untuk lookup berdasarkan kunci, \`BTreeMap\` bila urutan kunci penting (rentang, item terkecil/terbesar), \`HashSet\` untuk keanggotaan dan deduplikasi.
+
+\`\`\`rust
+use std::collections::HashMap;
+
+let kata = ["apel", "jeruk", "apel", "mangga", "jeruk", "apel"];
+let mut frekuensi: HashMap<&str, usize> = HashMap::new();
+for k in kata {
+    *frekuensi.entry(k).or_insert(0) += 1;
+}
+println!("{:?}", frekuensi); // apel: 3, jeruk: 2, mangga: 1
+\`\`\`
+
+API \`entry\` menghindari lookup ganda dan borrow checker yang rewel. Untuk iterasi, rantai iterator (\`filter\`, \`map\`, \`collect\`) biasanya secepat loop manual karena kompiler menginlinenya, dan jauh lebih mudah dibaca.
+
+## Modul dan Workspace
+Modul (\`mod\`) mengatur visibilitas: bawaan privat, \`pub\` membuka seperlunya, \`pub(crate)\` untuk internal crate. Pisahkan \`src/lib.rs\` berisi logika yang bisa dites dari \`src/main.rs\` yang tipis sebagai pintu masuk. Workspace menggabungkan beberapa crate dalam satu repo dengan lockfile dan target bersama — cocok saat aplikasi tumbuh menjadi, misalnya, crate inti, CLI, dan server yang berbagi tipe.
+
+## Jebakan Umum
+- Memakai \`HashMap\` untuk data kecil yang diiterasi berurutan; \`Vec\` pasangan sering lebih cepat dan deterministik.
+- Mengindeks \`vec[i]\` tanpa cek; \`vec.get(i)\` mengembalikan Option yang aman.
+- Semua \`pub\` sejak awal; permukaan API besar sulit diubah nanti.`,
 
   "rust-error-handling-01": `## Prinsip Rust: Tidak Ada Exception Tersembunyi
 Di Rust, kegagalan yang mungkin terjadi di produksi selalu **terlihat di tipe return** (\`Result<T, E>\`). Jangan memakai \`.unwrap()\` pada input pengguna atau operasi file/jaringan karena 1 error akan menjatuhkan seluruh proses (*panic*)!
@@ -129,7 +153,35 @@ Implementasikan trait \`IntoResponse\` pada \`AppError\` sehingga:
 - **\`criterion\`** (\`cargo bench\`), **\`flamegraph\`**, \`perf\`, \`cargo-llvm-lines\`.
 - Optimasi binary: \`opt-level\`, \`lto\`, \`codegen-units\`, \`strip\`.
 - Hindari alokasi: \`with_capacity\`, \`SmallVec\`, arena, *cache locality*, SIMD dasar, \`#[inline]\`, *struct-of-arrays*, \`bytes::Bytes\`.
-- **Publikasi crate ke \`crates.io\`:** metadata lengkap, README, changelog, doctest, dan CI rilis.`,
+- **Publikasi crate ke \`crates.io\`:** metadata lengkap, README, changelog, doctest, dan CI rilis.
+
+## Piramida Tes di Rust
+Tulis banyak unit test cepat untuk logika murni, secukupnya integration test di folder \`tests/\` yang menguji API publik seperti pengguna luar, dan sedikit tes ujung-ke-ujung. Doctest adalah permata khas Rust: contoh di komentar dokumentasi \`///\` ikut dijalankan \`cargo test\`, sehingga dokumentasi tidak bisa basi diam-diam.
+
+\`\`\`rust
+/// Menjumlahkan dua angka.
+///
+/// \`\`\`
+/// assert_eq!(contoh::tambah(2, 3), 5);
+/// \`\`\`
+pub fn tambah(a: i32, b: i32) -> i32 { a + b }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn tambah_positif() { assert_eq!(tambah(2, 3), 5); }
+}
+\`\`\`
+
+Property-based testing dengan \`proptest\` membalik cara berpikir: bukan contoh satu-satu, melainkan sifat yang harus selalu benar, misalnya "mengurutkan dua kali sama dengan sekali" atau "encode lalu decode kembali ke asal". Mesinnya mencoba ratusan input acak dan menyusutkan contoh gagal menjadi kasus terkecil.
+
+Untuk performa, ukur sebelum mengoptimasi: \`cargo bench\` dengan criterion untuk micro-benchmark yang stabil, dan profiler (flamegraph) untuk melihat fungsi mana yang benar-benar memakan waktu. Optimasi berdasarkan tebakan hampir selalu salah sasaran.
+
+## Jebakan Umum
+- Tes yang bergantung urutan eksekusi atau keadaan global bersama.
+- Benchmark tanpa pemanasan dan tanpa mode release; angka debug tidak berarti.
+- Dokumentasi tanpa contoh; contoh yang tidak diuji akan basi.`,
 
   "rust-thread-channel-01": `## Thread, Channel & Data Parallelism (Level 6)
 \`\`\`rust
@@ -146,7 +198,36 @@ println!("{}", rx.recv().unwrap());
 
 ## Project 6A & 6B (Level 6)
 - **6A — Thread Pool Sendiri:** \`ThreadPool::new(n)\` + \`execute(job)\` dengan graceful shutdown (\`Drop\`).
-- **6B — Web Crawler Paralel:** \`reqwest\` (blocking) di atas ThreadPool, batas concurrency, laporan waktu, Ctrl+C shutdown.`,
+- **6B — Web Crawler Paralel:** \`reqwest\` (blocking) di atas ThreadPool, batas concurrency, laporan waktu, Ctrl+C shutdown.
+
+## Kapan Thread, Kapan Channel, Kapan Arc<Mutex<T>>
+Tiga alat konkurensi Rust menjawab kebutuhan berbeda. **Thread** memberi paralelisme nyata untuk kerja CPU. **Channel** (\`mpsc\`) memindahkan kepemilikan data antar-thread: pengirim melepas nilai, penerima memilikinya — tidak ada data yang diakses bersama, jadi tidak ada race. **Arc<Mutex<T>>** untuk keadaan bersama yang memang harus diubah banyak thread, misalnya penghitung statistik.
+
+Aturan praktisnya: utamakan channel untuk aliran pekerjaan (pola produsen-konsumen), pakai \`Arc<Mutex<T>>\` hanya untuk keadaan bersama kecil, dan jangan pernah menahan kunci mutex sambil menunggu I/O — itu resep deadlock dan thread lain membeku.
+
+\`\`\`rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+let total = Arc::new(Mutex::new(0));
+let mut handles = vec![];
+for _ in 0..4 {
+    let total = Arc::clone(&total);
+    handles.push(thread::spawn(move || {
+        let mut t = total.lock().unwrap();
+        *t += 1;
+    }));
+}
+for h in handles { h.join().unwrap(); }
+println!("{}", *total.lock().unwrap()); // 4
+\`\`\`
+
+Trait \`Send\` dan \`Sync\` adalah penjaga compile-time-nya: tipe yang tidak aman dikirim antar-thread (misalnya \`Rc\`) ditolak kompiler, bukan meledak di produksi.
+
+## Jebakan Umum
+- Membuat thread per tugas kecil; biaya spawn lebih besar dari kerjanya. Pakai pool atau rayon.
+- Mengkloning \`Arc\` berlebihan di loop panas; kloning hanya saat benar-benar pindah thread.
+- Lupa \`join\`, lalu program utama selesai sebelum worker bekerja.`,
 
   "rust-arc-mutex-send-sync-01": `## Kenapa Compiler Rust Menolak \`Rc<T>\` di Banyak Thread?
 Di bahasa lain, dua thread yang mengubah variabel yang sama tanpa kunci menyebabkan **data race** (bug acak yang nyaris mustahil dilacak). Rust mencegahnya **saat compile time** lewat dua *marker trait*:
@@ -209,7 +290,29 @@ fn main() {
 - **Observability:** **\`tracing\`** + \`tracing-subscriber\`.
 
 ## Project 7 (Level 7): Chat Server TCP Multi-Room
-Perintah \`/nick\`, \`/join room\`, \`/msg user\`, \`/quit\`, broadcast per room, heartbeat & timeout idle, logging \`tracing\`, client CLI terpisah, uji **500 klien simulasi** tanpa task bocor.`,
+Perintah \`/nick\`, \`/join room\`, \`/msg user\`, \`/quit\`, broadcast per room, heartbeat & timeout idle, logging \`tracing\`, client CLI terpisah, uji **500 klien simulasi** tanpa task bocor.
+
+## Future Itu Malas: Tidak Ada yang Jalan Tanpa Di-await
+Memanggil fungsi \`async\` hanya membuat \`Future\`, belum menjalankan apa pun. Future berjalan saat di-\`await\` atau di-\`spawn\` ke runtime Tokio, yang menjadwalkan banyak future ringan di atas sedikit thread OS. Inilah sebabnya server async sanggup menangani puluhan ribu koneksi: menunggu jaringan tidak memblokir thread.
+
+\`\`\`rust
+#[tokio::main]
+async fn main() {
+    let a = tokio::spawn(async { 1 + 1 });
+    let b = tokio::spawn(async { 2 + 2 });
+    let (ra, rb) = tokio::join!(a, b);
+    println!("{} {}", ra.unwrap(), rb.unwrap()); // 2 4
+}
+\`\`\`
+
+\`tokio::join!\` menunggu beberapa future bersamaan di tugas yang sama; \`tokio::spawn\` memberi tugas mandiri yang bisa berjalan paralel. \`select!\` menunggu yang pertama selesai — pola untuk timeout dan pembatalan: balapkan pekerjaan melawan \`tokio::time::sleep\`, yang kalah dibatalkan.
+
+Aturan emasnya: jangan memblokir di dalam async. Tidur dengan \`std::thread::sleep\`, membaca file sinkron besar, atau komputasi CPU lama akan membekukan thread runtime dan semua tugas di atasnya. Gunakan \`tokio::time::sleep\`, API async, atau \`spawn_blocking\` untuk kerja berat.
+
+## Jebakan Umum
+- Lupa \`.await\` sehingga future dibuat lalu dibuang tanpa berjalan; kompiler memberi peringatan, jangan abaikan.
+- Mengira async otomatis paralel; tanpa spawn, await berurutan tetap berurutan.
+- Menahan \`MutexGuard\` std melintasi \`.await\`; pakai \`tokio::sync::Mutex\` bila memang harus.`,
 
   "rust-axum-serde-sqlx-01": `## Backend Produksi: Axum + SQLx + Postgres (Level 8)
 - **Axum + Tower:** router, extractor (\`Path\`, \`Query\`, \`Json\`, \`State\`), middleware, rate limiter *token bucket*, pagination, *idempotency key*.
@@ -219,7 +322,36 @@ Perintah \`/nick\`, \`/join room\`, \`/msg user\`, \`/quit\`, broadcast per room
 - **Deploy:** **\`Dockerfile\` multi-stage + \`cargo-chef\`** (image produksi <100 MB), health check, CI GitHub Actions (\`fmt\`, \`clippy\`, \`test\`).
 
 ## Project 8 (Level 8): REST API Sistem Toko (Versi Mari Ban)
-Entitas produk, stok, transaksi penjualan atomik, pelanggan, user RBAC, login JWT, pencarian berindeks + pagination, OpenAPI, Docker Compose, dan integration test otomatis.`,
+Entitas produk, stok, transaksi penjualan atomik, pelanggan, user RBAC, login JWT, pencarian berindeks + pagination, OpenAPI, Docker Compose, dan integration test otomatis.
+
+## Anatomi Satu Permintaan
+Di Axum, router mencocokkan jalur dan metode ke handler. Extractor mengambil bagian permintaan secara deklaratif: \`Path\` untuk segmen URL, \`Query\` untuk parameter, \`Json\` untuk badan yang dideserialisasi serde, dan \`State\` untuk keadaan bersama seperti pool database. Bila extractor gagal — JSON rusak, tipe salah — Axum menolak sebelum handler berjalan.
+
+\`\`\`rust
+use axum::{routing::get, Json, Router};
+use serde::Serialize;
+
+#[derive(Serialize)]
+struct Status { ok: bool }
+
+async fn status() -> Json<Status> { Json(Status { ok: true }) }
+
+#[tokio::main]
+async fn main() {
+    let app = Router::new().route("/status", get(status));
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+}
+\`\`\`
+
+serde menjembatani tipe Rust dan JSON: \`#[derive(Serialize, Deserialize)]\` plus atribut seperti \`#[serde(rename_all = "camelCase")]\`. Validasi tetap tanggung jawabmu; deserialisasi sukses hanya berarti bentuknya benar, bukan isinya masuk akal.
+
+SQLx memeriksa query terhadap skema database saat kompilasi dengan makro \`query!\`, sehingga salah nama kolom ketahuan sebelum deploy. Pool koneksi dibagikan lewat \`State\`, transaksi membungkus beberapa perubahan agar atomik, dan migrasi berversi menjaga skema semua lingkungan tetap sama. Waspadai N+1: satu query daftar diikuti query per baris; gabungkan dengan JOIN atau \`WHERE id = ANY($1)\`.
+
+## Jebakan Umum
+- Menyimpan kata sandi apa adanya atau hash cepat; pakai argon2.
+- Mengembalikan pesan error database mentah ke klien; petakan ke respons yang aman.
+- Tanpa batas ukuran badan dan timeout; satu klien lambat bisa mengikat sumber daya.`,
 
   "rust-wasm-ffi-unsafe-01": `## Unsafe, FFI, Macro, WASM & Systems (Level 9–10)
 ### 1. Unsafe & FFI (Level 9)

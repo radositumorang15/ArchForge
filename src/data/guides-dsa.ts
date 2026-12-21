@@ -252,7 +252,32 @@ def coin_change(coins, amount):
             if a >= c:
                 dp[a] = min(dp[a], dp[a - c] + 1)
     return dp[amount] if dp[amount] != float("inf") else -1
-\`\`\``,
+\`\`\`
+
+## Kapan Greedy Benar, Kapan Menipu
+Greedy sah bila soal punya sifat pilihan greedy: keputusan lokal terbaik tidak pernah merusak optimum global. Contoh klasiknya memilih aktivitas terbanyak — selalu ambil rapat yang paling cepat selesai — dan kode Huffman. Begitu sifat itu tidak terbukti, greedy adalah tebakan.
+
+DP berlaku bila soal punya sub-masalah tumpang tindih dan substruktur optimal: jawaban besar dibangun dari jawaban kecil yang sama berulang kali. Fibonacci naif menghitung ulang eksponensial; DP menyimpannya menjadi linear.
+
+\`\`\`python
+def coin_change(koin, target):
+    INF = float('inf')
+    dp = [0] + [INF] * target
+    for jumlah in range(1, target + 1):
+        for k in koin:
+            if k <= jumlah:
+                dp[jumlah] = min(dp[jumlah], dp[jumlah - k] + 1)
+    return dp[target] if dp[target] != INF else -1
+
+print(coin_change([1, 3, 4], 6))  # 2 (3+3), greedy memberi 3
+\`\`\`
+
+Dua gaya DP: top-down memoization (rekursi + cache, mudah diturunkan dari definisi) dan bottom-up tabulasi (loop mengisi tabel, tanpa risiko stack overflow). Mulailah dari definisi keadaan: "dp[i] artinya apa" adalah separuh solusi; transisi dan kasus dasar mengikutinya.
+
+## Jebakan Umum
+- Menerapkan greedy karena terlihat masuk akal tanpa contoh penyangkal; cari counterexample kecil dulu.
+- Keadaan DP terlalu besar sehingga tabel meledak; periksa dimensi dan batasnya.
+- Lupa kasus mustahil, misalnya target tidak tercapai.`,
 
   "dsa-graph-algos-01": `## Peta Memilih Algoritma Graf yang Tepat
 Di hampir semua soal graf, langkah pertama cukup membaca **apa yang ditanyakan**:
@@ -323,7 +348,35 @@ Di interview nyata, soal baru hampir selalu merupakan "kostum cerita berbeda" da
 11. Prasyarat / dependency → **Topological Sort**
 12. Kelompok terhubung dinamis → **Union-Find**
 
-> Langsung praktikkan ke-15 polanya di menu **Latihan Kode** (\`/practice\`)!`,
+> Langsung praktikkan ke-15 polanya di menu **Latihan Kode** (\`/practice\`)!
+
+## Cara Memakai Peta Ini Saat Interview
+Peta pola bukan untuk dihafal bunyinya, melainkan untuk mengenali sinyal di soal: kata "terurut" mengarah ke two pointers atau binary search; "subarray terpanjang" ke sliding window; "pasangan berjumlah" ke hash map; "jadwal tumpang tindih" ke interval; "semua kombinasi" ke backtracking; "jarak terpendek tanpa bobot" ke BFS.
+
+Latihan yang efektif: kerjakan soal per pola sampai kerangka solusinya otomatis, lalu campur acak untuk melatih pengenalan. Saat membaca soal baru, sebutkan dengan lantang pola yang dicurigai dan alasannya sebelum menulis kode — pewawancara menilai proses pengenalan itu, bukan hanya kode akhir.
+
+\`\`\`python
+def two_sum_terurut(arr, target):
+    kiri, kanan = 0, len(arr) - 1
+    while kiri < kanan:
+        jumlah = arr[kiri] + arr[kanan]
+        if jumlah == target:
+            return [kiri, kanan]
+        if jumlah < target:
+            kiri += 1   # butuh jumlah lebih besar
+        else:
+            kanan -= 1  # butuh jumlah lebih kecil
+    return []
+
+print(two_sum_terurut([1, 3, 4, 6, 8], 10))
+\`\`\`
+
+Setiap pola punya kompleksitas khas: two pointers dan sliding window O(n), hash map O(n) dengan memori ekstra, binary search O(log n), heap untuk k-terbesar O(n log k). Menyebutkan kompleksitas sebelum dan sesudah solusi menunjukkan kedewasaan teknis.
+
+## Jebakan Umum
+- Memaksakan pola favorit ke soal yang sinyalnya berbeda.
+- Menghafal solusi soal tertentu; ubah sedikit saja syaratnya, hafalan runtuh.
+- Langsung mengkode tanpa contoh kecil dan kasus tepi: array kosong, satu elemen, duplikat.`,
 
   "dsa-live-coding-01": `## Kenapa Orang Pintar Tetap Gagal Live Coding?
 Wawancara coding bukan hanya menguji apakah kode kamu *compile* — pewawancara menilai **cara berpikir, komunikasi, dan kejelian menangani edge case**. Hening 15 menit lalu menulis kode acak jauh lebih berisiko daripada solusi bersih yang dijelaskan langkah demi langkah.
