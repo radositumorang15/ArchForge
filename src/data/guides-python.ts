@@ -203,54 +203,103 @@ for angka in hitung_genap(10):
 Saat memproses file log gigabyte atau aliran data besar — konsumsi RAM tetap \`O(1)\`!`,
 
   "python-decorator-typehints-01": `## Analogi Cepat: Pembungkus Kado (Decorator)
-**Decorator** membungkus sebuah fungsi untuk menambah fitur (mis. mencatat waktu, logging, cek login) **tanpa mengubah isi fungsi aslinya**.
+**Decorator** adalah fungsi yang **membungkus fungsi lain** untuk menambah perilaku (logging, ukur waktu, cek login, *caching*) **tanpa mengotori isi fungsi aslinya**. Ini dimungkinkan karena di Python, fungsi adalah *first-class citizen* (bisa dikirim sebagai argumen dan dikembalikan dari fungsi).
 
 \`\`\`python
+import time
 from functools import wraps
 
-def log_panggilan(fn):
-    @wraps(fn)
+def ukur_waktu(fn):
+    @wraps(fn)  # menjaga __name__ dan docstring asli fungsi!
     def wrapper(*args, **kwargs):
-        print(f"Memanggil {fn.__name__}...")
-        return fn(*args, **kwargs)
+        mulai = time.perf_counter()
+        hasil = fn(*args, **kwargs)
+        durasi = (time.perf_counter() - mulai) * 1000
+        print(f"{fn.__name__} selesai dalam {durasi:.2f} ms")
+        return hasil
     return wrapper
 
-@log_panggilan
-def sapa(nama: str) -> str:
-    return f"Halo, {nama}!"
+@ukur_waktu
+def jumlahkan(n: int) -> int:
+    return sum(range(n))
 
-print(sapa("Rado"))
+print(jumlahkan(100_000))
 \`\`\`
 
-## Type Hints: Dokumentasi Hidup
-Python tetap dinamis saat jalan, tetapi **type hints** (\`nama: str\`, \`-> int\`) membuat kode jauh lebih jelas dibaca manusia, IDE, dan alat cek seperti \`mypy\`:
+Decorator bawaan Python yang sering kamu temui:
+- **\`@property\`:** mengubah method menjadi akses seperti atribut (\`user.nama_lengkap\`).
+- **\`@dataclass\`:** otomatis membuat \`__init__\`, \`__repr__\`, dan \`__eq__\`.
+- **\`@functools.lru_cache\`:** otomatis meng-cache hasil fungsi murni (*memoization*).
+
+## Type Hints: Dokumentasi Hidup untuk Tim & IDE
+Python tidak memaksa tipe data saat program dijalankan, tetapi **type hints** membuat *autocomplete* jauh lebih pintar dan membantu alat seperti \`mypy\` / \`pyright\` menangkap bug **sebelum program dijalankan**:
+
 \`\`\`python
-def total_harga(items: list[int], diskon: float = 0.0) -> float:
-    return sum(items) * (1 - diskon)
-\`\`\``,
+from typing import Optional
+
+def total_harga(items: list[int], diskon: float = 0.0, kupon: Optional[str] = None) -> float:
+    subtotal = sum(items)
+    potongan = 10_000 if kupon == "HEMAT" else 0
+    return max(0.0, subtotal * (1 - diskon) - potongan)
+\`\`\`
+
+> Pada Python 3.10+, kamu juga bisa menulis \`str | None\` menggantikan \`Optional[str]\`.`,
 
   "python-pytest-venv-01": `## Kenapa Wajib Pakai Virtual Environment (\`venv\`)?
-Bayangkan Proyek A butuh \`django 4\`, Proyek B butuh \`django 5\`. Jika semua paket dipasang global, keduanya akan bentrok!
-**\`venv\`** memberi setiap proyek "kamar paket" terpisah:
+Bayangkan Proyek A butuh \`django 4.2\` dan Proyek B butuh \`django 5.1\`. Jika semua paket dipasang global, satu perintah \`pip install\` bisa merusak proyek lain! **\`venv\`** memberi setiap proyek ruang terisolasi sendiri:
+
 \`\`\`bash
+# 1. Buat & aktifkan virtual environment
 python -m venv .venv
-source .venv/bin/activate   # Windows PowerShell: .venv\\Scripts\\Activate.ps1
-pip install pytest
+source .venv/bin/activate          # macOS / Linux
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+
+# 2. Pasang dependensi & bekukan versi
+pip install pytest ruff
+pip freeze > requirements.txt
+\`\`\`
+
+## Standar Modern: \`pyproject.toml\`
+Proyek Python modern menyimpan metadata paket, dependensi, dan konfigurasi tool (\`pytest\`, \`ruff\`, \`mypy\`) di **satu file** \`pyproject.toml\`:
+
+\`\`\`toml
+[project]
+name = "toko-cli"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 \`\`\`
 
 ## Menulis Tes Otomatis dengan \`pytest\`
 \`\`\`python
-# test_math.py
-def tambah(a, b):
-    return a + b
+# tests/test_harga.py
+import pytest
 
-def test_tambah_positif():
-    assert tambah(2, 3) == 5
+def hitung_diskon(harga: int, persen: int) -> int:
+    if persen < 0 or persen > 100:
+        raise ValueError("persen harus 0..100")
+    return harga - (harga * persen // 100)
 
-def test_tambah_negatif():
-    assert tambah(-1, 1) == 0
+@pytest.mark.parametrize("harga,persen,hasil", [
+    (100_000, 10, 90_000),
+    (50_000, 0, 50_000),
+    (20_000, 100, 0),
+])
+def test_diskon_valid(harga, persen, hasil):
+    assert hitung_diskon(harga, persen) == hasil
+
+def test_diskon_invalid():
+    with pytest.raises(ValueError):
+        hitung_diskon(100_000, 120)
 \`\`\`
-Cukup jalankan \`pytest\` di terminal — semua fungsi berawalan \`test_\` langsung diuji otomatis!`,
+
+> **Tips penting:** selalu masukkan \`.venv/\` ke file \`.gitignore\` — jangan pernah men-commit ribuan file library ke Git!`,
 
   "python-async-regex-http-01": `## Kapan Butuh \`async / await\`?
 Bayangkan seorang pelayan restoran:
@@ -278,40 +327,92 @@ asyncio.run(main())
 
 > Catatan: di dalam **JSON**, string selalu memakai tanda kutip ganda \`"\`, dan \`bool\` ditulis huruf kecil (\`true\`/\`false\`).`,
 
-  "python-numpy-01": `## Kenapa Data Science Tidak Memakai \`list\` Biasa?
-\`list\` Python fleksibel tapi lambat saat menghitung jutaan angka. **NumPy** menyimpan angka berjajar rapat di memori C dan menghitung **seluruh array sekaligus (vectorization)**!
+  "python-numpy-01": `## Kenapa Data Science & ML Wajib Memakai NumPy?
+\`list\` Python fleksibel (bisa mencampur string dan angka), tetapi setiap elemen adalah objek terpisah di memori — sehingga loop 10 juta angka sangat lambat. **NumPy \`ndarray\`** menyimpan angka berjajar rapat di blok memori C dan menjalankan operasi **sekaligus (*vectorization*)**, sering kali **20×–100× lebih cepat**!
 
 \`\`\`python
 import numpy as np
 
-harga = np.array([10000, 20000, 30000])
-setelah_pajak = harga * 1.11   # broadcasting: dikali 1.11 semua!
-print(setelah_pajak)           # [11100. 22200. 33300.]
-print(harga.mean(), harga.max())
+# 1. Membuat array & mengecek bentuknya (shape)
+harga = np.array([10_000, 20_000, 30_000], dtype=np.float64)
+print(harga.shape, harga.dtype)     # (3,) float64
+
+# 2. Vectorization & Broadcasting (tanpa loop for!)
+setelah_pajak = harga * 1.11        # skalar 1.11 otomatis "disebar"
+print(setelah_pajak)                # [11100. 22200. 33300.]
+
+# 3. Agregasi & Boolean Masking (filtering cepat)
+mahal = harga[harga >= 20_000]      # [20000. 30000.]
+print(mahal.mean(), harga.sum())    # 25000.0 60000.0
 \`\`\`
 
-## Apa Itu Broadcasting?
-NumPy otomatis "menyesuaikan" bentuk nilai kecil (mis. angka \`1.11\`) agar bisa dioperasikan dengan seluruh elemen array tanpa perlu menulis loop \`for\`.`,
+## Memahami \`shape\`, \`axis\`, dan Broadcasting
+Matriks 2D punya \`shape = (baris, kolom)\`:
+- **\`axis=0\`:** agregasi ke bawah (menghasilkan 1 nilai per **kolom**).
+- **\`axis=1\`:** agregasi ke samping (menghasilkan 1 nilai per **baris**).
 
-  "python-pandas-matplotlib-01": `## Analogi Cepat: Excel yang Bisa Diprogram
-- **Pandas \`DataFrame\`** seperti tabel Excel dengan baris dan kolom bernama.
-- **Matplotlib** mengubah tabel itu menjadi grafik (garis, batang, scatter).
+\`\`\`python
+nilai = np.array([
+    [80, 90, 70],   # siswa 1
+    [60, 75, 85],   # siswa 2
+])
+rata_per_mapel = nilai.mean(axis=0)   # [70.  82.5 77.5]
+rata_per_siswa = nilai.mean(axis=1)   # [80.  73.33]
 
+# Broadcasting 2D + 1D: (2, 3) + (3,) → cocok!
+bonus = np.array([5, 0, 10])
+nilai_akhir = nilai + bonus
+\`\`\`
+
+**Aturan Broadcasting:** bandingkan dimensi dari **kanan ke kiri**; dua dimensi cocok jika **nilainya sama** atau salah satunya **\`1\`**.
+
+## Jebakan Umum Pemula
+- **Slice di NumPy adalah *view*, bukan salinan!** Mengubah \`sub = arr[0:2]; sub[0] = 999\` ikut mengubah \`arr\`. Gunakan \`.copy()\` bila butuh array independen.`,
+
+  "python-pandas-matplotlib-01": `## Analogi Cepat: Excel yang Bisa Diotomatisasi
+- **Pandas \`DataFrame\`:** tabel 2D dengan kolom bertipe jelas (seperti spreadsheet super cepat yang sanggup memproses ratusan ribu baris tanpa macet).
+- **Matplotlib:** pustaka grafik dasar untuk mengubah angka menjadi *line chart*, *bar chart*, histogram, atau *scatter plot*.
+
+## Alur Kerja Analisis Data (Load → Clean → Group → Plot)
 \`\`\`python
 import pandas as pd
 
+# 1. Buat DataFrame (di proyek nyata: df = pd.read_csv("penjualan.csv"))
 df = pd.DataFrame({
-    "kota": ["Jakarta", "Bandung", "Surabaya"],
-    "penjualan": [120, 85, 95],
+    "kota": ["Jakarta", "Bandung", "Jakarta", "Surabaya", "Bandung"],
+    "kategori": ["Ban", "Oli", "Oli", "Ban", "Ban"],
+    "omzet": [1_200_000, 450_000, 600_000, 950_000, None],
 })
-ramai = df[df["penjualan"] >= 90]   # filter baris
-print(ramai)
-print("Rata-rata:", df["penjualan"].mean())
+
+# 2. Bersihkan data kosong (missing value)
+print(df.isna().sum())                          # cek kolom yang NaN
+df["omzet"] = df["omzet"].fillna(df["omzet"].median())
+
+# 3. Filter & GroupBy (ringkasan seperti Pivot Table)
+besar = df[df["omzet"] >= 600_000]
+per_kota = df.groupby("kota")["omzet"].agg(["count", "sum", "mean"])
+print(per_kota.sort_values("sum", ascending=False))
 \`\`\`
 
-## Alur Analisis Data Pemula
-1. **Load data** (\`pd.read_csv\`)
-2. **Bersihkan** (cek nilai kosong \`.isna().sum()\`, buang/isi nilai rusak)
-3. **Eksplorasi** (\`.describe()\`, \`.groupby()\`)
-4. **Visualisasi** grafik agar pola langsung terlihat.`,
+## Visualisasi Singkat dengan Matplotlib
+\`\`\`python
+import matplotlib.pyplot as plt
+
+ringkasan = df.groupby("kota")["omzet"].sum()
+fig, ax = plt.subplots(figsize=(6, 3.5))
+ringkasan.plot(kind="bar", ax=ax, color="#f97316")
+ax.set_title("Total Omzet per Kota")
+ax.set_ylabel("Rupiah")
+ax.tick_params(axis="x", rotation=0)
+plt.tight_layout()
+plt.savefig("omzet_kota.png", dpi=150)
+\`\`\`
+
+## Checklist Memilih Jenis Grafik
+- **Tren dari waktu ke waktu** → *Line chart*.
+- **Perbandingan antar kategori** → *Bar chart*.
+- **Sebaran 1 variabel** → *Histogram*.
+- **Hubungan 2 variabel numerik** → *Scatter plot*.
+
+> Hindari mengiterasi baris DataFrame dengan \`for _, row in df.iterrows()\` — selalu utamakan operasi kolom (*vectorized*) atau \`.groupby()\`.`,
 };

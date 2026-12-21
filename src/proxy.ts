@@ -12,7 +12,6 @@ const PROTECTED_PREFIXES = [
   "/dashboard",
   "/progress",
   "/review",
-  "/system-design",
   "/interview",
   "/projects",
   "/schedule",

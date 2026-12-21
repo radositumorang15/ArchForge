@@ -6713,7 +6713,7 @@
       }
     ],
     "answer": "a",
-    "explanation": "Sesuai PRD: pelatihan tidak dilakukan di app.",
+    "explanation": "Model berat paling efisien dilatih di lingkungan Python/GPU lalu diekspor ke ONNX untuk inferensi cepat dan ringan di browser melalui onnxruntime-web.",
     "hints": [],
     "srs": true,
     "tags": []

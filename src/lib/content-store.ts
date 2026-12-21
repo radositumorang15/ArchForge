@@ -442,7 +442,7 @@ export function buildLessonMarkdown(
   if (primaryCode && primaryCode.solution) {
     const lang = primaryCode.language || "text";
     sections.push(
-      `## Contoh Pola Implementasi (${lang.toUpperCase()})\nPelajari cara kerja pola solusi di bawah sebelum mencoba latihan mandiri di panel editor:\n\n\`\`\`${lang}\n${primaryCode.starter || ""}\n\`\`\`\n\n**Tips membaca kode:**\n1. Pahami input (parameter fungsi) dan output yang diminta.\n2. Kerjakan langkah kecil satu per satu — uji dengan kasus paling sederhana dulu.\n3. Perhatikan kasus tepi (*edge case*): input kosong, nilai \`0\`, atau angka negatif.`
+      `## Kerangka Awal Latihan (${lang.toUpperCase()})\nPelajari tanda tangan fungsi dan struktur input di bawah sebelum mulai menulis solusi di panel latihan:\n\n\`\`\`${lang}\n${primaryCode.starter || ""}\n\`\`\`\n\n**Tips membaca kode:**\n1. Pahami input (parameter fungsi) dan output yang diminta.\n2. Kerjakan langkah kecil satu per satu — uji dengan kasus paling sederhana dulu.\n3. Perhatikan kasus tepi (*edge case*): input kosong, nilai \`0\`, atau angka negatif.`
     );
   } else if (primaryUi && primaryUi.code) {
     const fw = primaryUi.framework === "compose" ? "kotlin" : "dart";

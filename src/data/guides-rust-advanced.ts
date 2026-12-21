@@ -60,11 +60,62 @@ Variabel, aritmetika, \`if\`, \`while\`, fungsi: **lexer → parser → AST → 
 ## Project 5A (Level 5): Key-Value Store + Persistensi TTL
 REPL interaktif mendukung \`SET\`, \`GET\`, \`DEL\`, \`EXPIRE\`, \`KEYS\`, snapshot disk, \`HashMap\` + \`BTreeMap\` untuk indeks TTL.`,
 
-  "rust-error-handling-01": `## Error Handling Idiomatik Produksi (Level 3 & 8)
-- **Custom error + \`From\`:** konversi error otomatis dengan operator \`?\`.
-- **\`thiserror\`** untuk library/domain error terstruktur; **\`anyhow\`** untuk aplikasi CLI.
-- **\`Box<dyn Error>\`** untuk prototipe cepat.
-- **Di Axum:** implementasikan \`IntoResponse\` pada enum error agar pesan publik aman & tidak membocorkan detail internal DB.`,
+  "rust-error-handling-01": `## Prinsip Rust: Tidak Ada Exception Tersembunyi
+Di Rust, kegagalan yang mungkin terjadi di produksi selalu **terlihat di tipe return** (\`Result<T, E>\`). Jangan memakai \`.unwrap()\` pada input pengguna atau operasi file/jaringan karena 1 error akan menjatuhkan seluruh proses (*panic*)!
+
+## 1. Custom Error Type + Operator \`?\`
+Gunakan \`enum\` untuk memodelkan semua alasan kegagalan domain secara eksplisit, lalu terapkan \`From\` (atau derive \`thiserror\`) agar operator **\`?\`** otomatis mengonversi error di tiap lapisan:
+
+\`\`\`rust
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+enum CalcError {
+    FormatSalah,
+    BagiNol,
+    BukanAngka(ParseIntError),
+}
+
+// Konversi otomatis saat memakai '?' pada parse::<i64>()
+impl From<ParseIntError> for CalcError {
+    fn from(err: ParseIntError) -> Self {
+        CalcError::BukanAngka(err)
+    }
+}
+
+fn calc(line: &str) -> Result<i64, CalcError> {
+    let parts: Vec<&str> = line.split_whitespace().collect();
+    if parts.len() != 3 {
+        return Err(CalcError::FormatSalah);
+    }
+    let a: i64 = parts[0].parse()?; // otomatis jadi CalcError::BukanAngka
+    let b: i64 = parts[2].parse()?;
+    match parts[1] {
+        "+" => Ok(a + b),
+        "-" => Ok(a - b),
+        "*" => Ok(a * b),
+        "/" if b == 0 => Err(CalcError::BagiNol),
+        "/" => Ok(a / b),
+        _ => Err(CalcError::FormatSalah),
+    }
+}
+\`\`\`
+
+## 2. Kapan Memilih \`thiserror\` vs \`anyhow\` vs \`Box<dyn Error>\`?
+| Pilihan | Cocok Untuk | Kelebihan |
+| :--- | :--- | :--- |
+| **\`thiserror\`** | Library / domain logic / API Axum | Error bertipe kuat, pemanggil bisa \`match\` tiap varian |
+| **\`anyhow\`** | Aplikasi CLI / binary entrypoint | Ringkas, mudah tambah konteks dengan \`.context("gagal baca config")?\` |
+| **\`Box<dyn Error>\`** | Prototipe / skrip belajar cepat | Tanpa dependensi crate tambahan |
+
+## 3. Error Handling di Backend Produksi (Axum)
+Implementasikan trait \`IntoResponse\` pada \`AppError\` sehingga:
+- Detail teknis (error SQL, path internal) **hanya dicatat ke log server (\`tracing::error!\`)**.
+- Client hanya menerima status HTTP yang akurat (\`400\`, \`401\`, \`404\`, \`500\`) dan pesan JSON ramah pengguna.
+
+## Kriteria Lulus (Level 3 & 8)
+- Tidak ada \`.unwrap()\` atau \`.expect()\` pada jalur input pengguna / kode produksi.
+- Semua varian error memiliki pesan \`Display\` yang jelas dan mudah ditindaklanjuti.`,
 
   "rust-testing-docs-01": `## Testing Lanjutan, Profiling & Performa (Level 10)
 ### 1. Testing Kelas Produksi
@@ -97,14 +148,56 @@ println!("{}", rx.recv().unwrap());
 - **6A — Thread Pool Sendiri:** \`ThreadPool::new(n)\` + \`execute(job)\` dengan graceful shutdown (\`Drop\`).
 - **6B — Web Crawler Paralel:** \`reqwest\` (blocking) di atas ThreadPool, batas concurrency, laporan waktu, Ctrl+C shutdown.`,
 
-  "rust-arc-mutex-send-sync-01": `## Shared State, Atomic & Memory Ordering (Level 6)
-- **\`Arc<Mutex<T>>\`** untuk tulis bersama; **\`RwLock<T>\`** saat banyak pembaca & jarang menulis.
-- **Deadlock & poisoning:** selalu kunci mutex dalam urutan konsisten!
-- **\`Send\` / \`Sync\`:** alasan compiler menolak \`Rc<T>\` lintas thread.
-- **\`AtomicUsize\` & \`Ordering\`:** \`Relaxed\` (counter saja), \`Acquire\`/\`Release\` (sinkronisasi data antar thread), \`SeqCst\` (urutan global paling ketat), plus *compare-and-swap (CAS)*.
-- **Primitif lain:** \`Condvar\`, \`Barrier\`, \`OnceLock\`, \`LazyLock\`.
+  "rust-arc-mutex-send-sync-01": `## Kenapa Compiler Rust Menolak \`Rc<T>\` di Banyak Thread?
+Di bahasa lain, dua thread yang mengubah variabel yang sama tanpa kunci menyebabkan **data race** (bug acak yang nyaris mustahil dilacak). Rust mencegahnya **saat compile time** lewat dua *marker trait*:
+- **\`Send\`:** aman **dipindahkan** kepemilikannya ke thread lain.
+- **\`Sync\`:** aman **dipinjam (\`&T\`)** oleh banyak thread bersamaan.
 
-> **Kriteria lulus Level 6:** stress test 1000 job bebas deadlock & bisa menjelaskan perbedaan \`Ordering::Relaxed\` vs \`SeqCst\`.`,
+\`Rc<T>\` menghitung referensi secara *non-atomik* sehingga **bukan \`Send\` maupun \`Sync\`** → compiler langsung menolak jika kamu mencoba memindahkannya ke \`thread::spawn\`. Solusinya adalah **\`Arc<T>\`** (*Atomic Reference Counted*)!
+
+## Pola Klasik: \`Arc<Mutex<T>>\`
+\`\`\`rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0usize));
+    let mut handles = Vec::new();
+
+    for _ in 0..8 {
+        let c = Arc::clone(&counter); // hanya menaikkan counter atomik (murah!)
+        handles.push(thread::spawn(move || {
+            for _ in 0..1_000 {
+                let mut guard = c.lock().unwrap();
+                *guard += 1;
+                // lock otomatis dilepas saat 'guard' keluar scope!
+            }
+        }));
+    }
+
+    for h in handles {
+        h.join().unwrap();
+    }
+    println!("Total: {}", *counter.lock().unwrap()); // selalu tepat 8000!
+}
+\`\`\`
+
+## \`Mutex<T>\` vs \`RwLock<T>\` vs Atomic
+| Primitif | Kapan Dipakai | Catatan Penting |
+| :--- | :--- | :--- |
+| **\`Mutex<T>\`** | Read & write seimbang, *critical section* singkat | Paling sederhana & cepat untuk beban campuran |
+| **\`RwLock<T>\`** | **Mayoritas baca**, tulis jarang (mis. cache config) | Banyak reader paralel, 1 writer eksklusif |
+| **\`AtomicUsize\`** | Counter/flag sederhana tanpa struct besar | *Lock-free*, jauh lebih ringan daripada Mutex |
+
+## Memory Ordering pada Atomic (Intuisi Cepat)
+- **\`Ordering::Relaxed\`:** menjamin operasi atomik saja (mis. counter metrik statistik), **tidak** menjamin urutan terhadap variabel lain.
+- **\`Ordering::Acquire / Release\`:** standar untuk mengirim sinyal data — semua tulis *sebelum* \`Release\` pasti terlihat *setelah* \`Acquire\`.
+- **\`Ordering::SeqCst\`:** urutan global paling ketat antar semua thread (paling aman dipikirkan, sedikit lebih mahal).
+
+## Cara Menghindari Deadlock & Poisoning
+- Jika harus mengunci 2 mutex (A dan B), **selalu kunci dalam urutan yang sama** di seluruh kode.
+- Lepas \`MutexGuard\` secepat mungkin (gunakan blok \`{ ... }\` atau \`drop(guard)\`).
+- **Kriteria lulus Level 6:** stress test 1.000 job bebas deadlock & bisa menjelaskan perbedaan \`Relaxed\` vs \`SeqCst\` dengan contoh.`,
 
   "rust-async-tokio-01": `## Async/Await, Tokio & Networking (Level 7)
 - **Model async:** \`Future\` adalah *state machine* ringan — **bukan thread OS**!
