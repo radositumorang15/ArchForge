@@ -9,6 +9,7 @@ import { INTERVIEW_GUIDES } from "./guides-interview";
 import { ML_CV_GUIDES } from "./guides-ml-cv";
 import { KOTLIN_GUIDES } from "./guides-kotlin";
 import { DART_FLUTTER_GUIDES } from "./guides-dart-flutter";
+import { UI_UX_GUIDES } from "./guides-ui-ux";
 
 /**
  * Kumpulan materi lengkap & ramah pemula (Bahasa Indonesia + istilah teknis Inggris).
@@ -16,7 +17,8 @@ import { DART_FLUTTER_GUIDES } from "./guides-dart-flutter";
  * Track 0 Fondasi (8/8) + Track A Python (12/12) + Track B Rust (16/16)
  * + Track E DSA (10/10) + Track F System Design (13/13)
  * + Track G Architect (8/8) + Track H ML/CV (6/6) + Track I Interview (3/3)
- * + Track C Kotlin (12/12) + Track D Dart/Flutter (11/11) + starter UI-UX.
+ * + Track C Kotlin (12/12) + Track D Dart/Flutter (11/11)
+ * + Track J UI/UX (6/6). Semua 105 materi rich, tidak ada template tersisa.
  */
 export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...FONDASI_GUIDES,
@@ -30,6 +32,7 @@ export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...ML_CV_GUIDES,
   ...KOTLIN_GUIDES,
   ...DART_FLUTTER_GUIDES,
+  ...UI_UX_GUIDES,
 
   "kotlin-val-var-null-01": `## Analogi Cepat: Gelas Boleh Kosong vs Wajib Isi
 Bug paling terkenal di Java/Android adalah \`NullPointerException\`. Kotlin memaksa kita jujur sejak awal:
