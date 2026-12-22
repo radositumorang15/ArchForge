@@ -88,10 +88,8 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
-    } catch {
-      router.push("/login");
+    } finally {
+      window.location.assign("/login");
     }
   };
 
