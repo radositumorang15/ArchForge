@@ -4,7 +4,7 @@ import React, { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Lock, Mail, Sparkles, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Lock, Mail, Eye, EyeOff } from "lucide-react";
 
 function sanitizeRedirect(from: string | null): string {
   if (!from || !from.startsWith("/") || from.startsWith("//")) {
@@ -26,7 +26,6 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -57,31 +56,6 @@ function LoginForm() {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setDemoLoading(true);
-    setError("");
-
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isDemo: true }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal masuk demo.");
-      }
-
-      window.location.assign(nextPath);
-    } catch (err: any) {
-      setError(err.message || "Tidak dapat menghubungi server.");
-      setDemoLoading(false);
-    }
-  };
-
-  const busy = loading || demoLoading;
-
   return (
     <div className="relative z-10 w-full max-w-[420px] p-6 sm:p-8 rounded-shell glass-shell border border-white/20 shadow-2xl text-white space-y-5 af-page-enter">
       <div className="flex flex-col items-center text-center space-y-2">
@@ -98,23 +72,6 @@ function LoginForm() {
         <p className="text-xs text-white/65">
           Simpan progres, streak harian, kartu review FSRS, dan portofolio proyekmu.
         </p>
-      </div>
-
-      {/* 1-Click Demo Button */}
-      <button
-        type="button"
-        onClick={handleDemoLogin}
-        disabled={busy}
-        className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-glow transition disabled:opacity-60"
-      >
-        <Sparkles className="w-4 h-4 fill-current" />
-        <span>{demoLoading ? "Membuka akun demo..." : "Masuk Cepat sebagai Rado (Demo)"}</span>
-      </button>
-
-      <div className="flex items-center gap-3">
-        <div className="h-px bg-white/10 flex-1" />
-        <span className="text-[11px] text-white/45 uppercase tracking-wider">atau akun terdaftar</span>
-        <div className="h-px bg-white/10 flex-1" />
       </div>
 
       {error && (
@@ -180,8 +137,8 @@ function LoginForm() {
 
         <button
           type="submit"
-          disabled={busy}
-          className="w-full py-2.5 rounded-full bg-white text-ink-900 hover:bg-white/90 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition disabled:opacity-50"
+          disabled={loading}
+          className="w-full py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-glow transition disabled:opacity-50"
         >
           <span>{loading ? "Memproses..." : "Masuk"}</span>
           <ArrowRight className="w-4 h-4" />
@@ -220,7 +177,7 @@ export default function LoginPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-bg-0 via-transparent to-bg-0/60" />
       </div>
-      <Suspense fallback={<div className="relative z-10 w-full max-w-[420px] h-[480px] rounded-shell glass-shell" />}>
+      <Suspense fallback={<div className="relative z-10 w-full max-w-[420px] h-[420px] rounded-shell glass-shell" />}>
         <LoginForm />
       </Suspense>
     </div>

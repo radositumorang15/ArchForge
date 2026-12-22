@@ -26,8 +26,8 @@ export default function ForgotPasswordPage() {
           </div>
           <h1 className="text-xl font-bold tracking-tight text-white">Reset Kata Sandi</h1>
           <p className="text-xs text-white/70 leading-relaxed">
-            Pengiriman email reset otomatis belum diaktifkan pada mode belajar ini.
-            Kamu bisa langsung membuat akun baru atau menggunakan <strong>Masuk Cepat (Demo)</strong> untuk melanjutkan belajar.
+            Pengiriman email reset otomatis belum diaktifkan pada tahap ini.
+            Silakan hubungi administrator atau buat akun baru untuk melanjutkan belajar.
           </p>
         </div>
 

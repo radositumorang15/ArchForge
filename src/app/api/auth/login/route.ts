@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { queryOne } from "@/lib/db";
-import { verifyPassword, createSessionToken, ensureDemoUser } from "@/lib/auth";
+import { verifyPassword, createSessionToken } from "@/lib/auth";
 
 const LoginSchema = z.object({
   email: z.string().trim().email("Format email tidak valid.").max(254),
@@ -23,14 +23,6 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
-    }
-
-    if ((body as { isDemo?: boolean }).isDemo) {
-      const demoSession = await ensureDemoUser();
-      const token = await createSessionToken(demoSession);
-      const res = NextResponse.json({ success: true, user: demoSession });
-      setSessionCookie(res, token);
-      return res;
     }
 
     const parsed = LoginSchema.safeParse(body);

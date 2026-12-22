@@ -2,7 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
-import { query, queryOne } from "./db";
+import { queryOne } from "./db";
 
 function getJwtSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
@@ -60,52 +60,6 @@ export const getSession = cache(async (): Promise<UserSessionData | null> => {
     return null;
   }
 });
-
-export async function ensureDemoUser(): Promise<UserSessionData> {
-  let user = await queryOne<{ id: string; email: string; name: string; role: string }>(
-    `SELECT id, email, name, role FROM public.users WHERE email = $1`,
-    ["rado@archforge.dev"]
-  );
-
-  if (!user) {
-    const passwordHash = await hashPassword("password123");
-    user = await queryOne<{ id: string; email: string; name: string; role: string }>(
-      `INSERT INTO public.users (email, password_hash, name, role)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, email, name, role`,
-      ["rado@archforge.dev", passwordHash, "Rado", "architect"]
-    );
-  }
-
-  let profile = await queryOne<{ id: string }>(
-    `SELECT id FROM public.profiles WHERE auth_user_id = $1`,
-    [user!.id]
-  );
-
-  if (!profile) {
-    profile = await queryOne<{ id: string }>(
-      `INSERT INTO public.profiles (auth_user_id, display_name, locale, bio)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id`,
-      [user!.id, user!.name || "Rado", "id", "Software Architect & Systems Engineer"]
-    );
-
-    await query(
-      `INSERT INTO public.streaks (user_id, current, longest, last_day)
-       VALUES ($1, 1, 1, CURRENT_DATE)
-       ON CONFLICT (user_id) DO NOTHING`,
-      [profile!.id]
-    );
-  }
-
-  return {
-    userId: user!.id,
-    profileId: profile!.id,
-    email: user!.email,
-    name: user!.name,
-    role: user!.role,
-  };
-}
 
 export interface CurrentUserProfile {
   id: string;
