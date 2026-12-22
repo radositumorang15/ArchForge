@@ -15,7 +15,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { RAW_PROJECTS, RAW_TRACKS, getTrackVisualMeta } from "@/lib/content-store";
+import type { RawProject, RawTrack } from "@/lib/content-store";
 import { PROJECT_BLUEPRINTS } from "@/data/project-blueprints";
 
 interface ExistingSubmission {
@@ -28,10 +28,18 @@ interface ExistingSubmission {
 
 interface ProjectsViewProps {
   initialSubmissions?: ExistingSubmission[];
+  projects: RawProject[];
+  tracks: Array<Pick<RawTrack, "id" | "code">>;
+  trackEmblems: Record<string, string>;
 }
 
-export function ProjectsView({ initialSubmissions = [] }: ProjectsViewProps) {
-  const trackMap = new Map(RAW_TRACKS.map((t) => [t.id, t]));
+export function ProjectsView({
+  initialSubmissions = [],
+  projects,
+  tracks,
+  trackEmblems,
+}: ProjectsViewProps) {
+  const trackMap = new Map(tracks.map((t) => [t.id, t]));
   const subMap = new Map(initialSubmissions.map((s) => [s.project_id, s]));
 
   const [selectedTier, setSelectedTier] = useState<string>("all");
@@ -63,7 +71,7 @@ export function ProjectsView({ initialSubmissions = [] }: ProjectsViewProps) {
     return "Lintas Track";
   };
 
-  const filteredProjects = RAW_PROJECTS.filter((p) => {
+  const filteredProjects = projects.filter((p) => {
     const matchTier =
       selectedTier === "all" ||
       (selectedTier === "1" && p.tier === 1) ||
@@ -159,7 +167,7 @@ export function ProjectsView({ initialSubmissions = [] }: ProjectsViewProps) {
               Proyek & Tugas Portofolio
             </h1>
             <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-600 text-xs font-bold border border-orange-500/20">
-              {RAW_PROJECTS.length} Proyek Kurikulum
+              {projects.length} Proyek Kurikulum
             </span>
           </div>
           <p className="text-xs sm:text-sm text-ink-500 mt-1">
@@ -211,7 +219,7 @@ export function ProjectsView({ initialSubmissions = [] }: ProjectsViewProps) {
         {filteredProjects.map((proj) => {
           const trackId = proj.track || proj.tracks?.[0] || "arsitek";
           const trackInfo = trackMap.get(trackId);
-          const meta = getTrackVisualMeta(trackId);
+          const meta = { emblem: trackEmblems[trackId] || "/assets/3d/emblem/emblem-architect@2x.webp" };
           const status = savedIds[proj.id] || subMap.get(proj.id)?.status;
           const checks = rubricChecks[proj.id] || {};
 

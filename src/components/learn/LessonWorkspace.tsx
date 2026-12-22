@@ -217,7 +217,7 @@ export function LessonWorkspace({
 
       {/* 2. BODY SPLIT: Focused Main Column (8 cols) + Calm Sidebar (4 cols) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8 min-w-0 space-y-5">
+        <div key={step} className="xl:col-span-8 min-w-0 space-y-5 af-step-enter">
           {step === "learn" ? (
             /* === STEP 1: CALM, FOCUSED READING VIEW === */
             <>

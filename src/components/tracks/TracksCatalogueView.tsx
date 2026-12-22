@@ -5,15 +5,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getRecommendedPaths, type CatalogTrackSummary } from "@/lib/content-store";
+import type { CatalogTrackSummary } from "@/lib/content-store";
+
+export interface RecommendedPath {
+  id: string;
+  title: string;
+  desc: string;
+  badge: string;
+  steps: Array<{ label: string; href: string }>;
+}
 
 interface TracksCatalogueViewProps {
   initialTracks: CatalogTrackSummary[];
+  recommendedPaths: RecommendedPath[];
 }
 
-export function TracksCatalogueView({ initialTracks }: TracksCatalogueViewProps) {
+export function TracksCatalogueView({
+  initialTracks,
+  recommendedPaths: paths,
+}: TracksCatalogueViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
-  const paths = getRecommendedPaths();
 
   const categories = [
     "Semua",

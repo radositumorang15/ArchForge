@@ -13,10 +13,25 @@ import {
   Sparkles,
   Lightbulb,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import confetti from "canvas-confetti";
 import { cn } from "@/lib/utils";
-import { CodePlayground } from "./CodePlayground";
 import type { RawExercise } from "@/lib/content-store";
+
+const CodePlayground = dynamic(
+  () => import("./CodePlayground").then((m) => m.CodePlayground),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded-2xl border border-line overflow-hidden">
+        <div className="h-10 bg-[#1B1714]" />
+        <div className="h-[260px] bg-[#14110F] flex items-center justify-center text-xs text-white/50">
+          Menyiapkan editor kode...
+        </div>
+      </div>
+    ),
+  }
+);
 
 interface ExerciseRunnerProps {
   exercise: RawExercise;

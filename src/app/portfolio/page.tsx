@@ -4,6 +4,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { getCurrentUserProfile } from "@/lib/auth";
 import { getUserLearningSnapshot } from "@/lib/user-data";
+import { RAW_PROJECTS, RAW_TRACKS, getTrackVisualMeta } from "@/lib/content-store";
 
 export default async function PortfolioPage() {
   const user = await getCurrentUserProfile();
@@ -11,6 +12,16 @@ export default async function PortfolioPage() {
     redirect("/login?from=/portfolio");
   }
   const snapshot = await getUserLearningSnapshot(user.profileId);
+  const projects = RAW_PROJECTS.map(({ id, title, brief, track, tracks }) => ({
+    id,
+    title,
+    brief,
+    track,
+    tracks,
+  }));
+  const trackEmblems = Object.fromEntries(
+    RAW_TRACKS.map((t) => [t.id, getTrackVisualMeta(t.id).emblem])
+  );
 
   return (
     <AppShell
@@ -20,7 +31,12 @@ export default async function PortfolioPage() {
         { label: "Portofolio Publik" },
       ]}
     >
-      <PortfolioView user={user} submissions={snapshot.projectSubmissions} />
+      <PortfolioView
+        user={user}
+        submissions={snapshot.projectSubmissions}
+        projects={projects}
+        trackEmblems={trackEmblems}
+      />
     </AppShell>
   );
 }

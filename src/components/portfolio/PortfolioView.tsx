@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
-import { RAW_PROJECTS, getTrackVisualMeta } from "@/lib/content-store";
+import type { RawProject } from "@/lib/content-store";
 
 interface PortfolioViewProps {
   user?: {
@@ -26,10 +26,17 @@ interface PortfolioViewProps {
     status: string;
     updated_at: string;
   }>;
+  projects: Array<Pick<RawProject, "id" | "title" | "brief" | "track" | "tracks">>;
+  trackEmblems: Record<string, string>;
 }
 
-export function PortfolioView({ user, submissions = [] }: PortfolioViewProps) {
-  const projectMap = new Map(RAW_PROJECTS.map((p) => [p.id, p]));
+export function PortfolioView({
+  user,
+  submissions = [],
+  projects,
+  trackEmblems,
+}: PortfolioViewProps) {
+  const projectMap = new Map(projects.map((p) => [p.id, p]));
 
   return (
     <div className="space-y-6">
@@ -61,7 +68,7 @@ export function PortfolioView({ user, submissions = [] }: PortfolioViewProps) {
         <div className="text-right">
           <div className="text-xs text-ink-500">Proyek Terkumpul</div>
           <div className="text-2xl font-bold font-mono text-orange-600">
-            {submissions.length} / {RAW_PROJECTS.length}
+            {submissions.length} / {projects.length}
           </div>
         </div>
       </div>
@@ -71,7 +78,7 @@ export function PortfolioView({ user, submissions = [] }: PortfolioViewProps) {
           <FolderGit2 className="w-10 h-10 text-ink-300 mx-auto" />
           <h2 className="text-base font-bold text-ink-900">Belum Ada Proyek Terkumpul</h2>
           <p className="text-xs text-ink-500 max-w-md mx-auto leading-relaxed">
-            Kerjakan salah satu dari {RAW_PROJECTS.length} proyek bertingkat, dorong ke GitHub, lalu kumpulkan tautannya di halaman Proyek & Tugas agar otomatis tampil di portofolio ini.
+            Kerjakan salah satu dari {projects.length} proyek bertingkat, dorong ke GitHub, lalu kumpulkan tautannya di halaman Proyek & Tugas agar otomatis tampil di portofolio ini.
           </p>
           <Link
             href="/projects"
@@ -86,7 +93,7 @@ export function PortfolioView({ user, submissions = [] }: PortfolioViewProps) {
           {submissions.map((sub) => {
             const proj = projectMap.get(sub.project_id);
             const trackId = proj?.track || proj?.tracks?.[0] || "arsitek";
-            const meta = getTrackVisualMeta(trackId);
+            const emblem = trackEmblems[trackId] || "/assets/3d/emblem/emblem-architect@2x.webp";
             return (
               <div
                 key={sub.project_id}
@@ -95,7 +102,7 @@ export function PortfolioView({ user, submissions = [] }: PortfolioViewProps) {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#1E1914] to-[#2E2720] flex items-center justify-center p-2 border border-white/10 flex-shrink-0">
-                      <Image src={meta.emblem} alt={sub.project_id} width={36} height={36} className="object-contain" />
+                      <Image src={emblem} alt={sub.project_id} width={36} height={36} className="object-contain" />
                     </div>
                     <div>
                       <span className="text-[11px] font-bold text-orange-600 uppercase">

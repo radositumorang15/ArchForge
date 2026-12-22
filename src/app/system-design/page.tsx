@@ -1,7 +1,8 @@
 import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
-import { SystemDesignSimulator } from "@/components/sd/SystemDesignSimulator";
+import { SystemDesignClientLoader } from "@/components/sd/SystemDesignClientLoader";
 import { getCurrentUserProfile } from "@/lib/auth";
+import { RAW_SD_SCENARIOS } from "@/lib/content-store";
 
 export default async function SystemDesignPage() {
   const user = await getCurrentUserProfile();
@@ -14,7 +15,7 @@ export default async function SystemDesignPage() {
         { label: "Simulator System Design" },
       ]}
     >
-      <SystemDesignSimulator />
+      <SystemDesignClientLoader scenarios={RAW_SD_SCENARIOS} />
     </AppShell>
   );
 }

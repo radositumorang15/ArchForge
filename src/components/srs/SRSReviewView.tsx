@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { CheckCircle2, RotateCcw, ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import confetti from "canvas-confetti";
-import { getDefaultSrsCards } from "@/lib/content-store";
 
 interface ReviewCardItem {
   id: number;
@@ -18,7 +17,11 @@ interface ReviewCardItem {
   state?: number;
 }
 
-export function SRSReviewView() {
+interface SRSReviewViewProps {
+  fallbackCards?: ReviewCardItem[];
+}
+
+export function SRSReviewView({ fallbackCards = [] }: SRSReviewViewProps) {
   const [cards, setCards] = useState<ReviewCardItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncedWithDb, setSyncedWithDb] = useState(false);
@@ -43,10 +46,10 @@ export function SRSReviewView() {
     } catch {
       // fall through to starter deck
     }
-    setCards(getDefaultSrsCards());
+    setCards(fallbackCards);
     setSyncedWithDb(false);
     setLoading(false);
-  }, []);
+  }, [fallbackCards]);
 
   useEffect(() => {
     loadCards();

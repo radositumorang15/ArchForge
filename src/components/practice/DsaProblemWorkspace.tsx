@@ -2,10 +2,25 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowLeft, Lightbulb, Sparkles, Clock, CheckCircle2 } from "lucide-react";
-import { CodePlayground } from "@/components/learn/CodePlayground";
 import type { RawDsaProblem } from "@/lib/content-store";
 import { cn } from "@/lib/utils";
+
+const CodePlayground = dynamic(
+  () => import("@/components/learn/CodePlayground").then((m) => m.CodePlayground),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="rounded-2xl border border-line overflow-hidden">
+        <div className="h-10 bg-[#1B1714]" />
+        <div className="h-[320px] bg-[#14110F] flex items-center justify-center text-xs text-white/50">
+          Menyiapkan editor Python (Pyodide)...
+        </div>
+      </div>
+    ),
+  }
+);
 
 export function DsaProblemWorkspace({ problem }: { problem: RawDsaProblem }) {
   const [hintIdx, setHintIdx] = useState<number | null>(null);

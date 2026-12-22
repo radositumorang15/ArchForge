@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ArrowRight, Search, Code2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { RAW_DSA_PROBLEMS } from "@/lib/content-store";
+import type { RawDsaProblem } from "@/lib/content-store";
 
 const PATTERN_LABELS: Record<string, { label: string; tip: string }> = {
   "two-pointers": { label: "Two Pointers (2 Penunjuk)", tip: "Pakai saat array terurut untuk mencari pasangan dengan hemat memori." },
@@ -26,18 +26,19 @@ const PATTERN_LABELS: Record<string, { label: string; tip: string }> = {
 
 interface PracticeViewProps {
   solvedIds?: string[];
+  problems: Array<Pick<RawDsaProblem, "id" | "order" | "tier" | "pattern" | "title" | "story">>;
 }
 
-export function PracticeView({ solvedIds = [] }: PracticeViewProps) {
+export function PracticeView({ solvedIds = [], problems }: PracticeViewProps) {
   const [selectedPattern, setSelectedPattern] = useState<string>("Semua");
   const [selectedLevel, setSelectedLevel] = useState<string>("Semua");
   const [search, setSearch] = useState("");
   const solvedSet = new Set(solvedIds);
 
-  const patterns = ["Semua", ...Array.from(new Set(RAW_DSA_PROBLEMS.map((q) => q.pattern)))];
+  const patterns = ["Semua", ...Array.from(new Set(problems.map((q) => q.pattern)))];
   const activePatternInfo = selectedPattern !== "Semua" ? PATTERN_LABELS[selectedPattern] : null;
 
-  const filtered = RAW_DSA_PROBLEMS.filter((q) => {
+  const filtered = problems.filter((q) => {
     const matchPattern = selectedPattern === "Semua" || q.pattern === selectedPattern;
     const matchLevel =
       selectedLevel === "Semua" ||

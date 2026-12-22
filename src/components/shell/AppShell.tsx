@@ -36,15 +36,17 @@ export function AppShell({
           alt="ArchForge 3D Ambient Backdrop"
           fill
           priority
+          sizes="100vw"
+          decoding="async"
           className="object-cover object-center opacity-85"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-bg-0/90 via-transparent to-bg-0/60" />
       </div>
 
-      {/* Main Glass Shell Container (Desktop: rounded-shell with glass blur) */}
+      {/* Main Glass Shell Container (Desktop: rounded-shell with single-layer glass blur) */}
       <div className="relative z-10 w-full max-w-[1720px] h-screen md:h-[calc(100vh-24px)] lg:h-[calc(100vh-48px)] flex flex-col md:flex-row rounded-none md:rounded-shell glass-shell overflow-hidden border-0 md:border md:border-white/[0.12] shadow-2xl">
-        {/* Desktop Sidebar (Left Column) */}
-        <div className="hidden md:block flex-shrink-0 border-r border-white/[0.08] bg-black/25 backdrop-blur-xl">
+        {/* Desktop Sidebar (Left Column — no nested backdrop-blur to keep 60fps) */}
+        <div className="hidden md:block flex-shrink-0 border-r border-white/[0.08] bg-[#141210]/70">
           <Sidebar user={user} />
         </div>
 
@@ -52,10 +54,10 @@ export function AppShell({
         {mobileDrawerOpen && (
           <div className="fixed inset-0 z-50 md:hidden flex">
             <div
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+              className="fixed inset-0 bg-black/70 transition-opacity"
               onClick={() => setMobileDrawerOpen(false)}
             />
-            <div className="relative z-10 w-72 h-full bg-[#151310] border-r border-white/10 shadow-2xl overflow-y-auto">
+            <div className="relative z-10 w-72 h-full bg-[#151310] border-r border-white/10 shadow-2xl overflow-y-auto af-step-enter">
               <Sidebar user={user} onCloseMobile={() => setMobileDrawerOpen(false)} />
             </div>
           </div>
@@ -74,11 +76,11 @@ export function AppShell({
           <main className="flex-1 overflow-hidden p-2 sm:p-3 md:p-3.5 pb-16 md:pb-3.5">
             <div
               className={cn(
-                "w-full h-full bg-white rounded-panel shadow-card relative text-ink-900 border border-line",
+                "w-full h-full bg-white rounded-panel shadow-card relative text-ink-900 border border-line af-panel-scroll",
                 noPadding ? "p-0 overflow-hidden" : "p-4 sm:p-6 lg:p-7 overflow-y-auto"
               )}
             >
-              {children}
+              <div className="af-page-enter h-full">{children}</div>
             </div>
           </main>
         </div>

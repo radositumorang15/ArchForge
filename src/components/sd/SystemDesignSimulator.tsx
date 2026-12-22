@@ -33,7 +33,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RawSdScenario } from "@/lib/content-store";
-import { RAW_SD_SCENARIOS } from "@/lib/content-store";
 
 type ComponentKind =
   | "client"
@@ -184,10 +183,13 @@ function createDefaultGraph(): { nodes: Node<ArchNodeData>[]; edges: Edge[] } {
 
 interface SystemDesignSimulatorProps {
   initialScenarioId?: string;
+  scenarios: RawSdScenario[];
 }
 
-export function SystemDesignSimulator({ initialScenarioId }: SystemDesignSimulatorProps) {
-  const scenarios: RawSdScenario[] = RAW_SD_SCENARIOS;
+export function SystemDesignSimulator({
+  initialScenarioId,
+  scenarios,
+}: SystemDesignSimulatorProps) {
   const initialIdx = Math.max(
     0,
     initialScenarioId

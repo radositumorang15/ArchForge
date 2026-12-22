@@ -1,7 +1,8 @@
 import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
-import { SystemDesignSimulator } from "@/components/sd/SystemDesignSimulator";
+import { SystemDesignClientLoader } from "@/components/sd/SystemDesignClientLoader";
 import { getCurrentUserProfile } from "@/lib/auth";
+import { RAW_SD_SCENARIOS } from "@/lib/content-store";
 
 interface ScenarioPageProps {
   params: Promise<{ scenario: string }>;
@@ -20,7 +21,7 @@ export default async function ScenarioPage({ params }: ScenarioPageProps) {
         { label: scenario },
       ]}
     >
-      <SystemDesignSimulator initialScenarioId={scenario} />
+      <SystemDesignClientLoader initialScenarioId={scenario} scenarios={RAW_SD_SCENARIOS} />
     </AppShell>
   );
 }

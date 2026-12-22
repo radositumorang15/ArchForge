@@ -1,7 +1,7 @@
 import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { TracksCatalogueView } from "@/components/tracks/TracksCatalogueView";
-import { getAllTracksSummary } from "@/lib/content-store";
+import { getAllTracksSummary, getRecommendedPaths } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
 import { getUserLearningSnapshot } from "@/lib/user-data";
 
@@ -11,6 +11,7 @@ export default async function TracksPage() {
     getUserLearningSnapshot(),
   ]);
   const tracks = getAllTracksSummary(snapshot.completedLessonIds);
+  const recommendedPaths = getRecommendedPaths();
 
   return (
     <AppShell
@@ -20,7 +21,7 @@ export default async function TracksPage() {
         { label: "Katalog Track" },
       ]}
     >
-      <TracksCatalogueView initialTracks={tracks} />
+      <TracksCatalogueView initialTracks={tracks} recommendedPaths={recommendedPaths} />
     </AppShell>
   );
 }
