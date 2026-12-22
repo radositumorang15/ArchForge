@@ -138,6 +138,31 @@ body {
   }
 }
 
+/* WCAG AA high-contrast mode (DESIGN.md §11) */
+:root[data-contrast="aa"] {
+  --btn-bg: linear-gradient(135deg, #D9560F 0%, #BF530F 100%);
+  --bubble-out-bg: #BF530F;
+  --link: #BF530F;
+  --accent-ink: #A84A0D;
+}
+
+:root[data-contrast="aa"] .bg-orange-500 {
+  background-color: #BF530F !important;
+}
+
+:root[data-contrast="aa"] .hover\:bg-orange-600:hover {
+  background-color: #8F3D0B !important;
+}
+
+:root[data-contrast="aa"] .text-orange-600,
+:root[data-contrast="aa"] .text-orange-500 {
+  color: #BF530F !important;
+}
+
+:root[data-contrast="aa"] .text-ink-500 {
+  color: #5F5F5F !important;
+}
+
 .glass-item-active {
   background: var(--glass-active);
   border: 1px solid rgba(238, 131, 58, 0.4);

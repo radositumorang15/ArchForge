@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
@@ -45,6 +45,21 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
     )
   );
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [recentLessons, setRecentLessons] = useState<Array<{ id: string; title: string; href: string }>>([]);
+
+  useEffect(() => {
+    const read = () => {
+      try {
+        const raw = window.localStorage.getItem("archforge_recent_lessons_v1");
+        if (raw) setRecentLessons(JSON.parse(raw));
+      } catch {
+        // ignore
+      }
+    };
+    read();
+    window.addEventListener("archforge:recent-changed", read);
+    return () => window.removeEventListener("archforge:recent-changed", read);
+  }, []);
 
   // 5 calm, obvious primary items for learners
   const primaryItems = [
@@ -193,6 +208,33 @@ export function Sidebar({ user, collapsed = false, onCloseMobile }: SidebarProps
                 })}
               </nav>
             )}
+          </div>
+        )}
+
+        {/* 2.5 Recent Lessons ("Terakhir dibuka", DESIGN.md §10.2) */}
+        {!collapsed && recentLessons.length > 0 && (
+          <div className="pt-2 border-t border-white/[0.08]">
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-white/40 px-3 mb-1.5">
+              Terakhir dibuka
+            </div>
+            <div className="space-y-0.5">
+              {recentLessons.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={onCloseMobile}
+                  className={cn(
+                    "flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[12px] transition",
+                    pathname === item.href
+                      ? "bg-white/10 text-orange-300 font-semibold"
+                      : "text-white/60 hover:text-white hover:bg-white/[0.05]"
+                  )}
+                >
+                  <BookOpen className="w-3 h-3 flex-shrink-0 text-orange-400/80" />
+                  <span className="truncate">{item.title}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
 

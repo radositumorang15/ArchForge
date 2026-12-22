@@ -85,13 +85,29 @@ export function LessonWorkspace({
     setStep("learn");
     setActiveExerciseIdx(0);
     setActiveHintLevel(null);
+    if (typeof window !== "undefined") {
+      try {
+        const key = "archforge_recent_lessons_v1";
+        const prev = JSON.parse(window.localStorage.getItem(key) || "[]") as Array<{
+          id: string;
+          title: string;
+          href: string;
+        }>;
+        const href = `/learn/${track.slug}/${module.id}/${lesson.id}`;
+        const next = [{ id: lesson.id, title: lesson.title, href }, ...prev.filter((x) => x.id !== lesson.id)].slice(0, 3);
+        window.localStorage.setItem(key, JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent("archforge:recent-changed", { detail: next }));
+      } catch {
+        // ignore storage errors
+      }
+    }
     if (!initialNotes && typeof window !== "undefined") {
       const localNote = window.localStorage.getItem(`archforge_note_${lesson.id}`);
       if (localNote) setNotesText(localNote);
     } else {
       setNotesText(initialNotes);
     }
-  }, [lesson.id, initialNotes]);
+  }, [lesson.id, lesson.title, module.id, track.slug, initialNotes]);
 
   const markProgress = async (status: "started" | "completed") => {
     setIsSavingProgress(true);

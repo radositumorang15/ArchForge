@@ -205,7 +205,7 @@ export function getTrackVisualMeta(trackId: string): {
     case "fondasi":
       return {
         category: "Fondasi",
-        emblem: "/assets/3d/emblem/emblem-architect@2x.webp",
+        emblem: "/assets/3d/emblem/emblem-fondasi@2x.webp",
         color: "#8B5CF6",
         levelRange: "Pemula",
       };

@@ -86,77 +86,107 @@ const NODE_CATALOG: Array<{
 
 const COLOR_MAP = Object.fromEntries(NODE_CATALOG.map((c) => [c.kind, c.badgeColor]));
 
+const NODE_SPRITE_MAP: Partial<Record<ComponentKind, string>> = {
+  client: "/assets/3d/node/node-client.webp",
+  cdn: "/assets/3d/node/node-cdn.webp",
+  api: "/assets/3d/node/node-api-server.webp",
+  cache: "/assets/3d/node/node-cache.webp",
+  db_primary: "/assets/3d/node/node-db-primary.webp",
+  lb: "/assets/3d/node/node-load-balancer.webp",
+  queue: "/assets/3d/node/node-queue.webp",
+  object_storage: "/assets/3d/node/node-object-storage.webp",
+};
+
 function ArchNode({ id, data }: NodeProps<Node<ArchNodeData>>) {
   const isDown = Boolean(data.down);
   const overloaded = Boolean(data.overloaded);
   const load = Math.round(data.loadRps || 0);
   const totalCap = data.capacityRps * (data.instances || 1);
   const util = totalCap > 0 && data.kind !== "client" ? Math.min(200, Math.round((load / totalCap) * 100)) : 0;
+  const sprite = NODE_SPRITE_MAP[data.kind];
 
   return (
     <div
       className={cn(
-        "min-w-[156px] rounded-xl border-2 px-3 py-2.5 shadow-lg transition-all text-white",
+        "min-w-[172px] rounded-2xl border-2 px-3 py-2.5 shadow-card transition-all text-ink-900 bg-white",
         isDown
-          ? "bg-red-950/95 border-red-500 opacity-75"
+          ? "border-red-500 bg-red-50 opacity-80"
           : overloaded
-          ? "bg-amber-950/95 border-amber-400"
-          : "bg-[#221D18] border-white/20 hover:border-orange-400"
+          ? "border-amber-500 bg-amber-50"
+          : "border-line hover:border-orange-400"
       )}
     >
-      <Handle type="target" position={Position.Left} className="!bg-orange-400 !w-2.5 !h-2.5" />
-      <div className="flex items-center justify-between gap-2 mb-1">
-        <span className={cn("text-[9px] font-bold uppercase px-1.5 py-0.5 rounded text-white", COLOR_MAP[data.kind] || "bg-slate-600")}>
-          {data.kind.replace("_", " ")}
-        </span>
-        <div className="flex items-center gap-1">
-          {data.kind !== "client" && data.onToggleDown && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                data.onToggleDown?.(id);
-              }}
-              title={isDown ? "Hidupkan node" : "Matikan node (Chaos)"}
-              className="p-0.5 rounded hover:bg-white/15 text-white/70 hover:text-white"
-            >
-              <Power className={cn("w-3 h-3", isDown ? "text-red-400" : "text-green-400")} />
-            </button>
-          )}
-          {data.kind !== "client" && data.onDelete && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                data.onDelete?.(id);
-              }}
-              title="Hapus node"
-              className="p-0.5 rounded hover:bg-white/15 text-white/50 hover:text-red-300"
-            >
-              <Trash2 className="w-3 h-3" />
-            </button>
-          )}
+      <Handle type="target" position={Position.Left} className="!bg-orange-500 !w-2.5 !h-2.5" />
+      <div className="flex items-start gap-2.5">
+        {sprite ? (
+          <img
+            src={sprite}
+            alt={data.label}
+            width={36}
+            height={36}
+            loading="lazy"
+            className="w-9 h-9 rounded-lg object-cover bg-[#181410] flex-shrink-0 border border-line"
+          />
+        ) : (
+          <div className={cn("w-9 h-9 rounded-lg flex items-center justify-center text-[10px] font-bold uppercase text-white flex-shrink-0", COLOR_MAP[data.kind] || "bg-slate-600")}>
+            {data.kind.slice(0, 2)}
+          </div>
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className={cn("text-[9px] font-bold uppercase px-1.5 py-0.5 rounded text-white", COLOR_MAP[data.kind] || "bg-slate-600")}>
+              {data.kind.replace("_", " ")}
+            </span>
+            <div className="flex items-center gap-0.5">
+              {data.kind !== "client" && data.onToggleDown && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    data.onToggleDown?.(id);
+                  }}
+                  title={isDown ? "Hidupkan node" : "Matikan node (Chaos)"}
+                  className="p-0.5 rounded hover:bg-surface-100 text-ink-500 hover:text-ink-900"
+                >
+                  <Power className={cn("w-3 h-3", isDown ? "text-red-500" : "text-green-600")} />
+                </button>
+              )}
+              {data.kind !== "client" && data.onDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    data.onDelete?.(id);
+                  }}
+                  title="Hapus node"
+                  className="p-0.5 rounded hover:bg-red-50 text-ink-400 hover:text-red-600"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="text-xs font-bold truncate mt-1 text-ink-900">{data.label}</div>
         </div>
       </div>
-      <div className="text-xs font-bold truncate">{data.label}</div>
       {data.kind !== "client" && (
-        <div className="mt-1.5 space-y-1 text-[10px] font-mono text-white/75">
+        <div className="mt-2 space-y-1 text-[10px] font-mono text-ink-600">
           <div className="flex justify-between">
             <span>{isDown ? "DOWN" : `${load.toLocaleString()} rps`}</span>
             <span>{isDown ? "—" : `${util}%`}</span>
           </div>
-          <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-surface-200 overflow-hidden">
             <div
               className={cn(
                 "h-full transition-all",
-                isDown ? "bg-red-500" : util > 100 ? "bg-red-400" : util > 75 ? "bg-amber-400" : "bg-emerald-400"
+                isDown ? "bg-red-500" : util > 100 ? "bg-red-500" : util > 75 ? "bg-amber-500" : "bg-emerald-500"
               )}
               style={{ width: `${Math.min(100, util)}%` }}
             />
           </div>
         </div>
       )}
-      <Handle type="source" position={Position.Right} className="!bg-orange-400 !w-2.5 !h-2.5" />
+      <Handle type="source" position={Position.Right} className="!bg-orange-500 !w-2.5 !h-2.5" />
     </div>
   );
 }

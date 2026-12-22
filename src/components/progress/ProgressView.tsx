@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { TrendingUp, Clock, CheckCircle2, ShieldCheck, Target, Flame } from "lucide-react";
 import type { CatalogTrackSummary } from "@/lib/content-store";
+import { ActivityHeatmap, WeaknessRadar, ProgressRing } from "@/components/viz/LearningCharts";
 
 interface ProgressViewProps {
   tracks: CatalogTrackSummary[];
@@ -77,6 +78,40 @@ export function ProgressView({
             </div>
           );
         })}
+      </div>
+
+      {/* Radar Kelemahan & Heatmap Kebiasaan (DESIGN.md §8 & PRD FR-45) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="p-5 rounded-card bg-surface-50 border border-line shadow-card space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-line">
+            <h2 className="text-sm font-bold text-ink-900">Radar Penguasaan Track</h2>
+            <span className="text-[11px] text-ink-500">Top 6 Track</span>
+          </div>
+          <WeaknessRadar
+            items={tracks.slice(0, 6).map((t) => ({
+              label: t.code.length > 6 ? t.code.slice(0, 6) : t.code,
+              value: t.progressPercent,
+            }))}
+          />
+        </div>
+
+        <div className="p-5 rounded-card bg-surface-50 border border-line shadow-card space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-line">
+            <h2 className="text-sm font-bold text-ink-900">Heatmap Kebiasaan (7×5)</h2>
+            <ProgressRing
+              percent={totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0}
+              size={44}
+              strokeWidth={5}
+            />
+          </div>
+          <ActivityHeatmap
+            activityDates={[
+              ...interviewSessions.map((s) => s.started_at),
+              ...sdAttempts.map((a) => a.created_at),
+            ]}
+            streakDays={streakCurrent}
+          />
+        </div>
       </div>
 
       {/* Per-Track Mastery */}

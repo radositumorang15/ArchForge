@@ -847,7 +847,7 @@ export function InterviewRoom({ user, initialSessionId }: InterviewRoomProps) {
         </div>
 
         {/* Chat Transcript Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-surface-50/40">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 chat-glow">
           {/* Brief Card */}
           <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs space-y-1.5 text-amber-900">
             <div className="font-bold flex items-center gap-1.5 text-amber-700">

@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { MobileTabBar } from "./MobileTabBar";
 import { cn } from "@/lib/utils";
+import { loadEditorPreferences } from "@/lib/user-preferences";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -29,6 +30,11 @@ export function AppShell({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
   const isFullBleed = noPadding || pathname?.startsWith("/interview");
+
+  useEffect(() => {
+    const prefs = loadEditorPreferences();
+    document.documentElement.dataset.contrast = prefs.contrastMode;
+  }, []);
 
   return (
     <div className="relative min-h-screen w-full bg-bg-0 overflow-x-hidden flex items-center justify-center p-0 md:p-3 lg:p-6 select-text">

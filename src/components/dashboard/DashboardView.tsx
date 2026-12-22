@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CatalogTrackSummary } from "@/lib/content-store";
+import { ProgressRing, ActivityHeatmap } from "@/components/viz/LearningCharts";
 
 type LearnerGoal = "beginner" | "interview" | "architect";
 
@@ -289,30 +290,29 @@ export function DashboardView({
               href={`/tracks/${trk.slug}`}
               className="p-4 rounded-2xl bg-white border border-line hover:border-orange-400 hover:shadow-card transition flex flex-col justify-between gap-3 group"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#1E1914] to-[#2E2720] p-1.5 flex items-center justify-center flex-shrink-0">
-                  <Image
-                    src={trk.emblem}
-                    alt={trk.title}
-                    width={36}
-                    height={36}
-                    className="object-contain"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-ink-900 group-hover:text-orange-600 truncate">
-                    Track {trk.code}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#1E1914] to-[#2E2720] p-1.5 flex items-center justify-center flex-shrink-0">
+                    <Image
+                      src={trk.emblem}
+                      alt={trk.title}
+                      width={36}
+                      height={36}
+                      className="object-contain"
+                    />
                   </div>
-                  <div className="text-[11px] text-ink-500 truncate">
-                    {trk.lessonsCount} lesson • {trk.exercisesCount} soal
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-ink-900 group-hover:text-orange-600 truncate">
+                      Track {trk.code}
+                    </div>
+                    <div className="text-[11px] text-ink-500 truncate">
+                      {trk.lessonsCount} lesson • {trk.exercisesCount} soal
+                    </div>
                   </div>
                 </div>
+                <ProgressRing percent={trk.progressPercent} size={46} strokeWidth={5} />
               </div>
               <div className="space-y-1">
-                <div className="flex justify-between text-[11px] font-semibold">
-                  <span className="text-ink-500">Progres</span>
-                  <span className="font-mono text-orange-600">{trk.progressPercent}%</span>
-                </div>
                 <div className="w-full h-1.5 rounded-full bg-surface-200 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-orange-500"
@@ -325,18 +325,27 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Subtle footer note when user has history */}
-      {(recentSubmissions.length > 0 || completedProjectsCount > 0) && (
-        <div className="p-4 rounded-2xl bg-surface-50 border border-line flex flex-wrap items-center justify-between gap-3 text-xs text-ink-600">
-          <span>
-            Terakhir kamu mengerjakan <strong>{recentSubmissions.length} latihan</strong> dan mengumpulkan{" "}
-            <strong>{completedProjectsCount} proyek</strong>.
-          </span>
-          <Link href="/progress" className="font-semibold text-orange-600 hover:underline">
-            Lihat statistik lengkap →
+      {/* 6. Compact 7×5 Habit Heatmap (DESIGN.md §8 & §10.3) */}
+      <div className="p-5 rounded-2xl bg-surface-50 border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="space-y-1 max-w-xs">
+          <div className="text-sm font-bold text-ink-900 flex items-center gap-1.5">
+            <Flame className="w-4 h-4 text-orange-500" />
+            <span>Konsistensi Belajar (35 Hari)</span>
+          </div>
+          <p className="text-xs text-ink-500 leading-relaxed">
+            Streak saat ini <strong>{streakCurrent} hari</strong> (rekor {streakLongest} hari). Cukup 1 sesi kecil per hari untuk menjaga ritme.
+          </p>
+          <Link href="/progress" className="inline-block text-xs font-semibold text-orange-600 hover:underline pt-1">
+            Lihat radar kelemahan & statistik →
           </Link>
         </div>
-      )}
+        <div className="w-full sm:w-64 flex-shrink-0">
+          <ActivityHeatmap
+            activityDates={recentSubmissions.map((s) => s.created_at)}
+            streakDays={streakCurrent}
+          />
+        </div>
+      </div>
     </div>
   );
 }
