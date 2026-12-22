@@ -87,30 +87,46 @@ fn main() {
   "rust-ownership-01": `## Analogi Cepat: Buku Perpustakaan (Level 2)
 Bayangkan sebuah buku fisik (**data di Heap**, misalnya \`String\` atau \`Vec<T>\`):
 1. **Setiap nilai punya tepat 1 pemilik (*owner*).**
-2. Saat pemilik keluar dari \`scope { ... }\`, nilai otomatis di-**drop** (memori bersih!).
-3. Ownership bisa dipindahkan (**move**) — pemilik lama langsung tidak valid.
+2. Saat pemilik keluar dari \`scope { ... }\`, nilai otomatis di-**drop** (memori langsung bersih!).
+3. Ownership bisa dipindahkan (**move**) — pemilik lama otomatis dianggap tidak valid oleh compiler.
 
-Inilah cara Rust bebas *memory leak* & *double-free* **tanpa Garbage Collector**.
+Inilah rahasia Rust bebas *memory leak*, *use-after-free*, dan *double-free* **tanpa Garbage Collector** dan tanpa biaya runtime tambahan.
 
 ## \`String\` vs \`&str\`, Move vs Copy vs Clone
+- **\`String\`:** teks yang bisa tumbuh, dimiliki penuh di Heap.
+- **\`&str\`:** *string slice* (pinjaman/jendela baca ke teks yang sudah ada, super ringan!).
+- **\`Copy\`:** tipe kecil di Stack (\`i32\`, \`f64\`, \`bool\`, \`char\`) otomatis disalin saat di-assign.
+
 \`\`\`rust
+fn cetak_pinjam(teks: &str) {
+    println!("Panjang '{}': {} byte", teks, teks.len());
+}
+
 fn main() {
-    // Tipe kecil di Stack (implement Copy) -> COPY, keduanya valid
+    // 1. Copy (Stack): keduanya tetap valid
     let a = 5;
     let b = a;
     println!("a={a}, b={b}");
 
-    // String di Heap -> MOVE (s1 menjadi invalid!)
+    // 2. Move (Heap): kepemilikan pindah ke s2, s1 menjadi invalid!
     let s1 = String::from("ArchForge");
     let s2 = s1;
-    // println!("{s1}");  // error[E0382]: borrow of moved value
-    println!("s2={s2}");
+    // println!("{s1}");  // error[E0382]: borrow of moved value: s1
 
-    // Clone = salin penuh data di Heap (gunakan secara sadar)
+    // 3. Borrow (&str): meminjam tanpa memindahkan ownership
+    cetak_pinjam(&s2);
+    println!("s2 masih valid: {s2}");
+
+    // 4. Clone: salin penuh data di Heap (gunakan secara sadar)
     let s3 = s2.clone();
     println!("{s2} & {s3}");
 }
 \`\`\`
+
+## 3 Cara Memperbaiki \`error[E0382]\` (Move Error)
+1. **Pinjam (\`&s1\`)** — pilihan utama jika fungsi hanya perlu membaca data.
+2. **Kembalikan ownership** dari fungsi (\`fn proses(s: String) -> String\`).
+3. **Salin eksplisit (\`.clone()\`)** — hanya bila memang benar-benar butuh dua salinan independen.
 
 ## Latihan Wajib (Level 2)
 Tulis **10 potongan kode yang sengaja gagal** (*use after move*, dua \`&mut\`, return reference lokal), prediksi error sebelum compile, dan kerjakan Rustlings (\`move_semantics\`, \`strings\`, \`vecs\`).`,
@@ -148,19 +164,40 @@ struct Parser<'a> { input: &'a str } // struct meminjam teks tanpa alokasi!
 CLI pembaca file dengan perintah \`count\` (kata/baris/karakter), \`longest\`, \`reverse\`, dan \`freq\` (10 kata terbanyak). Semua fungsi **wajib menerima \`&str\` atau \`&[String]\`** tanpa \`clone()\` berlebihan.`,
 
   "rust-struct-enum-match-01": `## \`struct\`, \`impl\`, Method vs Associated Function (Level 3)
+\`struct\` mengelompokkan data terkait; blok \`impl\` menambahkan perilaku. Rust memiliki tiga bentuk struct: **named struct** (paling umum), **tuple struct** (\`struct Meters(f64);\`), dan **unit struct** (\`struct Marker;\`).
+
 \`\`\`rust
-#[derive(Debug)]
-struct Persegi { lebar: u32, tinggi: u32 } // named struct (ada juga tuple & unit struct)
+#[derive(Debug, Clone)]
+struct Persegi {
+    lebar: u32,
+    tinggi: u32,
+}
 
 impl Persegi {
-    fn baru(lebar: u32, tinggi: u32) -> Self { Self { lebar, tinggi } } // associated fn
-    fn luas(&self) -> u32 { self.lebar * self.tinggi }                  // method
+    // Associated function (dipanggil via Persegi::baru(...))
+    fn baru(lebar: u32, tinggi: u32) -> Self {
+        Self { lebar, tinggi }
+    }
+    // Method (menerima &self agar tidak memindahkan ownership!)
+    fn luas(&self) -> u32 {
+        self.lebar * self.tinggi
+    }
+    fn perbesar(&mut self, faktor: u32) {
+        self.lebar *= faktor;
+        self.tinggi *= faktor;
+    }
 }
 \`\`\`
 
 ## \`enum\`, Pattern Matching Lengkap, \`if let\`, \`let else\`, \`while let\`
+Berbeda dari enum angka biasa, **enum Rust bisa membawa data berbeda di tiap varian** (*algebraic data type*). Compiler memaksa \`match\` bersifat **exhaustive** (semua kasus wajib ditangani — mustahil lupa!).
+
 \`\`\`rust
-enum Command { Tambah(String), Selesai(usize), Keluar }
+enum Command {
+    Tambah(String),
+    Selesai(usize),
+    Keluar,
+}
 
 fn proses(cmd: Command) {
     match cmd {
@@ -170,30 +207,65 @@ fn proses(cmd: Command) {
     }
 }
 
+// let-else sangat rapi untuk validasi awal (early return)
 fn wajib_angka(teks: &str) -> i32 {
-    let Ok(n) = teks.parse::<i32>() else { return 0; }; // let-else rapi!
+    let Ok(n) = teks.trim().parse::<i32>() else { return 0; };
     n
 }
 \`\`\`
+
+Gunakan **\`if let\`** saat hanya peduli 1 varian, dan **\`while let Some(x) = stack.pop()\`** untuk menguras iterator/stack dengan bersih.
 
 ## Project 3A (Level 3): Mini grep (\`rgrep\`)
 Cari pola di satu/banyak file dengan **\`clap\`** (\`-i\` abaikan kapital, \`-n\` nomor baris, \`-r\` rekursif), output berwarna, error file hilang ditangani rapi, **minimal 10 unit test**.`,
 
   "rust-option-result-01": `## \`Option<T>\` & \`Result<T, E>\` Mendalam (Level 3)
-Rust mengganti \`null\` dan exception dengan dua enum eksplisit:
-- **\`Option<T>\`:** \`Some(v)\` atau \`None\` (gunakan \`.map()\`, \`.and_then()\`, \`.unwrap_or_default()\`).
-- **\`Result<T, E>\`:** \`Ok(v)\` atau \`Err(e)\` + operator **\`?\`** untuk propagasi error otomatis.
+Rust mengganti \`null\` dan exception tersembunyi dengan **dua enum eksplisit** yang dipaksa dicek oleh compiler:
+- **\`Option<T>\`:** bernilai \`Some(v)\` atau \`None\` (nilai boleh tidak ada).
+- **\`Result<T, E>\`:** bernilai \`Ok(v)\` atau \`Err(e)\` (operasi bisa gagal).
+
+| Combinator | Kegunaan |
+| :--- | :--- |
+| **\`.map(f)\`** | Mengubah nilai di dalam \`Some\` / \`Ok\` tanpa unwrap |
+| **\`.and_then(f)\`** | Merangkai operasi yang juga mengembalikan \`Option\` / \`Result\` |
+| **\`.unwrap_or(def)\`** | Mengambil nilai atau fallback aman jika \`None\` / \`Err\` |
+| **Operator \`?\`** | Langsung kembalikan \`Err\` / \`None\` ke pemanggil secara ringkas |
+
+\`\`\`rust
+fn rata_positif(nums: &[i32]) -> Option<f64> {
+    let valid: Vec<i32> = nums.iter().copied().filter(|&x| x > 0).collect();
+    if valid.is_empty() {
+        return None;
+    }
+    let total: i32 = valid.iter().sum();
+    Some(total as f64 / valid.len() as f64)
+}
+
+fn parse_dan_kali_dua(s: &str) -> Result<i32, std::num::ParseIntError> {
+    let n: i32 = s.trim().parse()?; // propagasi error otomatis!
+    Ok(n * 2)
+}
+\`\`\`
 
 ## File I/O (\`std::fs\`, \`BufReader\`, \`BufWriter\`, \`PathBuf\`) & \`serde_json\`
+Selalu bungkus file besar dengan **\`BufReader\` / \`BufWriter\`** agar tidak memicu syscall untuk setiap byte:
+
 \`\`\`rust
 use std::fs::File;
 use std::io::{BufReader, BufWriter};
+use std::path::Path;
 
-fn simpan_json<T: serde::Serialize>(path: &std::path::Path, data: &T) -> std::io::Result<()> {
+fn simpan_json<T: serde::Serialize>(path: &Path, data: &T) -> std::io::Result<()> {
     let file = File::create(path)?;
     let writer = BufWriter::new(file);
     serde_json::to_writer_pretty(writer, data)?;
     Ok(())
+}
+
+fn baca_json<T: serde::de::DeserializeOwned>(path: &Path) -> std::io::Result<T> {
+    let file = File::open(path)?;
+    let reader = BufReader::new(file);
+    Ok(serde_json::from_reader(reader)?)
 }
 \`\`\`
 

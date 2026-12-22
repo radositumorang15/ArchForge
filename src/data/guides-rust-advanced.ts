@@ -1,50 +1,89 @@
 export const RUST_ADVANCED_GUIDES: Record<string, string> = {
-  "rust-trait-generics-01": `## Generics, Monomorphization & Trait Standar (Level 4)
+  "rust-trait-generics-01": `## Generics, Monomorphization & Static vs Dynamic Dispatch (Level 4)
+**Generics** membuat satu fungsi atau struct bekerja untuk banyak tipe **tanpa kehilangan performa**: saat compile time, Rust melakukan **monomorphization** (menghasilkan kode mesin khusus untuk tiap tipe konkret yang dipakai — *zero-cost abstraction*!).
+
 \`\`\`rust
 trait Shape {
     fn area(&self) -> f64;
     fn perimeter(&self) -> f64;
-    fn draw(&self) { println!("Menggambar shape (luas={:.1})", self.area()); } // default method
+    fn draw(&self) {
+        println!("Menggambar shape (luas={:.1}, keliling={:.1})", self.area(), self.perimeter());
+    }
 }
 
-fn cetak_static<T: Shape>(s: &T) { s.draw(); }       // static dispatch (monomorphization, super cepat)
-fn cetak_impl(s: &impl Shape) { s.draw(); }          // sintaks ringkas impl Trait
-fn cetak_dinamis(shapes: &[Box<dyn Shape>]) {        // dynamic dispatch (koleksi heterogen)
+struct Circle { r: f64 }
+impl Shape for Circle {
+    fn area(&self) -> f64 { std::f64::consts::PI * self.r * self.r }
+    fn perimeter(&self) -> f64 { 2.0 * std::f64::consts::PI * self.r }
+}
+
+// 1. Static dispatch (generic bound / where clause) — tercepat, ukuran binary sedikit lebih besar
+fn cetak_static<T: Shape>(s: &T) { s.draw(); }
+
+// 2. Sintaks ringkas impl Trait (cocok untuk argumen & return tipe tunggal)
+fn cetak_impl(s: &impl Shape) { s.draw(); }
+
+// 3. Dynamic dispatch (dyn Trait) — wajib saat 1 Vec menampung Circle + Rect sekaligus
+fn cetak_dinamis(shapes: &[Box<dyn Shape>]) {
     for s in shapes { s.draw(); }
 }
 \`\`\`
 
-### Konsep Trait Wajib Level 4
-- **Trait standar:** \`Debug\`, \`Display\`, \`Clone\`, \`Copy\`, \`PartialEq/Eq\`, \`PartialOrd/Ord\`, \`Hash\`, \`Default\`, \`From/Into\`, \`TryFrom\`, \`AsRef\`, \`Deref\`, \`Drop\`.
-- **\`dyn Trait\` & Object Safety:** tidak boleh punya generic method atau mengembalikan \`Self\`.
-- **Associated types** (mis. \`type Item;\` di \`Iterator\`), **operator overloading** (\`Add\`, \`Index\`).
-- **Newtype pattern** (\`struct Meters(f64);\`), **marker trait** (\`Send\`, \`Sync\`), dan **blanket implementation** (\`impl<T: Display> ToString for T\`).
+### Kapan Memilih \`T: Trait\` vs \`impl Trait\` vs \`dyn Trait\`?
+| Bentuk | Dispatch | Cocok Untuk |
+| :--- | :--- | :--- |
+| **\`<T: Trait>\` / \`where\`** | Static | Performa maksimal, API generic jelas, beberapa parameter bertipe sama |
+| **\`impl Trait\`** | Static | Tanda tangan fungsi singkat, mengembalikan closure/iterator |
+| **\`Box<dyn Trait>\` / \`&dyn Trait\`** | Dynamic (vtable) | Koleksi campuran (heterogen) seperti plugin atau \`Vec<Box<dyn Shape>>\` |
+
+### Trait Standar Wajib & Pola Lanjutan
+- **Wajib kuasai:** \`Debug\`, \`Display\`, \`Clone\`, \`Copy\`, \`PartialEq/Eq\`, \`PartialOrd/Ord\`, \`Hash\`, \`Default\`, \`From/Into\`, \`TryFrom\`, \`AsRef\`, \`Deref\`, \`Drop\`.
+- **Object safety:** trait bisa dijadikan \`dyn Trait\` hanya bila tidak punya generic method dan tidak mengembalikan \`Self\`.
+- **Associated types** (\`type Item;\`), **operator overloading** (\`Add\`, \`Index\`), **newtype pattern** (\`struct Meters(f64);\`), marker trait (\`Send\`, \`Sync\`), dan **blanket implementation**.
 
 ## Project 4A & 4B (Level 4)
-- **4A — Shape Library:** bandingkan \`Vec<Box<dyn Shape>>\` vs versi generic static dispatch.
-- **4B — JSON Parser dari Nol:** tokenizer & recursive-descent parser menghasilkan \`enum Value\`, memakai lifetime \`'a\` agar meminjam input tanpa menyalin string, error memuat baris & kolom, **≥30 test** termasuk JSON rusak.`,
+- **4A — Shape Library:** bandingkan \`Vec<Box<dyn Shape>>\` vs versi generic static dispatch dengan benchmark sederhana.
+- **4B — JSON Parser dari Nol:** tokenizer & recursive-descent parser menghasilkan \`enum Value\`, memakai lifetime \`'a\` agar token meminjam input tanpa menyalin string, error memuat baris & kolom, **≥30 test** termasuk JSON rusak.`,
 
-  "rust-closure-iterator-01": `## Closure (\`Fn\`, \`FnMut\`, \`FnOnce\`) & Iterator Lanjutan (Level 5)
-- **\`Fn\`** — meminjam immutable (bisa dipanggil berkali-kali)
-- **\`FnMut\`** — meminjam mutable (mengubah state yang ditangkap)
-- **\`FnOnce\`** — memindahkan/menghabiskan nilai (hanya dipanggil sekali)
+  "rust-closure-iterator-01": `## Closure (\`Fn\`, \`FnMut\`, \`FnOnce\`) & Iterator Chain Idiomatis (Level 5)
+Closure di Rust menangkap variabel dari lingkungan sekitarnya sesuai kebutuhan minimal:
+- **\`Fn\`** — meminjam immutable \`&T\` (bisa dipanggil berkali-kali secara paralel).
+- **\`FnMut\`** — meminjam mutable \`&mut T\` (bisa mengubah state yang ditangkap).
+- **\`FnOnce\`** — memindahkan (*move*) atau menghabiskan nilai (hanya bisa dipanggil **1 kali**).
 
 \`\`\`rust
-let angka = vec![1, 2, 3, 4, 5, 6];
-let hasil: Vec<i32> = angka.iter().filter(|&&x| x % 2 == 0).map(|&x| x * 10).collect();
-// Adapter penting: enumerate, zip, flat_map, take_while, windows, chunks
-// Consumer penting: collect, fold, sum, any, all, find
+fn main() {
+    let angka = vec![1, 2, 3, 4, 5, 6];
+
+    // Iterator bersifat LAZY: tidak ada kerja sebelum consumer (.collect/.sum/.fold) dipanggil!
+    let hasil: Vec<i32> = angka
+        .iter()
+        .filter(|&&x| x % 2 == 0)
+        .map(|&x| x * 10)
+        .collect();
+
+    let total: i32 = angka.iter().fold(0, |acc, &x| acc + x);
+    println!("hasil={hasil:?}, total={total}");
+}
 \`\`\`
 
+- **Adapter penting:** \`map\`, \`filter\`, \`enumerate\`, \`zip\`, \`flat_map\`, \`take_while\`, \`windows\`, \`chunks\`.
+- **Consumer penting:** \`collect\`, \`fold\`, \`sum\`, \`any\`, \`all\`, \`find\`.
+
 ## Smart Pointer & Struktur Data Rekursif
-- **\`Box<T>\`:** alokasi Heap tunggal (wajib untuk *linked list*, *binary search tree*, atau **LRU cache**).
-- **\`Rc<T>\`:** banyak pemilik di **1 thread** (gunakan **\`Weak<T>\`** untuk mencegah *reference cycle*).
-- **\`RefCell<T>\` / \`Cell<T>\`:** *interior mutability* (cek borrow saat runtime). Pola klasik: **\`Rc<RefCell<T>>\`**.
-- **\`Cow<'a, str>\`:** pinjam bila tidak diubah, baru *clone* kalau perlu modifikasi.
-- **Util memori:** \`Option::take\`, \`std::mem::swap\`, \`std::mem::replace\`, serta pattern guard & binding \`@\`.
+| Smart Pointer | Ownership | Thread-Safe? | Kegunaan Khas |
+| :--- | :--- | :---: | :--- |
+| **\`Box<T>\`** | Tunggal (Heap) | Ikut \`T\` | Tipe rekursif (*linked list*, *BST*, *AST*) |
+| **\`Rc<T>\`** | Banyak pemilik | Tidak | Graph/tree di **1 thread** (+ \`Weak<T>\` anti-cycle) |
+| **\`Arc<T>\`** | Banyak pemilik | **Ya** | Berbagi data *read-only* lintas thread |
+| **\`RefCell<T>\` / \`Cell<T>\`** | Cek borrow runtime | Tidak | *Interior mutability* (pola \`Rc<RefCell<T>>\`) |
+| **\`Cow<'a, str>\`** | Pinjam → clone saat diubah | Ikut \`T\` | Hemat alokasi pada teks yang jarang dimodifikasi |
+
+- Utilitas memori andalan: \`Option::take\`, \`std::mem::swap\`, \`std::mem::replace\`, serta pattern guard dan binding \`@\`.
+- **Latihan klasik:** ubah loop proyek lama menjadi iterator chain, bangun *linked list*, *BST*, dan **LRU cache**.
 
 ## Project 5B (Level 5): Interpreter Bahasa Mini
-Variabel, aritmetika, \`if\`, \`while\`, fungsi: **lexer → parser → AST → evaluator** memakai \`Rc<RefCell<Env>>\`. Lulus jika bisa menjalankan **Fibonacci rekursif**!`,
+Variabel, aritmetika, \`if\`, \`while\`, fungsi: **lexer → parser → AST → evaluator** memakai \`Rc<RefCell<Env>>\` untuk scope. **Lulus jika** mampu menjalankan program rekursif seperti **Fibonacci** dan kamu bisa menjelaskan kapan memilih \`Rc\` vs \`Arc\` vs \`Box\`.`,
 
   "rust-koleksi-modul-01": `## Koleksi Lengkap & Struktur Modul / Workspace (Level 3 & 5)
 | Koleksi | Kegunaan |

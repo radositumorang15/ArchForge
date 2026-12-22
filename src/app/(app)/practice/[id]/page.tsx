@@ -2,6 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { DsaProblemWorkspace } from "@/components/practice/DsaProblemWorkspace";
 import { RAW_DSA_PROBLEMS } from "@/lib/content-store";
+import { DSA_RUST_PACKS } from "@/data/dsa-rust";
 
 export default async function DsaProblemPage({
   params,
@@ -15,5 +16,5 @@ export default async function DsaProblemPage({
     notFound();
   }
 
-  return <DsaProblemWorkspace problem={problem} />;
+  return <DsaProblemWorkspace problem={problem} rustPack={DSA_RUST_PACKS[problem.id]} />;
 }

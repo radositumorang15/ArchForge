@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowLeft, Lightbulb, Sparkles, Clock, CheckCircle2 } from "lucide-react";
 import type { RawDsaProblem } from "@/lib/content-store";
+import type { DsaRustPack } from "@/data/dsa-rust";
 import { cn } from "@/lib/utils";
 
 const CodePlayground = dynamic(
@@ -22,9 +23,16 @@ const CodePlayground = dynamic(
   }
 );
 
-export function DsaProblemWorkspace({ problem }: { problem: RawDsaProblem }) {
+export function DsaProblemWorkspace({
+  problem,
+  rustPack,
+}: {
+  problem: RawDsaProblem;
+  rustPack?: DsaRustPack;
+}) {
   const [hintIdx, setHintIdx] = useState<number | null>(null);
   const [solved, setSolved] = useState(false);
+  const [lang, setLang] = useState<"python" | "rust">("python");
 
   const handleAttempt = (passed: boolean, code: string, result: any) => {
     fetch("/api/submissions", {
@@ -138,14 +146,14 @@ export function DsaProblemWorkspace({ problem }: { problem: RawDsaProblem }) {
                   hintIdx === 99 ? "bg-white text-orange-600 border-white" : "bg-white/20 text-white border-white/25"
                 )}
               >
-                Solusi Python
+                Solusi {lang === "rust" ? "Rust" : "Python"}
               </button>
             </div>
             {hintIdx !== null && (
               <div className="p-3 rounded-xl bg-black/25 border border-white/20 text-xs">
                 {hintIdx === 99 ? (
                   <pre className="font-mono text-[11px] overflow-x-auto text-white/95">
-                    {problem.solution}
+                    {lang === "rust" && rustPack ? rustPack.solution : problem.solution}
                   </pre>
                 ) : (
                   <div className="flex items-start gap-2">
@@ -158,19 +166,57 @@ export function DsaProblemWorkspace({ problem }: { problem: RawDsaProblem }) {
           </div>
         </div>
 
-        {/* Right: Real Pyodide Editor & Tests */}
-        <div className="lg:col-span-7">
-          <CodePlayground
-            initialCode={problem.starter}
-            language="python"
-            runner="pyodide"
-            testCases={problem.tests.visible}
-            hiddenTestCases={problem.tests.hidden}
-            timeLimitMs={problem.limits.timeMs}
-            storageKey={problem.id}
-            onAttempt={handleAttempt}
-            onHintClick={() => setHintIdx(0)}
-          />
+        {/* Right: Real Pyodide (Python) / rustc Playground (Rust) Editor */}
+        <div className="lg:col-span-7 space-y-3">
+          {rustPack && (
+            <div className="inline-flex items-center p-1 rounded-full bg-surface-100 border border-line text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => { setLang("python"); setHintIdx(null); }}
+                className={cn(
+                  "px-4 py-1.5 rounded-full transition",
+                  lang === "python" ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-900"
+                )}
+              >
+                Python (Pyodide)
+              </button>
+              <button
+                type="button"
+                onClick={() => { setLang("rust"); setHintIdx(null); }}
+                className={cn(
+                  "px-4 py-1.5 rounded-full transition",
+                  lang === "rust" ? "bg-orange-500 text-white shadow-sm" : "text-ink-500 hover:text-ink-900"
+                )}
+              >
+                Rust (rustc)
+              </button>
+            </div>
+          )}
+
+          {lang === "python" || !rustPack ? (
+            <CodePlayground
+              key={`${problem.id}-py`}
+              initialCode={problem.starter}
+              language="python"
+              runner="pyodide"
+              testCases={problem.tests.visible}
+              hiddenTestCases={problem.tests.hidden}
+              timeLimitMs={problem.limits.timeMs}
+              storageKey={problem.id}
+              onAttempt={handleAttempt}
+              onHintClick={() => setHintIdx(0)}
+            />
+          ) : (
+            <CodePlayground
+              key={`${problem.id}-rs`}
+              initialCode={rustPack.starter}
+              language="rust"
+              runner="judge0"
+              timeLimitMs={problem.limits.timeMs}
+              storageKey={`${problem.id}-rust`}
+              onHintClick={() => setHintIdx(0)}
+            />
+          )}
         </div>
       </div>
     </div>

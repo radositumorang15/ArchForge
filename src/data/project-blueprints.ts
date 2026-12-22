@@ -119,4 +119,301 @@ pub struct KvStore {
     starterSnippet: `# Desain: URL Shortener\n## 1. Kebutuhan Fungsional & SLO\n## 2. Estimasi Kapasitas (RPS & Storage 5 th)\n## 3. Arsitektur & Komponen\n## 4. Mitigasi SPOF & Bottleneck\n## 5. Mini-ADR (Trade-offs)`,
     testCommand: "Review checklist di /system-design",
   },
+  "kt-1-task-manager": {
+    folderTree: `task-manager-kt/\n├─ build.gradle.kts\n├─ src/main/kotlin/Main.kt\n├─ src/main/kotlin/TaskStore.kt\n└─ src/test/kotlin/TaskStoreTest.kt`,
+    milestones: [
+      "Modelkan data class Task(id, title, done, priority) dan sealed class Command.",
+      "Implementasikan TaskStore untuk tambah, daftar, tandai selesai, filter, dan hapus.",
+      "Tambahkan parser perintah konsol yang menangani input kosong/tidak valid tanpa crash.",
+      "Tulis minimal 8 unit test JUnit 5 dan jalankan ./gradlew test.",
+    ],
+    starterSnippet: `data class Task(val id: Int, val title: String, val done: Boolean = false)
+
+class TaskStore {
+    private val items = mutableListOf<Task>()
+    fun add(title: String): Task = Task(items.size + 1, title).also { items += it }
+}`,
+    testCommand: "./gradlew test",
+  },
+  "kt-2-ktor-api": {
+    folderTree: `ktor-api/\n├─ build.gradle.kts\n├─ src/main/kotlin/Application.kt\n├─ src/main/kotlin/Routes.kt\n└─ src/test/kotlin/ApiTest.kt`,
+    milestones: [
+      "Siapkan server Ktor dengan ContentNegotiation (kotlinx.serialization JSON) & /health.",
+      "Buat endpoint CRUD /tasks yang terhubung ke PostgreSQL (Exposed / JDBC).",
+      "Tambahkan validasi input dan StatusPages untuk error HTTP rapi (400/404).",
+      "Tulis integration test memakai testApplication { ... }.",
+    ],
+    starterSnippet: `fun Application.module() {
+    routing {
+        get("/health") { call.respond(mapOf("ok" to true)) }
+    }
+}`,
+    testCommand: "./gradlew test",
+  },
+  "kt-3-compose-app": {
+    folderTree: `compose-app/\n├─ app/src/main/java/.../ui/\n│  ├─ TaskListScreen.kt\n│  ├─ TaskDetailScreen.kt\n│  └─ theme/Theme.kt\n├─ app/src/main/java/.../TaskViewModel.kt\n└─ app/src/androidTest/.../TaskUiTest.kt`,
+    milestones: [
+      "Rancang state UI dengan StateFlow di ViewModel dan terapkan state hoisting.",
+      "Bangun daftar (LazyColumn) + layar detail dengan navigasi Compose dan tema Material 3.",
+      "Tambahkan state loading, kosong, error, dan semantics aksesibilitas (contentDescription).",
+      "Tulis minimal 3 UI test Compose & sertakan tangkapan layar di README.",
+    ],
+    starterSnippet: `@Composable
+fun TaskScreen(uiState: TaskUiState, onToggle: (Int) -> Unit) {
+    LazyColumn {
+        items(uiState.items, key = { it.id }) { task ->
+            Text(task.title)
+        }
+    }
+}`,
+    testCommand: "./gradlew test connectedAndroidTest",
+  },
+  "dt-1-notes-offline": {
+    folderTree: `notes_offline/\n├─ pubspec.yaml\n├─ lib/main.dart\n├─ lib/data/notes_db.dart\n├─ lib/screens/home_screen.dart\n└─ test/notes_test.dart`,
+    milestones: [
+      "Rancang model Note(id, title, body, updatedAt) dengan serialisasi SQLite (sqflite/drift).",
+      "Implementasikan CRUD catatan yang langsung tersimpan lokal tanpa koneksi internet.",
+      "Tambahkan fitur pencarian judul & state kosong yang ramah.",
+      "Tulis unit/widget test dasar dengan flutter test.",
+    ],
+    starterSnippet: `class Note {
+  final int? id;
+  final String title;
+  final String body;
+  const Note({this.id, required this.title, required this.body});
+}`,
+    testCommand: "flutter test",
+  },
+  "dt-2-ui-toolkit": {
+    folderTree: `ui_toolkit/\n├─ lib/theme/tokens.dart\n├─ lib/widgets/\n│  ├─ af_card.dart\n│  ├─ af_button.dart\n│  └─ mini_chart.dart\n├─ lib/gallery_page.dart\n└─ test/golden_test.dart`,
+    milestones: [
+      "Definisikan design tokens (warna, spacing 4/8pt, tipografi) di ThemeExtension.",
+      "Bangun 5+ komponen reusable (kartu, form input, tombol, bottom sheet, grafik CustomPainter).",
+      "Tambahkan animasi implicit/explicit yang menghormati MediaQuery.disableAnimations.",
+      "Buat halaman galeri showcase + minimal 2 widget/golden test.",
+    ],
+    starterSnippet: `class MiniBarPainter extends CustomPainter {
+  final List<double> values;
+  MiniBarPainter(this.values);
+  @override
+  void paint(Canvas canvas, Size size) { /* gambar bar dari values */ }
+  @override
+  bool shouldRepaint(covariant MiniBarPainter old) => old.values != values;
+}`,
+    testCommand: "flutter test",
+  },
+  "dt-3-flutter-ffi": {
+    folderTree: `flutter_rust_app/\n├─ rust_core/src/lib.rs\n├─ flutter_app/lib/ffi/bridge.dart\n├─ flutter_app/lib/features/\n└─ README.md (benchmark Dart vs Rust)`,
+    milestones: [
+      "Pisahkan layer data/domain/UI (clean architecture + repository pattern).",
+      "Tulis fungsi komputasi berat di crate Rust & ekspos lewat flutter_rust_bridge / dart:ffi.",
+      "Pastikan layout responsif untuk ponsel, tablet, dan desktop.",
+      "Ukur & cantumkan perbandingan waktu eksekusi Dart murni vs Rust FFI.",
+    ],
+    starterSnippet: `#[no_mangle]
+pub extern "C" fn fast_sum(n: u64) -> u64 {
+    (0..=n).sum()
+}`,
+    testCommand: "cargo test && flutter test",
+  },
+  "ds-2-algo-visualizer": {
+    folderTree: `algo-visualizer/\n├─ src/algorithms/\n│  ├─ sort.ts\n│  └─ bfs.ts\n├─ src/components/Canvas.tsx\n└─ tests/algorithms.test.ts`,
+    milestones: [
+      "Buat generator langkah (step trace) murni untuk minimal 2 algoritma (mis. Mergesort & BFS).",
+      "Tambahkan kontrol Play, Pause, Step Forward, Reset, dan pengatur kecepatan.",
+      "Tampilkan kompleksitas waktu/ruang & penjelasan langkah aktif di layar.",
+      "Uji kebenaran output algoritma dengan unit test.",
+    ],
+    starterSnippet: `export type Step = { array: number[]; active: number[]; note: string };
+
+export function traceBubbleSort(input: number[]): Step[] {
+  const arr = [...input];
+  const steps: Step[] = [];
+  // rekam setiap perbandingan & swap
+  return steps;
+}`,
+    testCommand: "npm test",
+  },
+  "ds-3-30-pola": {
+    folderTree: `dsa-portfolio/\n├─ python/ (15–30 solusi + pytest)\n├─ rust/ (port solusi utama)\n├─ NOTES.md (peta pola & Big-O)\n└─ README.md`,
+    milestones: [
+      "Selesaikan minimal 15 soal inti di ArchForge lalu tulis ulang bersih di repo lokal.",
+      "Kelompokkan berdasarkan pola (Two Pointers, Sliding Window, BFS/DFS, DP, Heap, dsb).",
+      "Catat intuisi, edge case, serta Time & Space Complexity di NOTES.md.",
+      "Sertakan minimal 5 soal versi Rust dengan cargo test.",
+    ],
+    starterSnippet: `# Template catatan per soal:
+## Nama Soal (Pola: Sliding Window)
+- Brute force: O(n^2)
+- Optimal: O(n) waktu, O(k) ruang
+- Edge cases: input kosong, semua elemen sama`,
+    testCommand: "pytest -v && cargo test",
+  },
+  "sd-2-sim-analysis": {
+    folderTree: `sd-sim-analysis/\n├─ scenarios/\n│  ├─ url-shortener.md\n│  └─ ticketing.md\n└─ screenshots/`,
+    milestones: [
+      "Jalankan minimal 3 skenario di Simulator Sistem ArchForge (normal & Lonjakan ×10).",
+      "Aktifkan injeksi kegagalan (matikan 1 node API/Cache) dan catat perubahan p95 & error rate.",
+      "Perbaiki arsitektur hingga skor rubrik ≥ 80/100.",
+      "Tulis perbandingan sebelum vs sesudah + tangkapan layar kanvas.",
+    ],
+    starterSnippet: `# Laporan Bottleneck
+- Skenario: Ticketing (Lonjakan x10)
+- Sebelum: p95 = ... ms, Error = ...% (bottleneck di DB Primary)
+- Sesudah: Tambah Redis + Queue → p95 = ... ms, Error = ...%`,
+    testCommand: "Uji langsung di /system-design",
+  },
+  "sd-3-capstone": {
+    folderTree: `sd-capstone/\n├─ README.md\n├─ diagrams/ (C4 Context & Container)\n├─ adr/ (minimal 3 ADR)\n└─ capacity-estimation.md`,
+    milestones: [
+      "Pilih 1 sistem nyata (mis. marketplace, media clipper, atau platform pembayaran).",
+      "Hitung estimasi kapasitas 5 tahun (read/write RPS, storage, bandwidth).",
+      "Gambar diagram C4 + alur kegagalan/DR (RPO & RTO) dan tulis 3+ ADR.",
+      "Siapkan ringkasan presentasi 15 menit beserta trade-off utama.",
+    ],
+    starterSnippet: `# Estimasi Kapasitas
+- DAU: ... | Peak RPS: ...
+- Storage 5 tahun: ... GB/TB
+- Target SLO: 99,9% (budget ~43 mnt/bulan)`,
+    testCommand: "Review terhadap rubrik Track F & G",
+  },
+  "ar-1-five-adr": {
+    folderTree: `adr-collection/\n├─ README.md (indeks ADR)\n├─ 0001-database-choice.md\n├─ 0002-auth-strategy.md\n├─ 0003-caching-layer.md\n├─ 0004-async-queue.md\n└─ 0005-deployment-region.md`,
+    milestones: [
+      "Gunakan format baku: Status, Konteks, Opsi yang Dipertimbangkan, Keputusan, Konsekuensi.",
+      "Tulis minimal 5 ADR nyata dari proyek yang sedang dibangun.",
+      "Pastikan setiap ADR memuat minimal 1 kekurangan/risiko yang disadari (trade-off jujur).",
+      "Buat daftar isi ADR di README.md agar mudah dibaca tim.",
+    ],
+    starterSnippet: `# ADR-0001: Memilih PostgreSQL (Neon)
+- Status: Accepted
+- Konteks: Butuh transaksi ACID & branching database untuk preview.
+- Alternatif: MongoDB, SQLite tunggal.
+- Keputusan: PostgreSQL di Neon.
+- Konsekuensi: (+) Relasi kuat. (-) Perlu kelola cold-start.`,
+    testCommand: "Cek kelengkapan 5 bagian per ADR",
+  },
+  "ar-2-c4-nfr": {
+    folderTree: `c4-architecture/\n├─ 01-context.mmd\n├─ 02-container.mmd\n├─ 03-component.mmd\n└─ nfr-tradeoffs.md`,
+    milestones: [
+      "Gambar diagram C4 Level 1 (Context) & Level 2 (Container) memakai Mermaid/Draw.io.",
+      "Tambahkan 1 diagram Level 3 (Component) untuk service paling kritis.",
+      "Definisikan minimal 5 NFR terukur (latensi p95, uptime, RPO/RTO, keamanan, biaya).",
+      "Petakan trade-off antar NFR menggunakan tabel singkat ala ATAM.",
+    ],
+    starterSnippet: `flowchart LR
+  User["Pengguna"] --> Web["Web App (Next.js)"]
+  Web --> API["API Service"]
+  API --> DB[("PostgreSQL")]`,
+    testCommand: "Render & verifikasi diagram Mermaid",
+  },
+  "ar-3-arc42": {
+    folderTree: `arc42-doc/\n├─ 01-goals.md\n├─ 03-context.md\n├─ 05-building-blocks.md\n├─ 06-runtime-view.md\n├─ 08-crosscutting.md\n├─ 09-decisions.md\n└─ 11-risks.md`,
+    milestones: [
+      "Isi bagian inti arc42: tujuan kualitas, konteks sistem, dan building block view.",
+      "Sertakan minimal 2 skenario runtime (alur sukses & alur kegagalan).",
+      "Dokumentasikan konsep lintas-lapisan (auth, observability, error handling).",
+      "Tutup dengan daftar risiko teknis & rencana mitigasinya.",
+    ],
+    starterSnippet: `# 1. Introduction & Goals
+## Top 3 Quality Goals
+1. Keandalan (SLO 99,9%)
+2. Latensi (p95 < 150ms)
+3. Maintainability (modul terpisah + CI otomatis)`,
+    testCommand: "Checklist review dengan rekan/mentor",
+  },
+  "ml-1-image-classifier": {
+    folderTree: `image-classifier/\n├─ notebooks/train.ipynb\n├─ src/dataset.py\n├─ src/eval.py\n└─ REPORT.md`,
+    milestones: [
+      "Siapkan dataset kecil berlabel (3–5 kelas) dan pisahkan train/val/test.",
+      "Gunakan transfer learning (mis. MobileNet/ResNet pretrained) + augmentasi ringan.",
+      "Catat confusion matrix, precision, recall, dan contoh kesalahan prediksi.",
+      "Tulis evaluasi risiko overfitting dan saran perbaikan di REPORT.md.",
+    ],
+    starterSnippet: `import torchvision.models as models
+model = models.mobilenet_v3_small(weights="DEFAULT")
+# Ganti classifier head sesuai jumlah kelas`,
+    testCommand: "python src/eval.py",
+  },
+  "ml-2-detection-onnx": {
+    folderTree: `detection-onnx/\n├─ train.py\n├─ export_onnx.py\n├─ verify_onnx.py\n└─ model_card.md`,
+    milestones: [
+      "Latih atau fine-tune detektor objek ringan (mis. YOLO mini) di Python/Colab.",
+      "Ekspor model ke format ONNX dan uji kuantisasi INT8 / FP16.",
+      "Bandingkan ukuran file, kecepatan inferensi, dan selisih output PyTorch vs ONNX.",
+      "Dokumentasikan batas penggunaan & distribusi data latih di model_card.md.",
+    ],
+    starterSnippet: `import torch
+torch.onnx.export(model, dummy_input, "model.onnx", opset_version=17)`,
+    testCommand: "python verify_onnx.py",
+  },
+  "ml-3-browser-demo": {
+    folderTree: `cv-browser-demo/\n├─ public/models/model.onnx\n├─ src/lib/inference.ts\n├─ src/components/DetectorCanvas.tsx\n└─ README.md`,
+    milestones: [
+      "Muat model ONNX kecil memakai onnxruntime-web (lazy load + indikator progres).",
+      "Lakukan pra-pemrosesan gambar (resize & normalisasi) dari upload/webcam.",
+      "Gambar bounding box/label prediksi langsung di atas <canvas>.",
+      "Tambahkan fallback pesan ramah bila WebGL/WASM tidak tersedia di perangkat.",
+    ],
+    starterSnippet: `import * as ort from "onnxruntime-web";
+const session = await ort.InferenceSession.create("/models/model.onnx");`,
+    testCommand: "npm run build",
+  },
+  "ux-1-redesign": {
+    folderTree: `ux-redesign/\n├─ audit.md (temuan heuristik Nielsen)\n├─ before.png\n├─ after.png\n└─ figma-link.txt`,
+    milestones: [
+      "Pilih 1 layar aplikasi nyata lalu audit memakai 10 Heuristik Nielsen & kontras WCAG.",
+      "Buat wireframe perbaikan yang menonjolkan 1 aksi utama & hierarki jelas.",
+      "Rancang ulang tampilan akhir di Figma (grid 4/8pt, state kosong/error).",
+      "Tulis perbandingan sebelum vs sesudah beserta alasan setiap perubahan.",
+    ],
+    starterSnippet: `# Temuan Audit UI
+1. [Hierarki] Dua tombol sama mencolok → ubah aksi sekunder ke outline.
+2. [Kontras] Teks abu #999 di putih gagal WCAG AA → gelapkan ke #5F5F5F.`,
+    testCommand: "Cek rasio kontras ≥ 4.5:1 di Figma",
+  },
+  "ux-2-design-system": {
+    folderTree: `mini-design-system/\n├─ tokens.json (warna, font, radius, spacing)\n├─ figma-link.txt\n└─ USAGE.md`,
+    milestones: [
+      "Definisikan token warna (netral, aksen, status), tipografi, radius, dan spacing 4/8pt.",
+      "Buat 8 komponen reusable dengan variant & auto-layout (Button, Input, Card, Badge, Alert, Tabs, Modal, Toast).",
+      "Sertakan state default, hover, focus, disabled, dan error.",
+      "Dokumentasikan panduan singkat kapan memakai setiap komponen di USAGE.md.",
+    ],
+    starterSnippet: `{
+  "color": { "accent": "#EE833A", "accent-aa": "#BF530F" },
+  "space": { "1": "4px", "2": "8px", "4": "16px", "6": "24px" }
+}`,
+    testCommand: "Audit konsistensi variant di Figma",
+  },
+  "ux-3-two-impl": {
+    folderTree: `one-design-two-ui/\n├─ figma-link.txt\n├─ compose-app/\n├─ flutter-app/\n└─ COMPARISON.md`,
+    milestones: [
+      "Ambil 1 desain layar yang sama dari Figma (token warna, tipografi, jarak identik).",
+      "Implementasikan di Jetpack Compose (Android) dan Flutter (Dart).",
+      "Sertakan tangkapan layar berdampingan (loading, isi normal, error).",
+      "Tulis perbandingan objektif di COMPARISON.md (ergonomi kode, state, performa, animasi).",
+    ],
+    starterSnippet: `# Perbandingan Compose vs Flutter
+| Aspek | Jetpack Compose | Flutter |
+| :--- | :--- | :--- |
+| Layout model | Modifier chain | Widget tree |
+| State utama | StateFlow + remember | Riverpod/Bloc/setState |`,
+    testCommand: "Build & tangkapan layar kedua platform",
+  },
+  "cap-lintas": {
+    folderTree: `archforge-capstone/\n├─ backend-rust/ (Axum + SQLx + Postgres)\n├─ mobile-compose/ (Android Kotlin)\n├─ client-flutter/ (Dart lintas platform)\n├─ design-figma/\n└─ ARCHITECTURE.md`,
+    milestones: [
+      "Tetapkan kontrak API OpenAPI terlebih dahulu agar semua klien memakai skema sama.",
+      "Bangun backend Rust (Axum + Postgres + JWT + health endpoint + CI).",
+      "Hubungkan klien Compose & Flutter ke endpoint yang sama dengan desain token seragam.",
+      "Tambahkan diagram C4, minimal 3 ADR, dan satu perintah jalan (Docker Compose).",
+    ],
+    starterSnippet: `# Kontrak API Bersama (OpenAPI ringkas)
+GET  /health
+POST /api/auth/login
+GET  /api/notes
+POST /api/notes`,
+    testCommand: "cargo test && flutter test && ./gradlew test",
+  },
 };

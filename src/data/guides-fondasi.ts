@@ -35,27 +35,34 @@ Stack (cepat, otomatis, LIFO)      Heap (fleksibel, dinamis)
 - **Heap** = dinamis, diakses lewat pointer, cocok untuk data berukuran berubah.`,
 
   "fondasi-proses-thread-01": `## Analogi Cepat: Rumah vs Orang di Dalam Rumah
-- **Proses (Process)** seperti sebuah **rumah** terpisah: punya halaman, listrik, dan ruang memori sendiri. Jika satu rumah mati lampu (aplikasi *crash*), rumah sebelah tetap aman menyala.
+- **Proses (*Process*)** seperti sebuah **rumah** terpisah: punya halaman, listrik, dan ruang memori sendiri. Jika satu rumah mati lampu (aplikasi *crash*), rumah sebelah tetap aman menyala.
 - **Thread** seperti beberapa **orang di dalam satu rumah**: bekerja bersama dan berbagi dapur/ruang tamu (**memori/heap yang sama**).
 
 ## Perbandingan Singkat
 | Aspek | Proses | Thread |
-|---|---|---|
+| :--- | :--- | :--- |
 | Memori | Terpisah (terisolasi) | Berbagi heap dalam 1 proses |
-| Kecepatan buat/pindah | Lebih lambat | Lebih cepat (ringan) |
-| Risiko | Lebih aman (crash tidak menular) | Rawan *race condition* jika akses data bersamaan |
-| Contoh | Chrome vs Spotify | Render UI & download dalam 1 browser |
+| Kecepatan buat/pindah | Lebih lambat (butuh *context switch* berat) | Lebih cepat & ringan |
+| Komunikasi antar unit | Lewat IPC / socket / pipe | Langsung lewat variabel bersama |
+| Risiko | Lebih aman (crash tidak menular) | Rawan *race condition* & *deadlock* |
+| Contoh nyata | Tab Chrome terpisah vs Spotify | Render UI & download file dalam 1 app |
+
+## Concurrency vs Parallelism (Jangan Tertukar!)
+- **Concurrency:** menangani banyak tugas *bergantian* dengan cepat (1 koki memasak 3 masakan sekaligus).
+- **Parallelism:** menjalankan banyak tugas *benar-benar bersamaan* di banyak core CPU (3 koki masing-masing memasak 1 masakan).
 
 ## Kenapa Muncul Bug Saat Pakai Banyak Thread?
-Bayangkan dua orang melihat saldo \`100.000\`, lalu keduanya menambahkan \`50.000\` tanpa koordinasi. Hasilnya bisa tertulis \`150.000\`, bukan \`200.000\`! Inilah **race condition**.
+Bayangkan dua orang membaca saldo \`100.000\`, lalu keduanya menambahkan \`50.000\` tanpa koordinasi. Hasilnya bisa tertulis \`150.000\`, bukan \`200.000\`! Inilah **race condition**.
 
 Solusi umumnya:
 - **Lock / Mutex:** hanya satu thread boleh mengubah data bersama pada satu waktu.
-- **Message passing (channel):** thread saling mengirim pesan daripada berebut memori yang sama.
+- **Deadlock:** hati-hati saat thread A mengunci kunci-1 menunggu kunci-2, sementara thread B melakukan kebalikannya — keduanya macet selamanya!
+- **Message passing (*channel*):** thread saling mengirim pesan daripada berebut memori yang sama (filosofi Rust & Go).
 
 ## Ringkasan
 - **Proses** mengutamakan isolasi & keamanan.
-- **Thread** mengutamakan efisiensi & kerja paralel, tetapi perlu disiplin sinkronisasi.`,
+- **Thread** mengutamakan efisiensi & kerja paralel, tetapi perlu disiplin sinkronisasi.
+- Bahasa modern seperti **Rust** mencegah *data race* langsung saat *compile time* lewat trait \`Send\` dan \`Sync\`.`,
 
   "fondasi-bit-byte-01": `## Analogi Cepat: Saklar Lampu
 Komputer hanya mengerti dua kondisi listrik: **mati (\`0\`)** dan **nyala (\`1\`)**. Satu saklar ini disebut **bit** (*binary digit*).
@@ -101,14 +108,14 @@ print(0.1 + 0.2 == 0.3) # False!
 - UTF-8 adalah standar encoding teks modern di web, Linux, Rust, Python, Kotlin, dan Dart.`,
 
   "fondasi-pseudocode-alur-01": `## Analogi Cepat: Resep Masakan Sebelum Memasak
-**Pseudocode** adalah cara menulis langkah logika program dalam bahasa sehari-hari sebelum diubah menjadi Python, Rust, Kotlin, atau Dart. Tujuannya agar otak fokus **memecahkan masalah**, bukan bingung tanda titik koma.
+**Pseudocode** adalah cara menulis langkah logika program dalam bahasa sehari-hari sebelum diubah menjadi Python, Rust, Kotlin, atau Dart. Tujuannya agar otak fokus **memecahkan masalah**, bukan bingung tanda titik koma atau aturan sintaks.
 
 ## Tiga Alur Kontrol Dasar
-1. **Urutan (Sequence):** kerjakan baris 1, lalu baris 2, lalu baris 3.
-2. **Percabangan (Selection):** \`JIKA ... MAKA ... LAINNYA ...\`.
-3. **Perulangan (Loop):** \`UNTUK SETIAP ...\` atau \`SELAMA ...\`.
+1. **Urutan (*Sequence*):** kerjakan baris 1, lalu baris 2, lalu baris 3 dari atas ke bawah.
+2. **Percabangan (*Selection*):** \`JIKA kondisi MAKA aksi A LAINNYA aksi B\`.
+3. **Perulangan (*Loop*):** \`UNTUK SETIAP item\` atau \`SELAMA kondisi benar\`.
 
-## Contoh: Mencari Angka Terbesar
+## Contoh Lengkap: Mencari Angka Terbesar + Trace Manual
 \`\`\`text
 max ← item pertama
 untuk setiap item dalam daftar
@@ -118,16 +125,23 @@ tampilkan max
 \`\`\`
 
 Telusuri manual (*dry-run*) dengan daftar \`[4, 9, 2, 7]\`:
-- Awal: \`max = 4\`
-- Cek \`9\`: \`9 > 4\` → \`max = 9\`
-- Cek \`2\` dan \`7\`: tidak lebih besar
-- Hasil akhir: \`9\` ✓
+| Langkah | \`item\` | \`item > max?\` | Nilai \`max\` baru |
+| :--- | :---: | :---: | :---: |
+| Awal | — | — | \`4\` |
+| Iterasi 1 | \`9\` | Ya (\`9 > 4\`) | \`9\` |
+| Iterasi 2 | \`2\` | Tidak | \`9\` |
+| Iterasi 3 | \`7\` | Tidak | \`9\` |
 
-## Rubber Duck Debugging
+Hasil akhir: \`9\` ✓
+
+## Rubber Duck Debugging & Strategi Memecah Masalah
 Saat kode error dan kamu buntu, **jelaskan kodemu baris demi baris dengan suara pelan** (seolah mengajari bebek karet atau teman). Biasanya sebelum selesai menjelaskan, kamu akan langsung menyadari asumsi yang salah!
 
+Biasakan juga teknik **Divide & Conquer**: pecah masalah besar menjadi sub-masalah kecil (baca input → validasi → proses inti → tampilkan hasil) dan uji satu per satu.
+
 ## Kesalahan Umum Pemula
-> Menginisialisasi \`max = 0\`. Kalau semua angka negatif (\`[-5, -2, -9]\`), hasilnya malah \`0\` yang tidak ada di daftar! Selalu mulai dari **item pertama**.`,
+- Menginisialisasi \`max = 0\` — kalau semua angka negatif (\`[-5, -2, -9]\`), hasilnya malah \`0\` yang tidak ada di daftar! Selalu mulai dari **item pertama**.
+- Lupa kasus batas (*edge case*): daftar kosong \`[]\`, 1 elemen, atau semua nilai sama.`,
 
   "fondasi-terminal-git-01": `## Kenapa Developer Tetap Memakai Terminal?
 GUI (klik ikon) mudah di awal, tapi **terminal** jauh lebih cepat, bisa diotomatisasi, dan wajib dipakai saat mengelola server Linux, Docker, atau Git.
@@ -155,38 +169,62 @@ Bayangkan Git seperti **mesin waktu / save point** untuk proyekmu:
 3. **Baca baris paling bawah** (*Python*) atau paling atas (*Java/JS*) — di situ biasanya inti penyebabnya.`,
 
   "fondasi-ip-dns-tcp-01": `## Analogi Cepat: Mengirim Paket ke Alamat Rumah
-Saat kamu membuka \`archforge.dev\` di browser:
-1. **IP Address** adalah *alamat rumah numerik* komputer tujuan (mis. \`104.21.10.5\`).
-2. **DNS** adalah *buku telepon internet* yang menerjemahkan nama ramah manusia (\`archforge.dev\`) menjadi IP Address.
-3. **TCP vs UDP** adalah dua cara kurir mengantar paket datanya:
+Saat kamu membuka \`archforge.dev\` di browser, ada 4 langkah cepat di belakang layar:
+1. **IP Address** adalah *alamat rumah numerik* komputer tujuan (mis. \`104.21.10.5\` untuk IPv4, atau alamat heksadesimal panjang untuk IPv6).
+2. **DNS** adalah *buku telepon internet* yang menerjemahkan nama ramah manusia (\`archforge.dev\`) menjadi IP Address — hasilnya di-*cache* agar kunjungan berikutnya instan.
+3. **Port** adalah *nomor pintu* di dalam satu komputer (mis. \`80\` untuk HTTP, \`443\` untuk HTTPS, \`5432\` untuk PostgreSQL).
+4. **TCP vs UDP** adalah dua cara kurir mengantar paket datanya:
 
 | Aspek | TCP | UDP |
-|---|---|---|
+| :--- | :--- | :--- |
 | Keandalan | **Tinggi:** paket dijamin sampai, urut, dan dikirim ulang jika hilang | **Rendah:** kirim lalu lupa (*fire and forget*) |
-| Kecepatan | Sedikit lebih lambat (ada *3-way handshake*: SYN → SYN-ACK → ACK) | **Sangat cepat** & latensi rendah |
-| Contoh pakai | Website, API, login, download file, database | Streaming video live, game online, voice call |
+| Kecepatan | Sedikit lebih lambat (ada *3-way handshake*: \`SYN → SYN-ACK → ACK\`) | **Sangat cepat** & latensi rendah |
+| Overhead header | Lebih besar (20+ byte) | Sangat kecil (8 byte) |
+| Contoh pakai | Website, REST API, login, download file, database | Streaming video live, game online, voice call, DNS lookup |
 
-## Ringkasan
-- **DNS** mengubah nama domain menjadi alamat IP.
-- Pilih **TCP** jika data tidak boleh hilang/teracak; pilih **UDP** jika kecepatan real-time lebih penting daripada 1–2 paket hilang.`,
+\`\`\`text
+Client                 Server
+  │ ──── SYN ──────────► │  "Boleh terhubung?"
+  │ ◄─── SYN-ACK ─────── │  "Boleh, siap!"
+  │ ──── ACK ──────────► │  "Oke, mulai kirim data!"
+\`\`\`
+
+## Ringkasan & Tips Debugging Jaringan
+- Gunakan \`ping\` atau \`dig\` / \`nslookup\` di terminal untuk memeriksa apakah masalah berasal dari DNS atau server tujuan.
+- **DNS** mengubah domain → IP; **Port** memilih aplikasi tujuan; **TCP** menjaga keutuhan data sedangkan **UDP** mengejar kecepatan real-time.
+- Untuk koneksi modern yang butuh keamanan sekaligus kecepatan, **HTTP/3 (QUIC)** menggabungkan keandalan di atas UDP!`,
 
   "fondasi-http-rest-ws-01": `## Analogi Cepat: Pelayan Restoran (HTTP & REST)
 **HTTP** adalah bahasa standar antara **Client** (browser/HP) dan **Server**:
-- Client mengirim **Request** (pesanan): method + URL + header + body.
-- Server membalas **Response** (makanan): status code + header + body (biasanya JSON).
+- Client mengirim **Request** (pesanan): *method + URL + header + body*.
+- Server membalas **Response** (makanan): *status code + header + body* (biasanya JSON).
+- **HTTPS** = HTTP yang dibungkus enkripsi **TLS** agar password dan token tidak bisa disadap di jaringan Wi-Fi publik.
+
+\`\`\`http
+POST /api/orders HTTP/1.1
+Host: api.contoh.dev
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{ "produkId": "ban-01", "qty": 2 }
+\`\`\`
 
 ### 4 Method REST Paling Umum
-- **\`GET\`** → membaca data (mis. ambil daftar pelajaran)
-- **\`POST\`** → membuat data baru (mis. kirim jawaban atau daftar akun)
-- **\`PUT\` / \`PATCH\`** → memperbarui data
-- **\`DELETE\`** → menghapus data
+| Method | Aksi CRUD | Idempoten? | Contoh |
+| :--- | :--- | :---: | :--- |
+| **\`GET\`** | Baca data | Ya | \`GET /api/products\` |
+| **\`POST\`** | Buat data baru | Tidak* | \`POST /api/orders\` |
+| **\`PUT\` / \`PATCH\`** | Ubah penuh / sebagian | Ya (\`PUT\`) | \`PATCH /api/orders/7\` |
+| **\`DELETE\`** | Hapus data | Ya | \`DELETE /api/orders/7\` |
 
 ### Status Code yang Wajib Hafal
-- **\`2xx\` (Sukses):** \`200 OK\`, \`201 Created\`
-- **\`3xx\` (Alihkan):** \`301/302 Redirect\`
-- **\`4xx\` (Salah dari client):** \`400 Bad Request\`, \`401 Unauthorized\`, \`404 Not Found\`, \`429 Too Many Requests\`
-- **\`5xx\` (Error server):** \`500 Internal Server Error\`, \`502/503\`
+- **\`2xx\` (Sukses):** \`200 OK\`, \`201 Created\`, \`204 No Content\`
+- **\`3xx\` (Alihkan):** \`301 Permanent Redirect\`, \`302 Temporary Redirect\`, \`304 Not Modified\`
+- **\`4xx\` (Salah dari client):** \`400 Bad Request\`, \`401 Unauthorized\` (belum login), \`403 Forbidden\` (sudah login tapi tak punya izin), \`404 Not Found\`, \`429 Too Many Requests\`
+- **\`5xx\` (Error server):** \`500 Internal Server Error\`, \`502 Bad Gateway\`, \`503 Service Unavailable\`
 
-## Kapan Pakai WebSocket?
-HTTP normal bersifat **1 arah tanya-jawab** (client harus bertanya dulu). Kalau kamu membuat **chat 1-ke-1, notifikasi real-time, atau live score**, pakai **WebSocket**: koneksi tetap terbuka sehingga **server bisa mendorong data ke client kapan saja**!`,
+## Kapan Pakai WebSocket vs SSE?
+HTTP normal bersifat **tanya-jawab**: client harus bertanya dulu sebelum server membalas.
+- **SSE (*Server-Sent Events*):** aliran **1 arah** (server → client), ringan untuk notifikasi live atau progres render.
+- **WebSocket:** koneksi tetap terbuka **2 arah penuh (*full-duplex*)** — ideal untuk chat 1-ke-1, kolaborasi dokumen, atau *multiplayer game*.`,
 };

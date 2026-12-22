@@ -35,26 +35,50 @@ export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...UI_UX_GUIDES,
 
   "kotlin-val-var-null-01": `## Analogi Cepat: Gelas Boleh Kosong vs Wajib Isi
-Bug paling terkenal di Java/Android adalah \`NullPointerException\`. Kotlin memaksa kita jujur sejak awal:
-- \`String\` → **dijamin tidak pernah null**
-- \`String?\` → **boleh null** (ada tanda tanya \`?\`)
+Bug paling terkenal di Java dan Android klasik adalah \`NullPointerException\` (*billion-dollar mistake*). Kotlin mengatasinya langsung di sistem tipe sehingga aplikasi tidak gampang *crash* saat dipakai user:
+- **\`String\`** → **dijamin tidak pernah \`null\`** (gelas wajib isi).
+- **\`String?\`** → **boleh \`null\`** (ditandai tanda tanya \`?\`, gelas boleh kosong).
+
+## \`val\` vs \`var\` dan Safe Operator
+Biasakan selalu memakai **\`val\`** (immutable / read-only) terlebih dahulu; baru pakai \`var\` jika nilainya memang perlu diubah:
 
 \`\`\`kotlin
 fun main() {
-    val namaAplikasi = "ArchForge"  // val = immutable (utamakan pakai ini)
+    val namaAplikasi = "ArchForge"  // val = tidak bisa di-assign ulang
     var skor = 0                    // var = boleh diubah
     skor += 10
 
+    // Nullable String wajib ditangani dengan aman
     val panggilan: String? = null
-    val panjang = panggilan?.length ?: 0  // safe call (?.) + elvis (?:)
-    println("$namaAplikasi | skor=$skor | panjang=$panjang")
+    val panjang = panggilan?.length ?: 0   // safe call (?.) + Elvis (?:)
+    val sapaan = panggilan?.let { "Hai, $it!" } ?: "Hai, Tamu!"
+
+    println("$namaAplikasi | skor=$skor | len=$panjang | $sapaan")
 }
 \`\`\`
 
-## Operator Andalan Pemula
-- **Safe call \`?.\`:** kalau \`null\`, kembalikan \`null\` tanpa crash.
-- **Elvis \`?:\`:** kalau kiri \`null\`, pakai nilai cadangan di kanan.
-- **Hindari \`!!\`** kecuali 100% yakin tidak null.`,
+| Operator | Nama | Arti & Contoh |
+| :--- | :--- | :--- |
+| **\`?.\`** | Safe Call | \`user?.name\` → kembalikan \`null\` bila \`user\` null (tanpa crash!) |
+| **\`?:\`** | Elvis | \`user?.name ?: "Anonim"\` → pakai fallback kanan bila kiri \`null\` |
+| **\`?.let { }\`** | Scope Null-Check | Jalankan blok hanya jika nilai tidak \`null\` |
+| **\`!!\`** | Non-null assertion | **Hindari!** Melempar crash bila ternyata \`null\` |
+
+## Expression \`if\` dan \`when\`
+Di Kotlin, \`if\` dan \`when\` mengembalikan nilai langsung sehingga kode jauh lebih ringkas dan bersih:
+
+\`\`\`kotlin
+fun kategoriNilai(nilai: Int): String = when (nilai) {
+    in 85..100 -> "A (Sangat Baik)"
+    in 70..84 -> "B (Baik)"
+    in 55..69 -> "C (Cukup)"
+    else -> "Perlu Latihan"
+}
+\`\`\`
+
+## Tips Pemula
+- Gunakan **\`when\`** alih-alih rantai \`if-else if\` panjang — compiler juga memeriksa apakah semua kasus \`sealed class\` / \`enum\` sudah ditangani.
+- Utamakan *string template* \`"Halo $nama"\` daripada konkatenasi \`"Halo " + nama\`.`,
 
   "dart-flutter-dart-dasar-01": `## Kenapa Dart Nyaman untuk Membuat UI?
 Dart dirancang khusus untuk **Flutter** (1 kode untuk Android, iOS, Web, dan Desktop). Dua alasan utamanya: **Sound Null Safety** (mencegah error null saat aplikasi sudah dipakai user) dan **Hot Reload** (perubahan tampilan langsung muncul dalam hitungan milidetik).

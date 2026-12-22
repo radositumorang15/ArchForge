@@ -1,19 +1,36 @@
 export const DSA_GUIDES: Record<string, string> = {
   "dsa-big-o-01": `## Analogi Cepat: Mencari Buku di Perpustakaan
-**Big-O** bukan mengukur berapa milidetik di laptop tertentu, melainkan **seberapa cepat waktu/memori tumbuh saat jumlah data \`n\` makin besar**.
+**Big-O** bukan mengukur berapa milidetik di laptop tertentu (karena laptop gaming dan HP murah berbeda kecepatan), melainkan **seberapa cepat jumlah langkah & memori tumbuh saat ukuran input \`n\` membesar 10× atau 1.000×**.
 
-| Notasi | Nama | Contoh Nyata | \`n = 1.000\` |
-|---|---|---|---|
-| \`O(1)\` | Konstan | Akses indeks array / hash map | 1 langkah |
-| \`O(log n)\` | Logaritmik | Binary search (belah dua terus) | ~10 langkah |
-| \`O(n)\` | Linear | 1 loop \`for\` dari awal ke akhir | 1.000 langkah |
-| \`O(n log n)\` | Linearitmik | Sorting cepat (Timsort/Mergesort) | ~10.000 langkah |
-| \`O(n^2)\` | Kuadratik | Loop di dalam loop (*nested loop*) | 1.000.000 langkah |
+| Notasi | Nama | Contoh Nyata | \`n = 1.000\` | \`n = 1.000.000\` |
+| :--- | :--- | :--- | :---: | :---: |
+| **\`O(1)\`** | Konstan | Akses \`arr[i]\`, lookup Hash Map | 1 | 1 |
+| **\`O(log n)\`** | Logaritmik | Binary Search (belah dua terus) | ~10 | ~20 |
+| **\`O(n)\`** | Linear | 1 loop \`for\` dari awal ke akhir | 1.000 | 1.000.000 |
+| **\`O(n log n)\`** | Linearitmik | Sorting efisien (Timsort, Mergesort) | ~10.000 | ~20.000.000 |
+| **\`O(n²)\`** | Kuadratik | Loop di dalam loop (*nested loop*) | 1.000.000 | **1 triliun (timeout!)** |
+| **\`O(2ⁿ)\`** | Eksponensial | Rekursi Fibonacci polos / subset semua | *tidak selesai* | *tidak selesai* |
 
-## Aturan Menyederhanakan Big-O
-1. Abaikan angka konstanta (\`O(2n)\` → \`O(n)\`).
-2. Simpan suku yang paling cepat tumbuh (\`O(n^2 + n)\` → \`O(n^2)\`).
-3. Selalu analisis **waktu** (*time*) **dan memori tambahan** (*space*)!`,
+## Contoh Kode: Bandingkan \`O(n²)\` vs \`O(n)\`
+\`\`\`python
+# Buruk: O(n^2) waktu, O(1) ruang — lambat jika n = 100.000
+def ada_duplikat_lambat(nums: list[int]) -> bool:
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:
+                return True
+    return False
+
+# Baik: O(n) waktu, O(n) ruang — instan!
+def ada_duplikat_cepat(nums: list[int]) -> bool:
+    return len(nums) != len(set(nums))
+\`\`\`
+
+## Aturan Menyederhanakan Big-O & Patokan Batas \`n\`
+1. Abaikan angka konstanta: \`O(2n + 5)\` → **\`O(n)\`**.
+2. Simpan suku yang paling cepat tumbuh: \`O(n² + 10n)\` → **\`O(n²)\`**.
+3. Selalu sebutkan **Time Complexity** *dan* **Space Complexity** (memori tambahan di luar input!).
+4. **Patokan cepat di interview (batas ~10⁸ operasi/detik):** jika \`n ≤ 10⁵\`, solusi \`O(n²)\` hampir pasti *Time Limit Exceeded* — targetkan \`O(n log n)\` atau \`O(n)\`!`,
 
   "dsa-array-hash-01": `## Array vs Hash Table: Kapan Memakai yang Mana?
 Memahami dua struktur data ini saja sudah cukup untuk menyelesaikan sekitar **30% soal interview pemula–menengah**!
