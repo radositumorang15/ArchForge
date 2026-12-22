@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { MobileTabBar } from "./MobileTabBar";
@@ -26,6 +27,8 @@ export function AppShell({
   noPadding = false,
 }: AppShellProps) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const pathname = usePathname();
+  const isFullBleed = noPadding || pathname?.startsWith("/interview");
 
   return (
     <div className="relative min-h-screen w-full bg-bg-0 overflow-x-hidden flex items-center justify-center p-0 md:p-3 lg:p-6 select-text">
@@ -77,10 +80,12 @@ export function AppShell({
             <div
               className={cn(
                 "w-full h-full bg-white rounded-panel shadow-card relative text-ink-900 border border-line af-panel-scroll",
-                noPadding ? "p-0 overflow-hidden" : "p-4 sm:p-6 lg:p-7 overflow-y-auto"
+                isFullBleed ? "p-0 overflow-hidden" : "p-4 sm:p-6 lg:p-7 overflow-y-auto"
               )}
             >
-              <div className="af-page-enter h-full">{children}</div>
+              <div key={pathname} className="af-page-enter min-h-full">
+                {children}
+              </div>
             </div>
           </main>
         </div>

@@ -1,0 +1,78 @@
+import React from "react";
+import { notFound } from "next/navigation";
+import { LessonWorkspace } from "@/components/learn/LessonWorkspace";
+import {
+  getLessonDetail,
+  getTrackDetail,
+  getFirstLessonOfTrack,
+} from "@/lib/content-store";
+import { getSession } from "@/lib/auth";
+import { getUserLessonProgress } from "@/lib/user-data";
+
+interface LessonPageProps {
+  params: Promise<{
+    track: string;
+    module: string;
+    lesson: string;
+  }>;
+}
+
+export default async function LessonPage({ params }: LessonPageProps) {
+  const { track: trackSlug, lesson: lessonSlug } = await params;
+
+  const session = await getSession();
+  const progress = await getUserLessonProgress(session?.profileId);
+
+  let detail = getLessonDetail(lessonSlug);
+  if (!detail) {
+    const first = getFirstLessonOfTrack(trackSlug);
+    if (first) {
+      detail = getLessonDetail(first.lesson);
+    }
+  }
+
+  if (!detail || !detail.track || !detail.module) {
+    notFound();
+  }
+
+  const trackDetail = getTrackDetail(detail.track.id, progress.completedLessonIds);
+  const currentModule = trackDetail?.modules.find((m) => m.id === detail!.module!.id);
+
+  return (
+    <LessonWorkspace
+      track={{
+        id: detail.track.id,
+        slug: detail.track.id,
+        title: `Track ${detail.track.code} — ${detail.track.title}`,
+        levelRange: trackDetail?.levelRange || detail.lesson.level,
+      }}
+      module={{
+        id: detail.module.id,
+        title: detail.module.title,
+        lessons: currentModule
+          ? currentModule.lessons.map((l) => ({
+              id: l.id,
+              title: l.title,
+              estMinutes: l.estMinutes,
+              completed: l.completed,
+            }))
+          : [
+              {
+                id: detail.lesson.id,
+                title: detail.lesson.title,
+                estMinutes: detail.lesson.estMinutes,
+                completed: progress.completedLessonIds.has(detail.lesson.id),
+              },
+            ],
+      }}
+      lesson={detail.lesson}
+      markdownBody={detail.markdownBody}
+      exercises={detail.exercises}
+      prereqLessons={detail.prereqLessons}
+      prevLesson={detail.prevLesson}
+      nextLesson={detail.nextLesson}
+      initialCompleted={progress.completedLessonIds.has(detail.lesson.id)}
+      initialNotes={progress.notesByLesson.get(detail.lesson.id) || ""}
+    />
+  );
+}
