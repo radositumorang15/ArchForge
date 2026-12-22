@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell/AppShell";
 import { getTrackDetail } from "@/lib/content-store";
-import { getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUserProfile, getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
 import { RUST_LEVELS, type RustProjectSpec } from "@/data/rust-course";
 import { RustExtrasPanel } from "@/components/rust/RustCourseView";
@@ -33,8 +33,13 @@ function getRustProjectsForModule(moduleId: string): RustProjectSpec[] {
 export default async function TrackDetailPage({ params }: TrackDetailPageProps) {
   const { track: trackSlug } = await params;
 
-  const user = await getCurrentUserProfile();
-  const progress = await getUserLessonProgress(user?.profileId);
+  const session = await getSession();
+  const [user, progress] = session
+    ? await Promise.all([
+        getCurrentUserProfile(),
+        getUserLessonProgress(session.profileId),
+      ])
+    : [null, await getUserLessonProgress(null)];
 
   const track = getTrackDetail(trackSlug, progress.completedLessonIds);
   if (!track) {

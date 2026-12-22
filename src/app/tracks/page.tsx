@@ -2,12 +2,17 @@ import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { TracksCatalogueView } from "@/components/tracks/TracksCatalogueView";
 import { getAllTracksSummary, getRecommendedPaths } from "@/lib/content-store";
-import { getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUserProfile, getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
 
 export default async function TracksPage() {
-  const user = await getCurrentUserProfile();
-  const progress = await getUserLessonProgress(user?.profileId);
+  const session = await getSession();
+  const [user, progress] = session
+    ? await Promise.all([
+        getCurrentUserProfile(),
+        getUserLessonProgress(session.profileId),
+      ])
+    : [null, await getUserLessonProgress(null)];
   const tracks = getAllTracksSummary(progress.completedLessonIds);
   const recommendedPaths = getRecommendedPaths();
 

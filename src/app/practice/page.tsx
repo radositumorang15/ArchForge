@@ -1,13 +1,18 @@
 import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { PracticeView } from "@/components/practice/PracticeView";
-import { getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUserProfile, getSession } from "@/lib/auth";
 import { getUserSolvedExerciseIds } from "@/lib/user-data";
 import { RAW_DSA_PROBLEMS } from "@/lib/content-store";
 
 export default async function PracticePage() {
-  const user = await getCurrentUserProfile();
-  const solvedIds = await getUserSolvedExerciseIds(user?.profileId);
+  const session = await getSession();
+  const [user, solvedIds] = session
+    ? await Promise.all([
+        getCurrentUserProfile(),
+        getUserSolvedExerciseIds(session.profileId),
+      ])
+    : [null, []];
   const problems = RAW_DSA_PROBLEMS.map(({ id, order, tier, pattern, title, story }) => ({
     id,
     order,

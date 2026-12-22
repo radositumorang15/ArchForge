@@ -7,7 +7,7 @@ import {
   getTrackDetail,
   getFirstLessonOfTrack,
 } from "@/lib/content-store";
-import { getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUserProfile, getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
 
 interface LessonPageProps {
@@ -21,8 +21,13 @@ interface LessonPageProps {
 export default async function LessonPage({ params }: LessonPageProps) {
   const { track: trackSlug, lesson: lessonSlug } = await params;
 
-  const user = await getCurrentUserProfile();
-  const progress = await getUserLessonProgress(user?.profileId);
+  const session = await getSession();
+  const [user, progress] = session
+    ? await Promise.all([
+        getCurrentUserProfile(),
+        getUserLessonProgress(session.profileId),
+      ])
+    : [null, await getUserLessonProgress(null)];
 
   let detail = getLessonDetail(lessonSlug);
 
