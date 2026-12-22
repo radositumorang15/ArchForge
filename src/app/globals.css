@@ -163,6 +163,18 @@ body {
   color: #5F5F5F !important;
 }
 
+/* Keep dark glass inputs readable when Chrome/Edge autofills email & password */
+.glass-shell input:-webkit-autofill,
+.glass-shell input:-webkit-autofill:hover,
+.glass-shell input:-webkit-autofill:focus,
+.glass-shell input:-webkit-autofill:active {
+  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-box-shadow: 0 0 0 1000px #2B2520 inset !important;
+  box-shadow: 0 0 0 1000px #2B2520 inset !important;
+  caret-color: #FFFFFF;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .glass-item-active {
   background: var(--glass-active);
   border: 1px solid rgba(238, 131, 58, 0.4);
