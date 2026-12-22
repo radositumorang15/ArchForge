@@ -30,6 +30,21 @@ interface PortfolioViewProps {
   trackEmblems: Record<string, string>;
 }
 
+// K5 (defense-in-depth): baris lama di DB bisa saja berisi URL non-https
+// (mis. javascript:) dari sebelum whitelist server ada. Jangan pernah
+// merendernya sebagai href; hanya https: yang ditampilkan sebagai tautan.
+function safeHttpsUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function PortfolioView({
   user,
   submissions = [],
@@ -92,6 +107,8 @@ export function PortfolioView({
         <div className="grid grid-cols-1 gap-4">
           {submissions.map((sub) => {
             const proj = projectMap.get(sub.project_id);
+            const repoUrl = safeHttpsUrl(sub.repo_url);
+            const demoUrl = safeHttpsUrl(sub.demo_url);
             const trackId = proj?.track || proj?.tracks?.[0] || "arsitek";
             const emblem = trackEmblems[trackId] || "/assets/3d/emblem/emblem-architect@2x.webp";
             return (
@@ -117,8 +134,9 @@ export function PortfolioView({
                     <span className="px-2 py-0.5 rounded bg-green-500/10 text-green-700 text-xs font-bold inline-flex items-center gap-1 border border-green-500/20">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Terkumpul
                     </span>
+                    {repoUrl && (
                     <a
-                      href={sub.repo_url}
+                      href={repoUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-line text-xs font-semibold text-ink-700 hover:text-orange-600"
@@ -127,9 +145,10 @@ export function PortfolioView({
                       <span>Repo</span>
                       <ExternalLink className="w-3 h-3 text-ink-400" />
                     </a>
-                    {sub.demo_url && (
+                    )}
+                    {demoUrl && (
                       <a
-                        href={sub.demo_url}
+                        href={demoUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-orange-500 text-white text-xs font-semibold"

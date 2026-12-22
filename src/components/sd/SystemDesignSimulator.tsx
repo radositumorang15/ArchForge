@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RawSdScenario } from "@/lib/content-store";
+import { maxPropagationSteps, validateNewEdge } from "@/lib/sd-graph";
 
 type ComponentKind =
   | "client"
@@ -245,6 +246,7 @@ export function SystemDesignSimulator({
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [showBeginnerGuide, setShowBeginnerGuide] = useState(true);
+  const [connectionMessage, setConnectionMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setRps(activeScenario?.trafficProfile?.[0]?.rps || 1000);
@@ -253,10 +255,20 @@ export function SystemDesignSimulator({
     setSaveMessage(null);
   }, [activeScenario]);
 
+  // K3: tolak self-loop, edge duplikat, dan edge yang membentuk siklus.
+  // Validasi di onConnect (bukan isValidConnection) agar alasan penolakan
+  // bisa ditampilkan ke pengguna, bukan diam-diam membatalkan drag.
   const onConnect = useCallback(
-    (connection: Connection) =>
-      setEdges((eds) => addEdge({ ...connection, animated: true }, eds)),
-    [setEdges]
+    (connection: Connection) => {
+      const validation = validateNewEdge(edges, connection.source, connection.target);
+      if (!validation.ok) {
+        setConnectionMessage(validation.message);
+        return;
+      }
+      setConnectionMessage(null);
+      setEdges((eds) => addEdge({ ...connection, animated: true }, eds));
+    },
+    [edges, setEdges]
   );
 
   const handleToggleDown = useCallback(
@@ -302,7 +314,14 @@ export function SystemDesignSimulator({
     const effectiveRps = spikeActive ? rps * 10 : rps;
     const nodeMap = new Map(nodes.map((n) => [n.id, n]));
     const outMap = new Map<string, string[]>();
+    const seenEdges = new Set<string>();
     for (const e of edges) {
+      // Pertahanan berlapis: abaikan self-loop/duplikat bila graf lama
+      // (mis. attempt tersimpan) mengandungnya, walau onConnect menolaknya.
+      if (e.source === e.target) continue;
+      const edgeKey = `${e.source}->${e.target}`;
+      if (seenEdges.has(edgeKey)) continue;
+      seenEdges.add(edgeKey);
       if (!outMap.has(e.source)) outMap.set(e.source, []);
       outMap.get(e.source)!.push(e.target);
     }
@@ -318,7 +337,12 @@ export function SystemDesignSimulator({
     const hasHealthyCache = nodes.some((n) => n.data.kind === "cache" && !n.data.down);
     const cacheHitRate = hasHealthyCache ? (coldCache ? 0.15 : 0.85) : 0;
 
+    // K3 anti-hang: batas keras langkah propagasi. Siklus yang lolos dari
+    // sumber mana pun berhenti di sini, bukan membekukan tab.
+    const stepLimit = maxPropagationSteps(nodes.length, edges.length);
+    let steps = 0;
     while (queue.length > 0) {
+      if (++steps > stepLimit) break;
       const { id, rps: incoming } = queue.shift()!;
       if (visited.has(id) && incoming < 1) continue;
       const node = nodeMap.get(id);
@@ -487,6 +511,7 @@ export function SystemDesignSimulator({
     setEdges(fresh.edges);
     setSpikeActive(false);
     setColdCache(false);
+    setConnectionMessage(null);
   };
 
   return (
@@ -700,8 +725,13 @@ export function SystemDesignSimulator({
               </button>
             </div>
           </div>
+          {connectionMessage && (
+            <p className="text-[11px] font-semibold text-red-600" role="alert">
+              {connectionMessage}
+            </p>
+          )}
           <p className="text-[11px] text-ink-500">
-            Tips: Tarik node untuk memindahkan, seret titik oranye kiri/kanan untuk menghubungkan edge, klik ikon Power pada node untuk mematikan (chaos test).
+            Tips: Tarik node untuk memindahkan, seret titik oranye kiri/kanan untuk menghubungkan edge, klik ikon Power pada node untuk mematikan (chaos test). Edge siklus, self-loop, dan duplikat ditolak.
           </p>
         </div>
 

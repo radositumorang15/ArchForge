@@ -3,11 +3,35 @@ import { z } from "zod";
 import { query, queryOne } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 
+// K5: hanya URL https: yang boleh disimpan (tolak javascript:/data:/http: dll).
+// z.string().url() saja meloloskan skema berbahaya yang kemudian dirender
+// sebagai href di portofolio. Kredensial tertanam (https://user:pass@host)
+// juga ditolak agar tautan tidak bisa menyamar sebagai host lain.
+const HttpsUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .pipe(
+    z
+      .url({ protocol: /^https$/, error: "URL harus diawali https://" })
+      .refine(
+        (value) => {
+          try {
+            const parsed = new URL(value);
+            return parsed.protocol === "https:" && !parsed.username && !parsed.password;
+          } catch {
+            return false;
+          }
+        },
+        { error: "URL harus https:// tanpa kredensial tertanam." }
+      )
+  );
+
 const ProjectSubmitSchema = z.object({
   projectId: z.string().min(1).max(200),
-  repoUrl: z.string().url().max(500),
-  demoUrl: z.string().url().max(500).optional().or(z.literal("")),
-  screenshots: z.array(z.string().url().max(500)).max(6).optional(),
+  repoUrl: HttpsUrlSchema,
+  demoUrl: HttpsUrlSchema.optional().or(z.literal("")),
+  screenshots: z.array(HttpsUrlSchema).max(6).optional(),
   rubricSelf: z.record(z.string(), z.boolean()).optional(),
   status: z.enum(["in_progress", "submitted", "completed"]).default("submitted"),
 });
@@ -43,7 +67,7 @@ export async function POST(req: NextRequest) {
     const parsed = ProjectSubmitSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Pastikan URL GitHub valid (diawali https://).", details: parsed.error.flatten() },
+        { error: "Pastikan semua URL valid dan diawali https://.", details: parsed.error.flatten() },
         { status: 400 }
       );
     }

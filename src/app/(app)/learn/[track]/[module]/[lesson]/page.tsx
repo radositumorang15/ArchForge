@@ -40,6 +40,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <LessonWorkspace
+      key={detail.lesson.id}
       track={{
         id: detail.track.id,
         slug: detail.track.id,
