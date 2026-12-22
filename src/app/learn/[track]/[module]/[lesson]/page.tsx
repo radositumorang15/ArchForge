@@ -8,7 +8,7 @@ import {
   getFirstLessonOfTrack,
 } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getUserLearningSnapshot } from "@/lib/user-data";
+import { getUserLessonProgress } from "@/lib/user-data";
 
 interface LessonPageProps {
   params: Promise<{
@@ -21,10 +21,8 @@ interface LessonPageProps {
 export default async function LessonPage({ params }: LessonPageProps) {
   const { track: trackSlug, lesson: lessonSlug } = await params;
 
-  const [user, snapshot] = await Promise.all([
-    getCurrentUserProfile(),
-    getUserLearningSnapshot(),
-  ]);
+  const user = await getCurrentUserProfile();
+  const progress = await getUserLessonProgress(user?.profileId);
 
   let detail = getLessonDetail(lessonSlug);
 
@@ -40,7 +38,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
     notFound();
   }
 
-  const trackDetail = getTrackDetail(detail.track.id, snapshot.completedLessonIds);
+  const trackDetail = getTrackDetail(detail.track.id, progress.completedLessonIds);
   const currentModule = trackDetail?.modules.find((m) => m.id === detail!.module!.id);
 
   return (
@@ -75,7 +73,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                   id: detail.lesson.id,
                   title: detail.lesson.title,
                   estMinutes: detail.lesson.estMinutes,
-                  completed: snapshot.completedLessonIds.has(detail.lesson.id),
+                  completed: progress.completedLessonIds.has(detail.lesson.id),
                 },
               ],
         }}
@@ -85,8 +83,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         prereqLessons={detail.prereqLessons}
         prevLesson={detail.prevLesson}
         nextLesson={detail.nextLesson}
-        initialCompleted={snapshot.completedLessonIds.has(detail.lesson.id)}
-        initialNotes={snapshot.notesByLesson.get(detail.lesson.id) || ""}
+        initialCompleted={progress.completedLessonIds.has(detail.lesson.id)}
+        initialNotes={progress.notesByLesson.get(detail.lesson.id) || ""}
       />
     </AppShell>
   );

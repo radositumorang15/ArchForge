@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/shell/AppShell";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getUserLearningSnapshot } from "@/lib/user-data";
+import { getUserProjectSubmissions } from "@/lib/user-data";
 import { RAW_PROJECTS, RAW_TRACKS, getTrackVisualMeta } from "@/lib/content-store";
 
 export default async function PortfolioPage() {
@@ -11,7 +11,7 @@ export default async function PortfolioPage() {
   if (!user) {
     redirect("/login?from=/portfolio");
   }
-  const snapshot = await getUserLearningSnapshot(user.profileId);
+  const projectSubmissions = await getUserProjectSubmissions(user.profileId);
   const projects = RAW_PROJECTS.map(({ id, title, brief, track, tracks }) => ({
     id,
     title,
@@ -33,7 +33,7 @@ export default async function PortfolioPage() {
     >
       <PortfolioView
         user={user}
-        submissions={snapshot.projectSubmissions}
+        submissions={projectSubmissions}
         projects={projects}
         trackEmblems={trackEmblems}
       />

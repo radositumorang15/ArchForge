@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/shell/AppShell";
 import { ProjectsView } from "@/components/projects/ProjectsView";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getUserLearningSnapshot } from "@/lib/user-data";
+import { getUserProjectSubmissions } from "@/lib/user-data";
 import { RAW_PROJECTS, RAW_TRACKS, getTrackVisualMeta } from "@/lib/content-store";
 
 export default async function ProjectsPage() {
@@ -11,7 +11,7 @@ export default async function ProjectsPage() {
   if (!user) {
     redirect("/login?from=/projects");
   }
-  const snapshot = await getUserLearningSnapshot(user.profileId);
+  const projectSubmissions = await getUserProjectSubmissions(user.profileId);
   const tracks = RAW_TRACKS.map(({ id, code }) => ({ id, code }));
   const trackEmblems = Object.fromEntries(
     RAW_TRACKS.map((t) => [t.id, getTrackVisualMeta(t.id).emblem])
@@ -26,7 +26,7 @@ export default async function ProjectsPage() {
       ]}
     >
       <ProjectsView
-        initialSubmissions={snapshot.projectSubmissions}
+        initialSubmissions={projectSubmissions}
         projects={RAW_PROJECTS}
         tracks={tracks}
         trackEmblems={trackEmblems}

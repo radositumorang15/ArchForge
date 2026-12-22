@@ -2,15 +2,12 @@ import React from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { PracticeView } from "@/components/practice/PracticeView";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getUserLearningSnapshot } from "@/lib/user-data";
+import { getUserSolvedExerciseIds } from "@/lib/user-data";
 import { RAW_DSA_PROBLEMS } from "@/lib/content-store";
 
 export default async function PracticePage() {
   const user = await getCurrentUserProfile();
-  const snapshot = await getUserLearningSnapshot(user?.profileId);
-  const solvedIds = Array.from(
-    new Set(snapshot.recentSubmissions.filter((s) => s.passed).map((s) => s.exercise_id))
-  );
+  const solvedIds = await getUserSolvedExerciseIds(user?.profileId);
   const problems = RAW_DSA_PROBLEMS.map(({ id, order, tier, pattern, title, story }) => ({
     id,
     order,

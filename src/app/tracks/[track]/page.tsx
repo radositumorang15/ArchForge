@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shell/AppShell";
 import { getTrackDetail } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getUserLearningSnapshot } from "@/lib/user-data";
+import { getUserLessonProgress } from "@/lib/user-data";
 import { RUST_LEVELS, type RustProjectSpec } from "@/data/rust-course";
 import { RustExtrasPanel } from "@/components/rust/RustCourseView";
 import { Play, CheckCircle2, BookOpen, ArrowRight, Target, FolderGit2, Wrench } from "lucide-react";
@@ -33,12 +33,10 @@ function getRustProjectsForModule(moduleId: string): RustProjectSpec[] {
 export default async function TrackDetailPage({ params }: TrackDetailPageProps) {
   const { track: trackSlug } = await params;
 
-  const [user, snapshot] = await Promise.all([
-    getCurrentUserProfile(),
-    getUserLearningSnapshot(),
-  ]);
+  const user = await getCurrentUserProfile();
+  const progress = await getUserLessonProgress(user?.profileId);
 
-  const track = getTrackDetail(trackSlug, snapshot.completedLessonIds);
+  const track = getTrackDetail(trackSlug, progress.completedLessonIds);
   if (!track) {
     notFound();
   }

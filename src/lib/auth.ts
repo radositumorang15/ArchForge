@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -49,7 +50,7 @@ export async function verifySessionToken(token: string): Promise<UserSessionData
   }
 }
 
-export async function getSession(): Promise<UserSessionData | null> {
+export const getSession = cache(async (): Promise<UserSessionData | null> => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("archforge_token")?.value;
@@ -58,7 +59,7 @@ export async function getSession(): Promise<UserSessionData | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function ensureDemoUser(): Promise<UserSessionData> {
   let user = await queryOne<{ id: string; email: string; name: string; role: string }>(
@@ -117,7 +118,7 @@ export interface CurrentUserProfile {
   longestStreak: number;
 }
 
-export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null> {
+export const getCurrentUserProfile = cache(async (): Promise<CurrentUserProfile | null> => {
   const session = await getSession();
   if (!session) return null;
 
@@ -186,7 +187,7 @@ export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null
       longestStreak: 0,
     };
   }
-}
+});
 
 export function isDatabaseConfigured(): boolean {
   const url = process.env.DATABASE_URL;

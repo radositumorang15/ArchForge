@@ -3,14 +3,12 @@ import { AppShell } from "@/components/shell/AppShell";
 import { TracksCatalogueView } from "@/components/tracks/TracksCatalogueView";
 import { getAllTracksSummary, getRecommendedPaths } from "@/lib/content-store";
 import { getCurrentUserProfile } from "@/lib/auth";
-import { getUserLearningSnapshot } from "@/lib/user-data";
+import { getUserLessonProgress } from "@/lib/user-data";
 
 export default async function TracksPage() {
-  const [user, snapshot] = await Promise.all([
-    getCurrentUserProfile(),
-    getUserLearningSnapshot(),
-  ]);
-  const tracks = getAllTracksSummary(snapshot.completedLessonIds);
+  const user = await getCurrentUserProfile();
+  const progress = await getUserLessonProgress(user?.profileId);
+  const tracks = getAllTracksSummary(progress.completedLessonIds);
   const recommendedPaths = getRecommendedPaths();
 
   return (
