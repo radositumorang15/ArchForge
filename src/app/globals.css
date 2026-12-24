@@ -199,77 +199,84 @@ body {
 
 /* ==========================================================================
    ArchForge Warm Obsidian Dark Mode (html.dark)
-   Cohesive warm charcoal surfaces (#181512 / #211D19 / #2A2520) + amber accent
+   Tuned for long reading sessions: clear surface elevation, zero halation
+   off-white typography (#ECE6DE / #D8CFC4), and soft translucent badges.
    ========================================================================== */
 html.dark {
   color-scheme: dark;
   --grad-chat-glow:
-    radial-gradient(70% 60% at 70% 100%, rgba(238, 131, 58, 0.16) 0%, rgba(24, 21, 18, 0) 70%),
-    #181512;
+    radial-gradient(70% 60% at 70% 100%, rgba(238, 131, 58, 0.14) 0%, rgba(20, 18, 16, 0) 70%),
+    #141210;
 }
 
+/* Base reading canvas (deep calm charcoal) */
 html.dark .af-panel-scroll {
-  background-color: #181512 !important;
-  color: #F5EFE8 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: #141210 !important;
+  color: #E2DAD0 !important;
+  border-color: rgba(255, 245, 235, 0.09) !important;
+}
+
+/* Elevated card surfaces — distinct hierarchy from canvas */
+html.dark .af-panel-scroll .bg-surface-50 {
+  background-color: #1E1B18 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 235, 0.04);
 }
 
 html.dark .af-panel-scroll .bg-white,
 html.dark .af-panel-scroll .bg-surface-0 {
-  background-color: #211D19 !important;
-}
-
-html.dark .af-panel-scroll .bg-surface-50 {
-  background-color: #1E1A16 !important;
+  background-color: #24201C !important;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 235, 0.05);
 }
 
 html.dark .af-panel-scroll .bg-surface-100 {
-  background-color: #27221D !important;
+  background-color: #2A2520 !important;
 }
 
 html.dark .af-panel-scroll .bg-surface-200 {
-  background-color: #322C26 !important;
+  background-color: #352F29 !important;
 }
 
 html.dark .af-panel-scroll .hover\:bg-surface-50:hover,
 html.dark .af-panel-scroll .hover\:bg-surface-100:hover,
 html.dark .af-panel-scroll .hover\:bg-surface-200:hover {
-  background-color: #332D27 !important;
+  background-color: #36302A !important;
 }
 
+/* Subtle warm borders */
 html.dark .af-panel-scroll .border-line,
 html.dark .af-panel-scroll .border-line\/80,
 html.dark .af-panel-scroll .border-line\/70,
 html.dark .af-panel-scroll .border-line\/60 {
-  border-color: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 245, 235, 0.11) !important;
 }
 
 html.dark .af-panel-scroll .border-line-strong {
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 245, 235, 0.2) !important;
 }
 
+/* Eye-friendly warm off-white text scale (no harsh pure #FFF halation) */
 html.dark .af-panel-scroll .text-ink-900 {
-  color: #F7F3EE !important;
+  color: #F0EAE2 !important;
 }
 
 html.dark .af-panel-scroll .text-ink-800 {
-  color: #EAE3DA !important;
+  color: #E4DDD4 !important;
 }
 
 html.dark .af-panel-scroll .text-ink-700 {
-  color: #D6CDC2 !important;
+  color: #D6CEC3 !important;
 }
 
 html.dark .af-panel-scroll .text-ink-600 {
-  color: #B9AFA3 !important;
+  color: #C2B8AC !important;
 }
 
 html.dark .af-panel-scroll .text-ink-500 {
-  color: #9A9084 !important;
+  color: #A69C90 !important;
 }
 
 html.dark .af-panel-scroll .text-ink-400 {
-  color: #7D7469 !important;
+  color: #8A8075 !important;
 }
 
 html.dark .af-panel-scroll .bg-ink-900 {
@@ -278,31 +285,75 @@ html.dark .af-panel-scroll .bg-ink-900 {
 }
 
 html.dark .af-panel-scroll .hover\:text-ink-900:hover {
-  color: #FFFFFF !important;
+  color: #FFF7ED !important;
 }
 
-/* Soft semantic callouts & badges in dark mode */
+/* Readable typography & Markdown article polish in Dark Mode */
+html.dark .af-panel-scroll p,
+html.dark .af-panel-scroll li {
+  line-height: 1.72;
+}
+
+html.dark .af-panel-scroll strong {
+  color: #F5EFE8;
+}
+
+html.dark .af-panel-scroll blockquote {
+  background-color: rgba(238, 131, 58, 0.09) !important;
+  border-left-color: #EE833A !important;
+  color: #EDE5DC !important;
+  border-radius: 0.75rem;
+  padding: 0.875rem 1.125rem;
+}
+
+html.dark .af-panel-scroll table {
+  border-color: rgba(255, 245, 235, 0.12) !important;
+}
+
+html.dark .af-panel-scroll thead tr {
+  background-color: #2B2621 !important;
+}
+
+html.dark .af-panel-scroll th {
+  color: #F5EFE8 !important;
+  border-color: rgba(255, 245, 235, 0.14) !important;
+}
+
+html.dark .af-panel-scroll td {
+  color: #D8CFC4 !important;
+  border-color: rgba(255, 245, 235, 0.08) !important;
+}
+
+html.dark .af-panel-scroll tbody tr:nth-child(even) {
+  background-color: rgba(255, 245, 235, 0.025);
+}
+
+/* Soft semantic callouts & pills (including -100 badges like SWIPE CARD) */
 html.dark .af-panel-scroll .bg-orange-50,
 html.dark .af-panel-scroll .bg-orange-50\/70,
-html.dark .af-panel-scroll .bg-orange-50\/50 {
-  background-color: rgba(238, 131, 58, 0.12) !important;
+html.dark .af-panel-scroll .bg-orange-50\/50,
+html.dark .af-panel-scroll .bg-orange-100 {
+  background-color: rgba(238, 131, 58, 0.16) !important;
 }
 html.dark .af-panel-scroll .border-orange-200,
 html.dark .af-panel-scroll .border-orange-200\/70 {
-  border-color: rgba(238, 131, 58, 0.32) !important;
+  border-color: rgba(238, 131, 58, 0.36) !important;
 }
 html.dark .af-panel-scroll .text-orange-800,
-html.dark .af-panel-scroll .text-orange-700 {
+html.dark .af-panel-scroll .text-orange-700,
+html.dark .af-panel-scroll .text-orange-600 {
   color: #FDBA74 !important;
 }
 
 html.dark .af-panel-scroll .bg-green-50,
-html.dark .af-panel-scroll .bg-emerald-50 {
-  background-color: rgba(16, 185, 129, 0.13) !important;
+html.dark .af-panel-scroll .bg-green-100,
+html.dark .af-panel-scroll .bg-emerald-50,
+html.dark .af-panel-scroll .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
 }
 html.dark .af-panel-scroll .border-green-200,
 html.dark .af-panel-scroll .border-emerald-200 {
-  border-color: rgba(16, 185, 129, 0.35) !important;
+  border-color: rgba(16, 185, 129, 0.36) !important;
 }
 html.dark .af-panel-scroll .text-green-900,
 html.dark .af-panel-scroll .text-green-800,
@@ -311,11 +362,12 @@ html.dark .af-panel-scroll .text-emerald-700 {
   color: #6EE7B7 !important;
 }
 
-html.dark .af-panel-scroll .bg-red-50 {
-  background-color: rgba(239, 68, 68, 0.13) !important;
+html.dark .af-panel-scroll .bg-red-50,
+html.dark .af-panel-scroll .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.16) !important;
 }
 html.dark .af-panel-scroll .border-red-200 {
-  border-color: rgba(239, 68, 68, 0.35) !important;
+  border-color: rgba(239, 68, 68, 0.36) !important;
 }
 html.dark .af-panel-scroll .text-red-900,
 html.dark .af-panel-scroll .text-red-800,
@@ -323,22 +375,24 @@ html.dark .af-panel-scroll .text-red-700 {
   color: #FCA5A5 !important;
 }
 
-html.dark .af-panel-scroll .bg-amber-50 {
-  background-color: rgba(245, 158, 11, 0.13) !important;
+html.dark .af-panel-scroll .bg-amber-50,
+html.dark .af-panel-scroll .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
 }
 html.dark .af-panel-scroll .border-amber-200 {
-  border-color: rgba(245, 158, 11, 0.35) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
 }
 html.dark .af-panel-scroll .text-amber-900,
 html.dark .af-panel-scroll .text-amber-800 {
   color: #FDE68A !important;
 }
 
-html.dark .af-panel-scroll .bg-blue-50 {
-  background-color: rgba(59, 130, 246, 0.13) !important;
+html.dark .af-panel-scroll .bg-blue-50,
+html.dark .af-panel-scroll .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.16) !important;
 }
 html.dark .af-panel-scroll .border-blue-200 {
-  border-color: rgba(59, 130, 246, 0.35) !important;
+  border-color: rgba(59, 130, 246, 0.36) !important;
 }
 html.dark .af-panel-scroll .text-blue-900,
 html.dark .af-panel-scroll .text-blue-800,
@@ -346,19 +400,19 @@ html.dark .af-panel-scroll .text-blue-700 {
   color: #93C5FD !important;
 }
 
-/* Inputs, selects, textareas & markdown prose in dark mode */
+/* Inputs, selects, textareas & inline code in dark mode */
 html.dark .af-panel-scroll input:not([type="range"]):not([type="checkbox"]),
 html.dark .af-panel-scroll textarea,
 html.dark .af-panel-scroll select {
   background-color: #141210 !important;
-  color: #F7F3EE !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #F0EAE2 !important;
+  border-color: rgba(255, 245, 235, 0.16) !important;
 }
 
 html.dark .af-panel-scroll code:not(pre code) {
-  background-color: #2B2520 !important;
+  background-color: #2D2722 !important;
   color: #FDBA74 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 245, 235, 0.12) !important;
 }
 
 html.dark .af-skeleton {
