@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | ArchForge",
   },
   description:
-    "Platform belajar interaktif dari nol komputasi sampai Software Architect: 105 lab interaktif, eksekusi live Python/Rust/Kotlin/Dart, simulator System Design, dan 28 proyek portofolio.",
+    "Platform belajar interaktif dari nol komputasi sampai Software Architect: 15 track, 300 lab interaktif, 2.400 soal, eksekusi live Python/Rust/Kotlin/Dart, simulator System Design, Cyber Security, dan 35 proyek portofolio.",
   applicationName: "ArchForge",
   keywords: [
     "belajar coding",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     siteName: "ArchForge",
     title: "ArchForge — Dari Nol Komputasi sampai Software Architect",
     description:
-      "105 lab interaktif, 4 bahasa live (Python, Rust, Kotlin, Dart), simulator System Design, review FSRS, dan 28 proyek portofolio.",
+      "15 track, 300 lab interaktif, 2.400 soal, 4 bahasa live (Python, Rust, Kotlin, Dart), Cyber Security, simulator System Design, dan 35 proyek portofolio.",
     images: [
       {
         url: "/og-preview.png",
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ArchForge — Dari Nol Komputasi sampai Software Architect",
     description:
-      "105 lab interaktif, 4 bahasa live (Python, Rust, Kotlin, Dart), simulator System Design, dan 28 proyek portofolio.",
+      "15 track, 300 lab interaktif, 2.400 soal, 4 bahasa live (Python, Rust, Kotlin, Dart), Cyber Security, simulator System Design, dan 35 proyek portofolio.",
     images: ["/og-preview.png"],
   },
 };

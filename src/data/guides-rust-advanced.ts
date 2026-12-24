@@ -360,7 +360,7 @@ Aturan emasnya: jangan memblokir di dalam async. Tidur dengan \`std::thread::sle
 - **Dokumentasi & Operasi:** **\`utoipa\`** (OpenAPI), \`dotenvy\`/\`config\`, \`tracing\` terstruktur, integration test.
 - **Deploy:** **\`Dockerfile\` multi-stage + \`cargo-chef\`** (image produksi <100 MB), health check, CI GitHub Actions (\`fmt\`, \`clippy\`, \`test\`).
 
-## Project 8 (Level 8): REST API Sistem Toko (Versi Mari Ban)
+## Project 8 (Level 8): REST API Sistem Toko Retail
 Entitas produk, stok, transaksi penjualan atomik, pelanggan, user RBAC, login JWT, pencarian berindeks + pagination, OpenAPI, Docker Compose, dan integration test otomatis.
 
 ## Anatomi Satu Permintaan

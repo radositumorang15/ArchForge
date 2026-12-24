@@ -40,7 +40,7 @@ fn main() {
 ## Mini-Project (Level 0): CLI \`greet\`
 Buat program yang membaca nama dari \`std::env::args()\` dan mendukung flag \`--upper\`:
 \`\`\`bash
-cargo run -- Rado --upper   # HALO, RADO!
+cargo run -- ArchForge --upper   # HALO, ARCHFORGE!
 \`\`\`
 **Kriteria lulus:** \`cargo clippy\` bersih, \`cargo fmt\` rapi, repo ada di GitHub dengan README.`,
 
@@ -270,5 +270,5 @@ fn baca_json<T: serde::de::DeserializeOwned>(path: &Path) -> std::io::Result<T> 
 \`\`\`
 
 ## Project 3B (Level 3): Inventory / Todo Persisten
-Aplikasi CLI manajemen stok (contoh: barang toko ban): tambah, ubah, hapus, cari, laporan stok menipis, simpan ke \`data.json\` dengan **\`serde_json\`**. Pisahkan modul **\`model.rs\`, \`storage.rs\`, \`cli.rs\`, \`error.rs\`** tanpa \`unwrap()\` di kode produksi.`,
+Aplikasi CLI manajemen stok (contoh: inventaris toko retail): tambah, ubah, hapus, cari, laporan stok menipis, simpan ke \`data.json\` dengan **\`serde_json\`**. Pisahkan modul **\`model.rs\`, \`storage.rs\`, \`cli.rs\`, \`error.rs\`** tanpa \`unwrap()\` di kode produksi.`,
 };

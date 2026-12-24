@@ -1,9 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getContentCatalog } from "@/lib/content-db";
+import { getSession } from "@/lib/auth";
+
+let lastManualRefreshAt = 0;
+const REFRESH_COOLDOWN_MS = 60_000;
 
 export async function GET(req: NextRequest) {
-  const refresh = req.nextUrl.searchParams.get("refresh") === "1";
-  const cat = await getContentCatalog(refresh);
+  const wantsRefresh = req.nextUrl.searchParams.get("refresh") === "1";
+  let allowRefresh = false;
+
+  if (wantsRefresh) {
+    const session = await getSession();
+    const isAdmin = session?.role === "admin";
+    const cooldownPassed = Date.now() - lastManualRefreshAt > REFRESH_COOLDOWN_MS;
+    if (isAdmin || cooldownPassed) {
+      allowRefresh = true;
+      lastManualRefreshAt = Date.now();
+    }
+  }
+
+  const cat = await getContentCatalog(allowRefresh);
   return NextResponse.json({
     source: cat.source,
     loadedAt: new Date(cat.loadedAt).toISOString(),

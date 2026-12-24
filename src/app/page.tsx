@@ -89,10 +89,10 @@ export default async function LandingPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-white/70 max-w-xl leading-relaxed">
-              Platform belajar interaktif berbahasa Indonesia untuk menguasai{" "}
-              <strong>Python</strong>, <strong>Rust</strong>, <strong>Kotlin</strong>, dan{" "}
-              <strong>Dart/Flutter</strong> dengan editor Python nyata di browser (Pyodide),
-              kanvas simulator arsitektur, dan pengulangan berjarak (FSRS).
+              Platform belajar interaktif berbahasa Indonesia mencakup <strong>15 track</strong> dari{" "}
+              <strong>Python, Rust, Kotlin, Flutter, Web, Database, DevOps, hingga Cyber Security</strong>{" "}
+              — lengkap dengan eksekusi kode live 4 bahasa, 300 lab visual interaktif, simulator
+              System Design, dan pengulangan berjarak (FSRS).
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">

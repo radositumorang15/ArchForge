@@ -47,7 +47,7 @@ export const RUST_LEVELS: RustLevelSpec[] = [
         id: "rs-lvl0-greet",
         title: "Project 0: CLI greet",
         summary: "Menerima nama lewat std::env::args dan mencetak sapaan. Tambahkan flag --upper untuk huruf besar.",
-        command: "cargo run -- Rado --upper   # HALO, RADO!",
+        command: "cargo run -- ArchForge --upper   # HALO, ARCHFORGE!",
         starterSnippet: `fn main() {\n    let args: Vec<String> = std::env::args().collect();\n    let upper = args.iter().any(|a| a == "--upper");\n    let name = args.get(1).map(|s| s.as_str()).unwrap_or("Dunia");\n    let msg = format!("Halo, {name}!");\n    println!("{}", if upper { msg.to_uppercase() } else { msg });\n}`,
         milestones: [
           "Baca nama dari argumen CLI pertama (default jika kosong).",
@@ -186,7 +186,7 @@ export const RUST_LEVELS: RustLevelSpec[] = [
       {
         id: "rs-lvl3-inventory",
         title: "Project 3B: Inventory / Todo Persisten",
-        summary: "CLI manajemen stok (mis. barang toko ban): tambah, ubah, hapus, cari, laporan stok menipis, simpan ke data.json.",
+        summary: "CLI manajemen stok (mis. inventaris toko retail): tambah, ubah, hapus, cari, laporan stok menipis, simpan ke data.json.",
         folderTree: "inventory/\n├─ src/model.rs\n├─ src/storage.rs\n├─ src/cli.rs\n├─ src/error.rs\n└─ src/main.rs",
         milestones: [
           "Pisahkan modul model, storage, cli, dan error.",
@@ -413,7 +413,7 @@ export const RUST_LEVELS: RustLevelSpec[] = [
     projects: [
       {
         id: "rs-lvl8-mariban",
-        title: "Project 8: REST API Sistem Toko (Versi Mari Ban)",
+        title: "Project 8: REST API Sistem Toko Retail",
         summary: "Backend toko: produk, stok, transaksi atomik, pelanggan, peran admin/kasir, JWT, pagination, OpenAPI, Docker Compose, CI.",
         milestones: [
           "Rancang migrasi SQLx dengan indeks pada kolom pencarian utama.",
