@@ -191,6 +191,14 @@ const TRACK_SLUG_ALIASES: Record<string, string> = {
   "security": "cyber-security",
   "keamanan": "cyber-security",
   "track-k": "cyber-security",
+  "web": "web-dev",
+  "web-development": "web-dev",
+  "track-l": "web-dev",
+  "database": "database-sql",
+  "sql": "database-sql",
+  "db": "database-sql",
+  "track-m": "database-sql",
+  "track-n": "devops",
 };
 
 export function resolveCanonicalTrackId(slugOrId: string): string {
@@ -200,7 +208,17 @@ export function resolveCanonicalTrackId(slugOrId: string): string {
 }
 
 export function getTrackVisualMeta(trackId: string): {
-  category: "Bahasa" | "Fondasi" | "Arsitektur" | "ML & CV" | "UI/UX" | "Interview" | "Keamanan";
+  category:
+    | "Bahasa"
+    | "Fondasi"
+    | "Arsitektur"
+    | "ML & CV"
+    | "UI/UX"
+    | "Interview"
+    | "Keamanan"
+    | "Web"
+    | "Database"
+    | "DevOps";
   emblem: string;
   color: string;
   levelRange: string;
@@ -288,7 +306,28 @@ export function getTrackVisualMeta(trackId: string): {
         category: "Keamanan",
         emblem: "/assets/3d/emblem/emblem-cyber-security@2x.webp",
         color: "#DC2626",
-        levelRange: "Pemula → Junior",
+        levelRange: "Pemula → Expert",
+      };
+    case "web-dev":
+      return {
+        category: "Web",
+        emblem: "/assets/3d/emblem/emblem-web-dev@2x.webp",
+        color: "#0EA5E9",
+        levelRange: "Pemula → Expert",
+      };
+    case "database-sql":
+      return {
+        category: "Database",
+        emblem: "/assets/3d/emblem/emblem-database-sql@2x.webp",
+        color: "#2563EB",
+        levelRange: "Pemula → Expert",
+      };
+    case "devops":
+      return {
+        category: "DevOps",
+        emblem: "/assets/3d/emblem/emblem-devops@2x.webp",
+        color: "#14B8A6",
+        levelRange: "Pemula → Expert",
       };
     default:
       return {
@@ -306,7 +345,17 @@ export interface CatalogTrackSummary {
   code: string;
   title: string;
   subtitle: string;
-  category: "Bahasa" | "Fondasi" | "Arsitektur" | "ML & CV" | "UI/UX" | "Interview" | "Keamanan";
+  category:
+    | "Bahasa"
+    | "Fondasi"
+    | "Arsitektur"
+    | "ML & CV"
+    | "UI/UX"
+    | "Interview"
+    | "Keamanan"
+    | "Web"
+    | "Database"
+    | "DevOps";
   levelRange: string;
   emblem: string;
   color: string;

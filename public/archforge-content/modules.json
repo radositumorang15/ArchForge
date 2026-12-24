@@ -630,5 +630,293 @@
     "title": "K16 Pengujian Berizin, AI Security & Karier",
     "goal": "Metodologi pentest berizin, CVSS, laporan, CTF, keamanan AI & prompt injection",
     "miniProject": "Tulis laporan temuan & mitigasi prompt injection"
+  },
+  {
+    "id": "06-os-sistem",
+    "trackId": "fondasi",
+    "order": 6,
+    "title": "06 OS, File System & Logika Biner",
+    "goal": "Kernel, syscall, file system, operasi bit, dan logika boolean",
+    "miniProject": "Simulasi permission & bitmask"
+  },
+  {
+    "id": "07-eksekusi-memori",
+    "trackId": "fondasi",
+    "order": 7,
+    "title": "07 Eksekusi, Memori Virtual & Penjadwalan",
+    "goal": "Kompilasi/JIT, paging, context switch, dan matematika diskrit",
+    "miniProject": "Analisa paging & scheduling"
+  },
+  {
+    "id": "08-fondasi-expert",
+    "trackId": "fondasi",
+    "order": 8,
+    "title": "08 Cache CPU, Konkurensi, Compiler & Mini Shell",
+    "goal": "Lokalitas cache, deadlock, lexer/parser, dan membuat shell mini",
+    "miniProject": "Mini Shell & Lexer"
+  },
+  {
+    "id": "a5-produksi-optimasi",
+    "trackId": "python",
+    "order": 5,
+    "title": "A5 Produksi, FastAPI & Optimasi",
+    "goal": "Logging, CLI, FastAPI, asyncio mendalam, GIL, dan profiling",
+    "miniProject": "REST API FastAPI terprofil"
+  },
+  {
+    "id": "a6-python-expert",
+    "trackId": "python",
+    "order": 6,
+    "title": "A6 Internal Python, PyO3 & Packaging",
+    "goal": "Descriptor, metaclass, ekstensi Rust PyO3, dan rilis paket",
+    "miniProject": "Ekstensi Python-Rust PyO3"
+  },
+  {
+    "id": "b7-rust-expert",
+    "trackId": "rust",
+    "order": 7,
+    "title": "B7 Rust Expert: Macro, Soundness, Atomics & Perf",
+    "goal": "Proc-macro, Miri soundness, lock-free atomics, dan profiling",
+    "miniProject": "Crate macro & lock-free benchmark"
+  },
+  {
+    "id": "c6-android-arsitektur",
+    "trackId": "kotlin",
+    "order": 6,
+    "title": "C6 Arsitektur Android, DI & Offline-First",
+    "goal": "ViewModel UDF, Hilt/Koin, Room/DataStore, dan sinkronisasi offline",
+    "miniProject": "Aplikasi Android offline-first"
+  },
+  {
+    "id": "c7-compose-expert",
+    "trackId": "kotlin",
+    "order": 7,
+    "title": "C7 Compose Canvas, Modularisasi, Baseline Profile & KSP",
+    "goal": "Custom Canvas, Gradle convention plugin, benchmark, dan KSP",
+    "miniProject": "KSP code generator & Baseline Profile"
+  },
+  {
+    "id": "d7-flutter-produksi",
+    "trackId": "dart-flutter",
+    "order": 7,
+    "title": "D7 State Management, Routing, Testing & Native",
+    "goal": "Riverpod/BLoC, deep link, testing lengkap, platform channel, CI/CD",
+    "miniProject": "App Flutter offline-first + CI rilis"
+  },
+  {
+    "id": "d8-flutter-expert",
+    "trackId": "dart-flutter",
+    "order": 8,
+    "title": "D8 Performa Rendering, RenderObject & Skala Besar",
+    "goal": "DevTools jank audit, RenderObject kustom, dan arsitektur modular",
+    "miniProject": "Custom RenderObject 120fps"
+  },
+  {
+    "id": "e6-dsa-menengah",
+    "trackId": "dsa",
+    "order": 6,
+    "title": "E6 Linked List, Sorting, Backtracking & Monotonic",
+    "goal": "Fondasi pointer, sorting, backtracking, prefix sum, monotonic stack",
+    "miniProject": "Kumpulan solusi pola menengah"
+  },
+  {
+    "id": "e7-dsa-expert",
+    "trackId": "dsa",
+    "order": 7,
+    "title": "E7 Graf Lanjut, Range Query, String & Expert DP/Flow",
+    "goal": "MST, Segment/Fenwick Tree, KMP, Bitmask/Digit DP, Network Flow",
+    "miniProject": "Competitive problem suite"
+  },
+  {
+    "id": "f11-sd-terdistribusi-lanjut",
+    "trackId": "system-design",
+    "order": 11,
+    "title": "F11 Storage, Search, Saga & Multi-Region",
+    "goal": "Object storage, inverted index, distributed tx/outbox, active-active",
+    "miniProject": "Desain sistem multi-region"
+  },
+  {
+    "id": "f12-sd-expert",
+    "trackId": "system-design",
+    "order": 12,
+    "title": "F12 Raft, Stream Processing & Postmortem Skala Besar",
+    "goal": "Konsensus Raft mendalam, watermark/exactly-once, dan studi postmortem",
+    "miniProject": "Analisis postmortem & ADR Raft"
+  },
+  {
+    "id": "g9-analisis-desain",
+    "trackId": "arsitek",
+    "order": 9,
+    "title": "G9 Kebutuhan Bisnis, Sequence, RFC & Roadmap",
+    "goal": "Membaca kebutuhan bisnis, NFR, sequence diagram, RFC, estimasi",
+    "miniProject": "Dokumen RFC lengkap"
+  },
+  {
+    "id": "g10-arsitek-enterprise",
+    "trackId": "arsitek",
+    "order": 10,
+    "title": "G10 Migrasi, Data, Zero Trust, TOGAF & Team Topologies",
+    "goal": "Strangler pattern, arsitektur data, vendor eval, fitness function, TOGAF",
+    "miniProject": "Blueprint migrasi enterprise"
+  },
+  {
+    "id": "h6-ml-fondasi-klasik",
+    "trackId": "ml-cv",
+    "order": 6,
+    "title": "H6 Data Cleaning, Regresi/Klasifikasi, Feature & PyTorch",
+    "goal": "Data prep, overfitting, feature engineering, GBDT, PyTorch, augmentasi",
+    "miniProject": "Pipeline training PyTorch end-to-end"
+  },
+  {
+    "id": "h7-llm-ai-expert",
+    "trackId": "ml-cv",
+    "order": 7,
+    "title": "H7 Transformer, RAG, LoRA, AI Agents & Serving",
+    "goal": "Attention, RAG, model serving, LoRA fine-tuning, LLM agent & distributed",
+    "miniProject": "Sistem RAG + Evaluasi Agent"
+  },
+  {
+    "id": "i4-karier-persiapan",
+    "trackId": "interview",
+    "order": 4,
+    "title": "I4 CV, Portofolio, LinkedIn & HR Screening",
+    "goal": "CV lolos ATS, GitHub portofolio, LinkedIn, perkenalan, pertanyaan HR",
+    "miniProject": "Audit CV & profil GitHub"
+  },
+  {
+    "id": "i5-interview-teknis",
+    "trackId": "interview",
+    "order": 5,
+    "title": "I5 Interview Bahasa, DB/Jaringan, Take-Home & Review",
+    "goal": "Klarifikasi, interview bahasa, DB/jaringan, take-home, code review, debug",
+    "miniProject": "Simulasi debugging & code review"
+  },
+  {
+    "id": "i6-interview-staff",
+    "trackId": "interview",
+    "order": 6,
+    "title": "I6 System Design Lanjut, English, Staff & 90 Hari",
+    "goal": "SD lanjut, English interview, level Senior/Staff, negosiasi, 90 hari",
+    "miniProject": "Rencana 90 hari & simulasi Staff"
+  },
+  {
+    "id": "j7-ui-fondasi-riset",
+    "trackId": "ui-ux",
+    "order": 7,
+    "title": "J7 Tipografi, Layout, Riset Pengguna & IA",
+    "goal": "Tipografi, spacing, ikon, riset pengguna, persona, IA, wireframe, UX writing",
+    "miniProject": "Riset & IA produk nyata"
+  },
+  {
+    "id": "j8-ux-expert",
+    "trackId": "ui-ux",
+    "order": 8,
+    "title": "J8 Motion, Data Viz, Design System Skala Besar & DesignOps",
+    "goal": "Motion, data viz, handoff, DS skala besar, A/B test, DesignOps",
+    "miniProject": "Sistem desain & eksperimen A/B"
+  },
+  {
+    "id": "k17-cyber-expert",
+    "trackId": "cyber-security",
+    "order": 17,
+    "title": "K17 Cyber Expert: Threat Hunting, Forensik, AD & Zero Trust",
+    "goal": "Detection engineering, memory forensics/sandbox, AD enterprise, Zero Trust cloud",
+    "miniProject": "Playbook threat hunting & deteksi"
+  },
+  {
+    "id": "l1-web-dasar",
+    "trackId": "web-dev",
+    "order": 1,
+    "title": "L1 Fondasi Web (HTML, CSS, JS, DOM)",
+    "goal": "HTML semantik, Flexbox/Grid, responsif, JS dasar, dan DOM event",
+    "miniProject": "Landing page responsif interaktif"
+  },
+  {
+    "id": "l2-web-modern",
+    "trackId": "web-dev",
+    "order": 2,
+    "title": "L2 TypeScript, React & Next.js",
+    "goal": "Async/fetch, TypeScript, React state/hooks, Next.js routing, API & auth",
+    "miniProject": "Aplikasi full-stack Next.js"
+  },
+  {
+    "id": "l3-web-mahir",
+    "trackId": "web-dev",
+    "order": 3,
+    "title": "L3 Server Components, Testing, A11y, Perf & Real-Time",
+    "goal": "RSC/caching, testing web, aksesibilitas, Core Web Vitals, SSE/WebSocket",
+    "miniProject": "Dashboard real-time 95+ Lighthouse"
+  },
+  {
+    "id": "l4-web-expert",
+    "trackId": "web-dev",
+    "order": 4,
+    "title": "L4 Internal Browser, Mini Framework, Monorepo & Edge",
+    "goal": "Rendering browser, buat framework UI mini, micro-frontend, edge scale",
+    "miniProject": "Framework UI reaktif mini + Edge"
+  },
+  {
+    "id": "m1-sql-dasar",
+    "trackId": "database-sql",
+    "order": 1,
+    "title": "M1 Fondasi Relasional & SQL Dasar",
+    "goal": "Model relasional, SELECT/WHERE, DML, JOIN, dan GROUP BY",
+    "miniProject": "Query analitik toko retail"
+  },
+  {
+    "id": "m2-sql-menengah",
+    "trackId": "database-sql",
+    "order": 2,
+    "title": "M2 CTE, Window Function, Skema & Index",
+    "goal": "Subquery/CTE, window function, normalisasi, migrasi, dan B-Tree index",
+    "miniProject": "Desain skema & laporan window SQL"
+  },
+  {
+    "id": "m3-db-mahir",
+    "trackId": "database-sql",
+    "order": 3,
+    "title": "M3 EXPLAIN, Transaksi, MVCC, NoSQL & Backup",
+    "goal": "EXPLAIN ANALYZE, isolation level, locking/MVCC, NoSQL, backup/restore",
+    "miniProject": "Optimasi query & uji disaster recovery"
+  },
+  {
+    "id": "m4-db-expert",
+    "trackId": "database-sql",
+    "order": 4,
+    "title": "M4 Sharding, Replikasi, Tuning, Storage Engine & Mini DB",
+    "goal": "Partisi/sharding, replikasi/failover, tuning Postgres, B-tree/LSM, DB mini",
+    "miniProject": "Storage engine mini (WAL + B-tree/LSM)"
+  },
+  {
+    "id": "n1-devops-dasar",
+    "trackId": "devops",
+    "order": 1,
+    "title": "N1 Linux Server, Git, Bash, Jaringan & Deploy Pertama",
+    "goal": "Linux server, Git kolaboratif, Bash, DNS/TLS, deploy aplikasi pertama",
+    "miniProject": "Deploy server HTTPS otomatis"
+  },
+  {
+    "id": "n2-devops-menengah",
+    "trackId": "devops",
+    "order": 2,
+    "title": "N2 Docker, Compose, CI/CD & Reverse Proxy",
+    "goal": "Docker, Compose, GitHub Actions CI, strategi rilis CD, Nginx/Caddy LB",
+    "miniProject": "Pipeline CI/CD multi-container"
+  },
+  {
+    "id": "n3-devops-mahir",
+    "trackId": "devops",
+    "order": 3,
+    "title": "N3 Terraform, Kubernetes, Observability, Secrets & Cost",
+    "goal": "IaC Terraform, Kubernetes, log/metrik/tracing, secrets, autoscaling/FinOps",
+    "miniProject": "Cluster K8s terpantau via Terraform"
+  },
+  {
+    "id": "n4-devops-expert",
+    "trackId": "devops",
+    "order": 4,
+    "title": "N4 GitOps, SRE, Platform Engineering, Operator & Chaos",
+    "goal": "GitOps, SLO/insiden SRE, platform engineering, K8s operator, chaos testing",
+    "miniProject": "Platform GitOps + Chaos GameDay"
   }
 ]

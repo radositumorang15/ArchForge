@@ -227,71 +227,83 @@ export async function ensureContentSeededInNeon(): Promise<void> {
     [JSON.stringify(RAW_MODULES)]
   );
 
-  // Upsert lessons in 2 batches
+  // Upsert lessons in parallel batches of 60 for fast cold seeding
   const enrichedLessons = RAW_LESSONS.map((l) => ({
     ...l,
     body_md: BEGINNER_LESSON_GUIDES[l.id] || `> ${l.hook}\n\n${l.objectives.join("\n")}`,
     interactive_config: LESSON_INTERACTIVE_REGISTRY[l.id] || null,
   }));
-  for (let i = 0; i < enrichedLessons.length; i += 55) {
-    const batch = enrichedLessons.slice(i, i + 55);
-    await query(
-      `INSERT INTO public.af_lessons (
-         id, track_id, module_id, order_index, title, level, tier, tier_name, est_minutes,
-         prereq, objectives, tags, hook, components, xp, srs_cards, body_md, interactive_config, updated_at
-       )
-       SELECT
-         id, track, module, "order"::smallint, title, level, COALESCE(tier, 1)::smallint,
-         COALESCE("tierName", 'beginner'), COALESCE("estMinutes", 25)::smallint,
-         COALESCE(prereq, '{}'::text[]), COALESCE(objectives, '{}'::text[]), COALESCE(tags, '{}'::text[]),
-         COALESCE(hook, ''), COALESCE(components, '{}'::text[]), COALESCE(xp, 30)::smallint,
-         COALESCE("srsCards", 'auto'), body_md, interactive_config, now()
-       FROM jsonb_to_recordset($1::jsonb) AS x(
-         id text, track text, module text, "order" int, title text, level text,
-         tier int, "tierName" text, "estMinutes" int, prereq text[], objectives text[],
-         tags text[], hook text, components text[], xp int, "srsCards" text,
-         body_md text, interactive_config jsonb
-       )
-       ON CONFLICT (id) DO UPDATE SET
-         track_id = EXCLUDED.track_id, module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index,
-         title = EXCLUDED.title, level = EXCLUDED.level, tier = EXCLUDED.tier, tier_name = EXCLUDED.tier_name,
-         est_minutes = EXCLUDED.est_minutes, prereq = EXCLUDED.prereq, objectives = EXCLUDED.objectives,
-         tags = EXCLUDED.tags, hook = EXCLUDED.hook, components = EXCLUDED.components, xp = EXCLUDED.xp,
-         srs_cards = EXCLUDED.srs_cards, body_md = EXCLUDED.body_md,
-         interactive_config = EXCLUDED.interactive_config, updated_at = now()`,
-      [JSON.stringify(batch)]
-    );
+  const lessonBatches: typeof enrichedLessons[] = [];
+  for (let i = 0; i < enrichedLessons.length; i += 60) {
+    lessonBatches.push(enrichedLessons.slice(i, i + 60));
   }
+  await Promise.all(
+    lessonBatches.map((batch) =>
+      query(
+        `INSERT INTO public.af_lessons (
+           id, track_id, module_id, order_index, title, level, tier, tier_name, est_minutes,
+           prereq, objectives, tags, hook, components, xp, srs_cards, body_md, interactive_config, updated_at
+         )
+         SELECT
+           id, track, module, "order"::smallint, title, level, COALESCE(tier, 1)::smallint,
+           COALESCE("tierName", 'beginner'), COALESCE("estMinutes", 25)::smallint,
+           COALESCE(prereq, '{}'::text[]), COALESCE(objectives, '{}'::text[]), COALESCE(tags, '{}'::text[]),
+           COALESCE(hook, ''), COALESCE(components, '{}'::text[]), COALESCE(xp, 30)::smallint,
+           COALESCE("srsCards", 'auto'), body_md, interactive_config, now()
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id text, track text, module text, "order" int, title text, level text,
+           tier int, "tierName" text, "estMinutes" int, prereq text[], objectives text[],
+           tags text[], hook text, components text[], xp int, "srsCards" text,
+           body_md text, interactive_config jsonb
+         )
+         ON CONFLICT (id) DO UPDATE SET
+           track_id = EXCLUDED.track_id, module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index,
+           title = EXCLUDED.title, level = EXCLUDED.level, tier = EXCLUDED.tier, tier_name = EXCLUDED.tier_name,
+           est_minutes = EXCLUDED.est_minutes, prereq = EXCLUDED.prereq, objectives = EXCLUDED.objectives,
+           tags = EXCLUDED.tags, hook = EXCLUDED.hook, components = EXCLUDED.components, xp = EXCLUDED.xp,
+           srs_cards = EXCLUDED.srs_cards, body_md = EXCLUDED.body_md,
+           interactive_config = EXCLUDED.interactive_config, updated_at = now()`,
+        [JSON.stringify(batch)]
+      )
+    )
+  );
 
-  // Upsert exercises in 2 batches
-  for (let i = 0; i < RAW_EXERCISES.length; i += 100) {
-    const batch = RAW_EXERCISES.slice(i, i + 100).map((e) => ({
-      id: e.id,
-      lesson_id: e.lessonId,
-      track_id: e.track,
-      kind: e.kind,
-      level: e.level || "beginner",
-      tier: e.tier || 1,
-      difficulty: e.difficulty || 1,
-      points: e.points || 20,
-      payload: e,
-    }));
-    await query(
-      `INSERT INTO public.af_exercises (
-         id, lesson_id, track_id, kind, level, tier, difficulty, points, payload, updated_at
-       )
-       SELECT id, lesson_id, track_id, kind, level, tier::smallint, difficulty::smallint, points::smallint, payload, now()
-       FROM jsonb_to_recordset($1::jsonb) AS x(
-         id text, lesson_id text, track_id text, kind text, level text,
-         tier int, difficulty int, points int, payload jsonb
-       )
-       ON CONFLICT (id) DO UPDATE SET
-         lesson_id = EXCLUDED.lesson_id, track_id = EXCLUDED.track_id, kind = EXCLUDED.kind,
-         level = EXCLUDED.level, tier = EXCLUDED.tier, difficulty = EXCLUDED.difficulty,
-         points = EXCLUDED.points, payload = EXCLUDED.payload, updated_at = now()`,
-      [JSON.stringify(batch)]
+  // Upsert 2,400 exercises in parallel batches of 300
+  const exBatches: Array<Array<Record<string, unknown>>> = [];
+  for (let i = 0; i < RAW_EXERCISES.length; i += 300) {
+    exBatches.push(
+      RAW_EXERCISES.slice(i, i + 300).map((e) => ({
+        id: e.id,
+        lesson_id: e.lessonId,
+        track_id: e.track,
+        kind: e.kind,
+        level: e.level || "beginner",
+        tier: e.tier || 1,
+        difficulty: e.difficulty || 1,
+        points: e.points || 20,
+        payload: e,
+      }))
     );
   }
+  await Promise.all(
+    exBatches.map((batch) =>
+      query(
+        `INSERT INTO public.af_exercises (
+           id, lesson_id, track_id, kind, level, tier, difficulty, points, payload, updated_at
+         )
+         SELECT id, lesson_id, track_id, kind, level, tier::smallint, difficulty::smallint, points::smallint, payload, now()
+         FROM jsonb_to_recordset($1::jsonb) AS x(
+           id text, lesson_id text, track_id text, kind text, level text,
+           tier int, difficulty int, points int, payload jsonb
+         )
+         ON CONFLICT (id) DO UPDATE SET
+           lesson_id = EXCLUDED.lesson_id, track_id = EXCLUDED.track_id, kind = EXCLUDED.kind,
+           level = EXCLUDED.level, tier = EXCLUDED.tier, difficulty = EXCLUDED.difficulty,
+           points = EXCLUDED.points, payload = EXCLUDED.payload, updated_at = now()`,
+        [JSON.stringify(batch)]
+      )
+    )
+  );
 
   // Upsert DSA, SD scenarios, and projects in parallel
   const dsaRows = RAW_DSA_PROBLEMS.map((d) => ({
@@ -381,13 +393,21 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
   }
 
   try {
-    // Check if seeded and interactive configs are up-to-date in 1 fast query
+    // Check if seeded and all 300 lessons, 300 interactive configs, and 2,400 exercises are up-to-date in 1 fast query
     const expectedInteractive = Object.keys(LESSON_INTERACTIVE_REGISTRY).length;
-    const check = await queryOne<{ cnt: number; interactive_cnt: number }>(
-      `SELECT count(*)::int AS cnt, count(interactive_config)::int AS interactive_cnt FROM public.af_lessons`
+    const check = await queryOne<{ cnt: number; interactive_cnt: number; ex_cnt: number }>(
+      `SELECT
+         (SELECT count(*)::int FROM public.af_lessons) AS cnt,
+         (SELECT count(interactive_config)::int FROM public.af_lessons) AS interactive_cnt,
+         (SELECT count(*)::int FROM public.af_exercises) AS ex_cnt`
     ).catch(() => null);
 
-    if (!check || check.cnt < RAW_LESSONS.length || check.interactive_cnt < expectedInteractive) {
+    if (
+      !check ||
+      check.cnt < RAW_LESSONS.length ||
+      check.interactive_cnt < expectedInteractive ||
+      check.ex_cnt < RAW_EXERCISES.length
+    ) {
       await ensureContentSeededInNeon();
     }
 

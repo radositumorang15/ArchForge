@@ -963,5 +963,94 @@
       "OWASP 2025"
     ],
     "estHours": 20
+  },
+  {
+    "id": "proj-web-expert",
+    "track": "web-dev",
+    "tracks": [
+      "web-dev",
+      "system-design"
+    ],
+    "tier": 4,
+    "kind": "project",
+    "title": "Expert Web: Framework UI Reaktif Mini + Edge App 95+ Core Web Vitals",
+    "brief": "Bangun framework UI reaktif mini (signal + virtual/fine-grained DOM) lalu gunakan Next.js RSC + SSE + Edge caching untuk aplikasi web berlatensi rendah dengan skor Lighthouse ≥ 95.",
+    "acceptanceCriteria": [
+      "Framework mini mendukung state reaktif, event binding, dan list reconciliation",
+      "Aplikasi Next.js lulus audit WCAG AA dan Core Web Vitals (LCP < 2.5s, CLS < 0.1)",
+      "Unit test + E2E Playwright hijau di CI"
+    ],
+    "rubric": [
+      "Pemahaman DOM & Event Loop",
+      "Performa rendering & caching",
+      "Aksesibilitas & test"
+    ],
+    "stack": [
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Playwright"
+    ],
+    "estHours": 18
+  },
+  {
+    "id": "proj-db-expert",
+    "track": "database-sql",
+    "tracks": [
+      "database-sql",
+      "rust",
+      "python"
+    ],
+    "tier": 4,
+    "kind": "project",
+    "title": "Expert DB: Storage Engine Mini (WAL + B-Tree/LSM) & Query Tuning",
+    "brief": "Implementasikan storage engine mini tahan crash (Write-Ahead Log + index B-Tree/LSM) serta dokumentasikan optimasi query PostgreSQL nyata memakai EXPLAIN ANALYZE.",
+    "acceptanceCriteria": [
+      "WAL menjamin data tetap pulih utuh setelah simulasi crash",
+      "Benchmark sebelum vs sesudah index pada ≥ 500 ribu baris Postgres",
+      "Uji isolasi transaksi & pencegahan deadlock terdokumentasi"
+    ],
+    "rubric": [
+      "Ketahanan crash WAL",
+      "Akurasi analisa EXPLAIN ANALYZE",
+      "Struktur test & benchmark"
+    ],
+    "stack": [
+      "PostgreSQL",
+      "SQL",
+      "Rust/Python",
+      "EXPLAIN ANALYZE"
+    ],
+    "estHours": 20
+  },
+  {
+    "id": "proj-devops-expert",
+    "track": "devops",
+    "tracks": [
+      "devops",
+      "cyber-security"
+    ],
+    "tier": 4,
+    "kind": "project",
+    "title": "Expert DevOps: Platform GitOps + Observability + Chaos GameDay",
+    "brief": "Rancang infrastruktur via Terraform, jalankan layanan di Kubernetes dengan GitOps, pasang metrik/log/tracing + SLO alert, lalu jalankan 1 skenario Chaos Engineering dengan laporan postmortem.",
+    "acceptanceCriteria": [
+      "Seluruh infrastruktur dideklarasikan sebagai IaC (Terraform + manifest K8s)",
+      "Zero hardcoded secrets + autoscaling HPA aktif",
+      "Laporan Chaos GameDay membuktikan pemulihan otomatis dalam target SLO"
+    ],
+    "rubric": [
+      "Kebersihan IaC & GitOps",
+      "Kelengkapan observability & SLO",
+      "Ketahanan uji chaos"
+    ],
+    "stack": [
+      "Linux",
+      "Docker",
+      "Terraform",
+      "Kubernetes",
+      "OpenTelemetry"
+    ],
+    "estHours": 20
   }
 ]

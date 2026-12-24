@@ -109,5 +109,35 @@
     "languages": [
       "python"
     ]
+  },
+  {
+    "id": "web-dev",
+    "code": "L",
+    "order": 12,
+    "title": "Web Development: HTML sampai Arsitektur Edge",
+    "description": "20 materi fundamentalis dari HTML semantik, CSS Grid, JavaScript/TypeScript, React & Next.js, hingga rendering browser, micro-frontend, dan arsitektur edge.",
+    "languages": [
+      "python"
+    ]
+  },
+  {
+    "id": "database-sql",
+    "code": "M",
+    "order": 13,
+    "title": "Database & SQL: Relasional sampai Storage Engine",
+    "description": "20 materi dari model relasional, JOIN, Window Function, Index, EXPLAIN ANALYZE, MVCC, sharding, hingga B-tree/LSM dan membangun database mini.",
+    "languages": [
+      "python"
+    ]
+  },
+  {
+    "id": "devops",
+    "code": "N",
+    "order": 14,
+    "title": "DevOps & SRE: Linux sampai Platform Engineering",
+    "description": "20 materi dari Linux server, Git kolaboratif, Docker, CI/CD, Terraform, Kubernetes, Observability, GitOps, SRE, hingga Chaos Engineering.",
+    "languages": [
+      "python"
+    ]
   }
 ]

@@ -10,6 +10,7 @@ import { PHASE3_KOTLIN_FLUTTER_FEATURES } from "./phase3-kotlin-flutter";
 import { PHASE3_DSA_SD_FEATURES } from "./phase3-dsa-sd";
 import { PHASE3_ARCH_ML_INT_UX_FEATURES } from "./phase3-arch-ml-int-ux";
 import { TRACK_K_CYBER_FEATURES } from "./track-k-cyber";
+import { EXPANSION_300_INTERACTIVE } from "./expansion-300";
 
 /**
  * Server-only registry mapping lessonId -> interactive visual engine config.
@@ -28,6 +29,7 @@ export const LESSON_INTERACTIVE_REGISTRY: Record<string, LessonInteractiveConfig
   ...PHASE3_DSA_SD_FEATURES,
   ...PHASE3_ARCH_ML_INT_UX_FEATURES,
   ...TRACK_K_CYBER_FEATURES,
+  ...EXPANSION_300_INTERACTIVE,
 };
 
 export function getLessonInteractive(lessonId: string): LessonInteractiveConfig | null {

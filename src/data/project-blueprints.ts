@@ -477,4 +477,54 @@ USER app
 WORKDIR /app`,
     testCommand: "trivy image --severity HIGH,CRITICAL app:latest",
   },
+  "proj-web-expert": {
+    folderTree: `web-expert-capstone/\n├─ mini-framework/ (signal + DOM reconciler)\n├─ app-next/ (RSC + SSE + Edge cache)\n├─ tests/e2e.spec.ts (Playwright)\n└─ LIGHTHOUSE.md`,
+    milestones: [
+      "Implementasikan signal reaktif + fine-grained DOM mount di mini-framework/.",
+      "Bangun aplikasi Next.js dengan Server Components, streaming SSE, dan caching terukur.",
+      "Audit aksesibilitas WCAG AA & Core Web Vitals (LCP < 2.5s, CLS < 0.1).",
+      "Tambahkan test unit + E2E Playwright di CI.",
+    ],
+    starterSnippet: `export function createSignal<T>(initial: T) {
+  let value = initial;
+  const subs = new Set<() => void>();
+  return [
+    () => value,
+    (next: T) => { value = next; subs.forEach((fn) => fn()); },
+    (fn: () => void) => { subs.add(fn); return () => subs.delete(fn); },
+  ] as const;
+}`,
+    testCommand: "npx playwright test",
+  },
+  "proj-db-expert": {
+    folderTree: `db-expert-capstone/\n├─ engine/ (WAL + B-tree/LSM memtable)\n├─ sql/ (schema + index + EXPLAIN benchmarks)\n├─ tests/crash_recovery.py\n└─ TUNING.md`,
+    milestones: [
+      "Tulis Write-Ahead Log (WAL) append-only dan recovery setelah crash simulasi.",
+      "Tambahkan index B-Tree atau LSM memtable + compaction sederhana.",
+      "Buat tabel 500k baris di Postgres lalu dokumentasikan EXPLAIN ANALYZE sebelum vs sesudah index.",
+      "Uji transaksi concurrent & pencegahan deadlock.",
+    ],
+    starterSnippet: `-- Cek rencana query nyata di PostgreSQL
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total FROM orders
+WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;`,
+    testCommand: "pytest tests/crash_recovery.py -v",
+  },
+  "proj-devops-expert": {
+    folderTree: `devops-expert-capstone/\n├─ terraform/ (VPC, cluster, secrets)\n├─ k8s/ (Deployment, HPA, NetworkPolicy)\n├─ monitoring/ (Prometheus + SLO alert)\n└─ chaos-gameday.md`,
+    milestones: [
+      "Deklarasikan infrastruktur memakai Terraform dengan remote state.",
+      "Deploy layanan non-root di Kubernetes + HorizontalPodAutoscaler + GitOps sync.",
+      "Pasang metrik/log/tracing dan definisikan SLO + error budget alert.",
+      "Jalankan 1 skenario Chaos GameDay (matikan pod/inject latency) dan tulis postmortem.",
+    ],
+    starterSnippet: `apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-hpa
+spec:
+  minReplicas: 2
+  maxReplicas: 8`,
+    testCommand: "terraform validate && kubectl diff -f k8s/",
+  },
 };
