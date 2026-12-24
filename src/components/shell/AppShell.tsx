@@ -7,7 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { MobileTabBar } from "./MobileTabBar";
 import { cn } from "@/lib/utils";
-import { loadEditorPreferences } from "@/lib/user-preferences";
+import { applyAppTheme, loadEditorPreferences } from "@/lib/user-preferences";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -34,6 +34,7 @@ export function AppShell({
   useEffect(() => {
     const prefs = loadEditorPreferences();
     document.documentElement.dataset.contrast = prefs.contrastMode;
+    applyAppTheme(prefs.appTheme);
   }, []);
 
   return (

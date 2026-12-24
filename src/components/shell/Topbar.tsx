@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SearchDialog } from "@/components/search/SearchDialog";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 
 export interface BreadcrumbItem {
   label: string;
@@ -167,6 +168,9 @@ export function Topbar({ breadcrumbs = [], user, onOpenMobileMenu }: TopbarProps
             <Sparkles className="w-3.5 h-3.5 text-orange-400 group-hover:rotate-12 transition-transform" />
             <span>AI Interview</span>
           </Link>
+
+          {/* Dark / Light Mode Toggle */}
+          <ThemeToggle />
 
           {/* Notifications Icon */}
           <Link

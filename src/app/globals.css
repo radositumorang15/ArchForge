@@ -197,6 +197,175 @@ body {
   pointer-events: none;
 }
 
+/* ==========================================================================
+   ArchForge Warm Obsidian Dark Mode (html.dark)
+   Cohesive warm charcoal surfaces (#181512 / #211D19 / #2A2520) + amber accent
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+  --grad-chat-glow:
+    radial-gradient(70% 60% at 70% 100%, rgba(238, 131, 58, 0.16) 0%, rgba(24, 21, 18, 0) 70%),
+    #181512;
+}
+
+html.dark .af-panel-scroll {
+  background-color: #181512 !important;
+  color: #F5EFE8 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .af-panel-scroll .bg-white,
+html.dark .af-panel-scroll .bg-surface-0 {
+  background-color: #211D19 !important;
+}
+
+html.dark .af-panel-scroll .bg-surface-50 {
+  background-color: #1E1A16 !important;
+}
+
+html.dark .af-panel-scroll .bg-surface-100 {
+  background-color: #27221D !important;
+}
+
+html.dark .af-panel-scroll .bg-surface-200 {
+  background-color: #322C26 !important;
+}
+
+html.dark .af-panel-scroll .hover\:bg-surface-50:hover,
+html.dark .af-panel-scroll .hover\:bg-surface-100:hover,
+html.dark .af-panel-scroll .hover\:bg-surface-200:hover {
+  background-color: #332D27 !important;
+}
+
+html.dark .af-panel-scroll .border-line,
+html.dark .af-panel-scroll .border-line\/80,
+html.dark .af-panel-scroll .border-line\/70,
+html.dark .af-panel-scroll .border-line\/60 {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html.dark .af-panel-scroll .border-line-strong {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html.dark .af-panel-scroll .text-ink-900 {
+  color: #F7F3EE !important;
+}
+
+html.dark .af-panel-scroll .text-ink-800 {
+  color: #EAE3DA !important;
+}
+
+html.dark .af-panel-scroll .text-ink-700 {
+  color: #D6CDC2 !important;
+}
+
+html.dark .af-panel-scroll .text-ink-600 {
+  color: #B9AFA3 !important;
+}
+
+html.dark .af-panel-scroll .text-ink-500 {
+  color: #9A9084 !important;
+}
+
+html.dark .af-panel-scroll .text-ink-400 {
+  color: #7D7469 !important;
+}
+
+html.dark .af-panel-scroll .bg-ink-900 {
+  background-color: #EE833A !important;
+  color: #FFFFFF !important;
+}
+
+html.dark .af-panel-scroll .hover\:text-ink-900:hover {
+  color: #FFFFFF !important;
+}
+
+/* Soft semantic callouts & badges in dark mode */
+html.dark .af-panel-scroll .bg-orange-50,
+html.dark .af-panel-scroll .bg-orange-50\/70,
+html.dark .af-panel-scroll .bg-orange-50\/50 {
+  background-color: rgba(238, 131, 58, 0.12) !important;
+}
+html.dark .af-panel-scroll .border-orange-200,
+html.dark .af-panel-scroll .border-orange-200\/70 {
+  border-color: rgba(238, 131, 58, 0.32) !important;
+}
+html.dark .af-panel-scroll .text-orange-800,
+html.dark .af-panel-scroll .text-orange-700 {
+  color: #FDBA74 !important;
+}
+
+html.dark .af-panel-scroll .bg-green-50,
+html.dark .af-panel-scroll .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.13) !important;
+}
+html.dark .af-panel-scroll .border-green-200,
+html.dark .af-panel-scroll .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+html.dark .af-panel-scroll .text-green-900,
+html.dark .af-panel-scroll .text-green-800,
+html.dark .af-panel-scroll .text-green-700,
+html.dark .af-panel-scroll .text-emerald-700 {
+  color: #6EE7B7 !important;
+}
+
+html.dark .af-panel-scroll .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.13) !important;
+}
+html.dark .af-panel-scroll .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+html.dark .af-panel-scroll .text-red-900,
+html.dark .af-panel-scroll .text-red-800,
+html.dark .af-panel-scroll .text-red-700 {
+  color: #FCA5A5 !important;
+}
+
+html.dark .af-panel-scroll .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.13) !important;
+}
+html.dark .af-panel-scroll .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+html.dark .af-panel-scroll .text-amber-900,
+html.dark .af-panel-scroll .text-amber-800 {
+  color: #FDE68A !important;
+}
+
+html.dark .af-panel-scroll .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.13) !important;
+}
+html.dark .af-panel-scroll .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+html.dark .af-panel-scroll .text-blue-900,
+html.dark .af-panel-scroll .text-blue-800,
+html.dark .af-panel-scroll .text-blue-700 {
+  color: #93C5FD !important;
+}
+
+/* Inputs, selects, textareas & markdown prose in dark mode */
+html.dark .af-panel-scroll input:not([type="range"]):not([type="checkbox"]),
+html.dark .af-panel-scroll textarea,
+html.dark .af-panel-scroll select {
+  background-color: #141210 !important;
+  color: #F7F3EE !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html.dark .af-panel-scroll code:not(pre code) {
+  background-color: #2B2520 !important;
+  color: #FDBA74 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .af-skeleton {
+  background: linear-gradient(90deg, #221E1A 25%, #2D2722 50%, #221E1A 75%);
+  background-size: 200% 100%;
+}
+
 /* Custom scrollbar for sleek modern look */
 ::-webkit-scrollbar {
   width: 6px;

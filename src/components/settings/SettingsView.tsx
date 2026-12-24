@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { User, Palette, Save, Check, Loader2 } from "lucide-react";
-import { loadEditorPreferences, saveEditorPreferences, DEFAULT_PREFS } from "@/lib/user-preferences";
+import { User, Palette, Save, Check, Loader2, Sun, Moon, Monitor } from "lucide-react";
+import {
+  applyAppTheme,
+  loadEditorPreferences,
+  saveEditorPreferences,
+  DEFAULT_PREFS,
+  type AppThemeMode,
+} from "@/lib/user-preferences";
 
 interface SettingsViewProps {
   user?: {
@@ -17,6 +23,7 @@ export function SettingsView({ user }: SettingsViewProps = {}) {
   const [name, setName] = useState(user?.name || "");
   const [bio, setBio] = useState(user?.bio || "");
   const [email] = useState(user?.email || "");
+  const [appTheme, setAppTheme] = useState<AppThemeMode>(DEFAULT_PREFS.appTheme);
   const [contrastMode, setContrastMode] = useState<"faithful" | "aa">(DEFAULT_PREFS.contrastMode);
   const [editorTheme, setEditorTheme] = useState<"dark" | "light">(DEFAULT_PREFS.editorTheme);
   const [fontSize, setFontSize] = useState(String(DEFAULT_PREFS.editorFontSize));
@@ -26,11 +33,17 @@ export function SettingsView({ user }: SettingsViewProps = {}) {
 
   useEffect(() => {
     const p = loadEditorPreferences();
+    setAppTheme(p.appTheme);
     setContrastMode(p.contrastMode);
     setEditorTheme(p.editorTheme);
     setFontSize(String(p.editorFontSize));
     setDailyGoal(String(p.dailyGoalMinutes));
   }, []);
+
+  const handleThemePick = (mode: AppThemeMode) => {
+    setAppTheme(mode);
+    applyAppTheme(mode);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +51,7 @@ export function SettingsView({ user }: SettingsViewProps = {}) {
     setStatusMsg("");
 
     saveEditorPreferences({
+      appTheme,
       editorTheme,
       editorFontSize: Number(fontSize) || 13,
       contrastMode,
@@ -118,7 +132,32 @@ export function SettingsView({ user }: SettingsViewProps = {}) {
         <div className="p-5 rounded-card bg-surface-50 border border-line space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-line">
             <Palette className="w-4 h-4 text-orange-500" />
-            <h2 className="text-sm font-bold text-ink-900">Editor & Target Belajar</h2>
+            <h2 className="text-sm font-bold text-ink-900">Tampilan, Dark Mode & Editor</h2>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-ink-700">Tema Aplikasi</div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {(
+                [
+                  { id: "light", label: "Terang", icon: Sun },
+                  { id: "dark", label: "Gelap (Dark)", icon: Moon },
+                  { id: "system", label: "Ikuti Sistem", icon: Monitor },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleThemePick(id)}
+                  className={`p-3 rounded-xl border text-left transition flex items-center gap-2 ${
+                    appTheme === id ? "border-orange-500 bg-orange-50/50" : "border-line bg-white"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 text-orange-500 flex-shrink-0" />
+                  <span className="text-xs font-bold text-ink-900">{label}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
