@@ -382,6 +382,10 @@ export function CodePlayground({
               ? "Pyodide (Browser)"
               : language === "rust"
               ? "rustc / Playground"
+              : language === "kotlin"
+              ? "kotlinc 2.0 (JetBrains)"
+              : language === "dart"
+              ? "Dart 3 Runner"
               : effectiveRunner}
           </span>
           {workerStatus === "loading" && (

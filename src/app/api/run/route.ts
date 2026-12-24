@@ -120,6 +120,126 @@ async function runOnRustPlayground(code: string, stdin = "") {
 }
 
 /**
+ * Injects a minimal stdin shim at the end of Kotlin code when running on
+ * JetBrains Kotlin Playground API (which has no separate stdin field).
+ */
+function injectKotlinStdin(code: string, stdinValue: string): string {
+  if (!stdinValue) return code;
+  if (!/\b(readln|readlnOrNull|readLine)\s*\(\s*\)/.test(code)) return code;
+
+  const lines = stdinValue.replace(/\r\n/g, "\n").split("\n");
+  const kotlinList = lines.map((l) => JSON.stringify(l)).join(", ");
+  const patched = code
+    .replace(/\breadlnOrNull\s*\(\s*\)/g, "__afReadLineOrNull()")
+    .replace(/\breadLine\s*\(\s*\)/g, "__afReadLineOrNull()")
+    .replace(/\breadln\s*\(\s*\)/g, "__afReadln()");
+
+  const shim = `
+private val __afStdinLines = listOf(${kotlinList})
+private var __afStdinIdx = 0
+private fun __afReadLineOrNull(): String? = if (__afStdinIdx < __afStdinLines.size) __afStdinLines[__afStdinIdx++] else null
+private fun __afReadln(): String = __afReadLineOrNull() ?: throw RuntimeException("EOF on stdin")
+`;
+  return `${patched}\n${shim}`;
+}
+
+async function runOnKotlinPlayground(code: string, stdin = "") {
+  const startMs = performance.now();
+  const res = await fetch("https://api.kotlinlang.org/api/2.0.21/compiler/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      args: "",
+      files: [{ name: "File.kt", text: injectKotlinStdin(code, stdin) }],
+      confType: "java",
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Kotlin Playground HTTP ${res.status}`);
+  }
+
+  const data = (await res.json()) as {
+    errors?: Record<string, Array<{ interval?: { start?: { line?: number } }; message?: string; severity?: string }>>;
+    exception?: { fullName?: string; message?: string } | null;
+    text?: string;
+  };
+
+  const fileErrors = (data.errors?.["File.kt"] || []).filter((e) => e.severity === "ERROR");
+  const errLines = fileErrors.map((e) => {
+    const ln = e.interval?.start?.line != null ? `Baris ${e.interval.start.line + 1}: ` : "";
+    return `${ln}${e.message || "Compile error"}`;
+  });
+
+  const rawText = data.text || "";
+  const outMatches = [...rawText.matchAll(/<outStream>([\s\S]*?)<\/outStream>/g)].map((m) => m[1]);
+  const errMatches = [...rawText.matchAll(/<errStream>([\s\S]*?)<\/errStream>/g)].map((m) => m[1]);
+  const stdout = outMatches.length > 0 ? outMatches.join("") : rawText.replace(/<[^>]+>/g, "");
+
+  if (data.exception) {
+    errLines.push(`${data.exception.fullName || "Exception"}: ${data.exception.message || ""}`.trim());
+  }
+  if (errMatches.length > 0) {
+    errLines.push(errMatches.join(""));
+  }
+
+  const stderr = errLines.join("\n").trim();
+  return {
+    success: stderr.length === 0,
+    stdout,
+    stderr,
+    timeMs: Math.round(performance.now() - startMs),
+  };
+}
+
+async function runOnGodboltDart(code: string, stdin = "") {
+  const startMs = performance.now();
+  const res = await fetch("https://godbolt.org/api/compiler/dartdev/compile", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      source: code,
+      options: {
+        compilerOptions: { executorRequest: true },
+        executeParameters: { stdin },
+      },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Dart Runner HTTP ${res.status}`);
+  }
+
+  const data = (await res.json()) as {
+    code?: number;
+    stdout?: Array<{ text: string }>;
+    stderr?: Array<{ text: string }>;
+    buildResult?: {
+      code?: number;
+      stderr?: Array<{ text: string }>;
+    };
+  };
+
+  const stdout = (data.stdout || []).map((x) => x.text).join("\n");
+  const buildErr = (data.buildResult?.stderr || []).map((x) => x.text).join("\n");
+  const runErr = (data.stderr || []).map((x) => x.text).join("\n");
+  const stderr = [buildErr, runErr].filter(Boolean).join("\n").trim();
+  const ok = (data.code ?? 0) === 0 && (data.buildResult?.code ?? 0) === 0;
+
+  return {
+    success: ok,
+    stdout,
+    stderr: ok ? "" : stderr || "Gagal kompilasi/eksekusi Dart.",
+    timeMs: Math.round(performance.now() - startMs),
+  };
+}
+
+/**
  * Server-side execution proxy for Judge0 CE / Rust exec-gateway (PRD §4.4 & §5).
  * NEVER executes arbitrary user code inside the Next.js server process!
  *
@@ -300,15 +420,91 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // 4. Honest response for Kotlin/Dart when no external sandbox VPS is configured
+  // 4. Learning-mode free official fallback for Kotlin (JetBrains API) & Dart (Compiler Explorer Dart 3)
+  if (language === "kotlin" || language === "dart") {
+    const runnerName = language === "kotlin" ? "kotlin-playground" : "dart-compiler-explorer";
+    const execFn = language === "kotlin" ? runOnKotlinPlayground : runOnGodboltDart;
+    try {
+      const runTests = tests.length > 0 ? tests.slice(0, 6) : [];
+
+      if (runTests.length === 0) {
+        const result = await execFn(code, stdin);
+        return NextResponse.json({
+          configured: true,
+          runner: runnerName,
+          stdout: result.stdout,
+          stderr: result.success ? "" : result.stderr,
+          timeMs: result.timeMs,
+          passed: result.success,
+          results: [],
+        });
+      }
+
+      const results = [];
+      let firstStdout = "";
+      let firstStderr = "";
+      let totalTime = 0;
+
+      for (const tc of runTests) {
+        const tcStdin = tc.stdin ?? tc.input ?? stdin;
+        const expected = (tc.expect ?? tc.expected ?? "").trim();
+        const r = await execFn(code, tcStdin);
+        totalTime += r.timeMs;
+
+        if (!firstStdout && r.stdout) firstStdout = r.stdout;
+        if (!r.success) {
+          firstStderr = r.stderr;
+          results.push({
+            name: tc.name,
+            hidden: Boolean(tc.hidden),
+            passed: false,
+            message: tc.hidden
+              ? "Gagal kompilasi/eksekusi pada tes tersembunyi."
+              : "Gagal kompilasi atau error saat dijalankan.",
+          });
+          break;
+        }
+
+        const actual = r.stdout.trim();
+        const ok = expected ? actual === expected : true;
+        results.push({
+          name: tc.name,
+          hidden: Boolean(tc.hidden),
+          passed: ok,
+          message: ok
+            ? "Sesuai ekspektasi."
+            : tc.hidden
+            ? "Tes tersembunyi gagal (cek edge case)."
+            : `Hasil: ${JSON.stringify(actual)} | Diharapkan: ${JSON.stringify(expected)}`,
+        });
+      }
+
+      const allPassed = results.length > 0 && results.every((x) => x.passed) && !firstStderr;
+      return NextResponse.json({
+        configured: true,
+        runner: runnerName,
+        stdout: firstStdout,
+        stderr: firstStderr,
+        timeMs: totalTime,
+        passed: allPassed,
+        results,
+      });
+    } catch (err) {
+      return NextResponse.json(
+        {
+          configured: false,
+          message:
+            `Runner gratis ${language.toUpperCase()} sedang sibuk/tidak dapat dijangkau. ` +
+            `Silakan coba lagi sebentar atau jalankan di playground resmi.`,
+          detail: err instanceof Error ? err.message : String(err),
+        },
+        { status: 502 }
+      );
+    }
+  }
+
   return NextResponse.json(
-    {
-      configured: false,
-      message:
-        `Runner server untuk ${language.toUpperCase()} (Judge0 / exec-gateway) belum dikonfigurasi. ` +
-        `Tambahkan JUDGE0_URL atau EXEC_GATEWAY_URL di environment untuk kompilasi server, ` +
-        `atau gunakan playground resmi di bawah.`,
-    },
+    { configured: false, message: `Bahasa ${language} belum didukung.` },
     { status: 501 }
   );
 }
