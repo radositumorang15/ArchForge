@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { RawProject } from "@/lib/content-store";
+import { ProjectCityView } from "@/components/interactive/meta/ProjectCityView";
 
 interface PortfolioViewProps {
   user?: {
@@ -72,6 +73,11 @@ export function PortfolioView({
           </div>
         </div>
       </div>
+
+      <ProjectCityView
+        projects={projects}
+        completedIds={new Set(submissions.map((s) => s.project_id))}
+      />
 
       {submissions.length === 0 ? (
         <div className="p-10 rounded-card bg-surface-50 border border-dashed border-line text-center space-y-3">

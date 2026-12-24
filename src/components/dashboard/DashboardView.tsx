@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CatalogTrackSummary } from "@/lib/content-store";
+import { DailyChallengeCard } from "@/components/interactive/meta/DailyChallengeCard";
 import { ProgressRing, ActivityHeatmap } from "@/components/viz/LearningCharts";
 
 type LearnerGoal = "beginner" | "interview" | "architect";
@@ -217,6 +218,9 @@ export function DashboardView({
           <span>Mulai Sekarang</span>
         </Link>
       </div>
+
+      {/* 3b. Daily 1-Minute Challenge (auto-queues mistakes to FSRS Review) */}
+      <DailyChallengeCard />
 
       {/* 4. Simple 3-Step Daily Routine Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

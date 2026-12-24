@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { RawProject, RawTrack } from "@/lib/content-store";
 import type { ProjectBlueprint } from "@/data/project-blueprints";
+import { ProjectCityView } from "@/components/interactive/meta/ProjectCityView";
 
 type ProjectWithBlueprint = RawProject & { blueprint?: ProjectBlueprint | null };
 
@@ -177,6 +178,12 @@ export function ProjectsView({
           </p>
         </div>
       </div>
+
+      {/* Kota Proyek Skyline */}
+      <ProjectCityView
+        projects={projects}
+        completedIds={new Set(Object.keys(savedIds))}
+      />
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">

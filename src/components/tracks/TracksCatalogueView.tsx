@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Compass, Map as MapIcon, LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CatalogTrackSummary } from "@/lib/content-store";
+import { IslandMapView } from "@/components/interactive/meta/IslandMapView";
 
 export interface RecommendedPath {
   id: string;
@@ -25,6 +26,7 @@ export function TracksCatalogueView({
   recommendedPaths: paths,
 }: TracksCatalogueViewProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
+  const [viewMode, setViewMode] = useState<"map" | "grid">("map");
 
   const categories = [
     "Semua",
@@ -58,7 +60,35 @@ export function TracksCatalogueView({
             Mulai dari fondasi komputasi tanpa pengalaman, lalu naik bertahap ke bahasa pemrograman, algoritma, dan arsitektur sistem.
           </p>
         </div>
+
+        <div className="inline-flex items-center p-1 rounded-full bg-surface-100 border border-line self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setViewMode("map")}
+            className={cn(
+              "px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition",
+              viewMode === "map" ? "bg-ink-900 text-white shadow-sm" : "text-ink-600 hover:text-ink-900"
+            )}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            Peta Pulau
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition",
+              viewMode === "grid" ? "bg-ink-900 text-white shadow-sm" : "text-ink-600 hover:text-ink-900"
+            )}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            Kartu
+          </button>
+        </div>
       </div>
+
+      {/* Interactive Archipelago Island Map */}
+      {viewMode === "map" && <IslandMapView tracks={initialTracks} />}
 
       {/* Recommended Guided Paths (PRD §8) */}
       <div className="space-y-3">
