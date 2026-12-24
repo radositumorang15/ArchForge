@@ -203,18 +203,11 @@ function RegisterForm() {
         </button>
       </form>
 
-      <div className="space-y-2 text-center text-xs text-white/65">
-        <div>
-          Sudah punya akun?{" "}
-          <Link href={loginHref} className="text-orange-300 font-semibold hover:underline">
-            Masuk Sekarang
-          </Link>
-        </div>
-        <div>
-          <Link href="/tracks" className="text-white/50 hover:text-white/80 underline-offset-2 hover:underline">
-            Lanjut jelajahi materi tanpa login →
-          </Link>
-        </div>
+      <div className="text-center text-xs text-white/65">
+        Sudah punya akun?{" "}
+        <Link href={loginHref} className="text-orange-300 font-semibold hover:underline">
+          Masuk Sekarang
+        </Link>
       </div>
     </div>
   );

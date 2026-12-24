@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, Sparkles } from "lucide-react";
+import { KeyRound, Sparkles } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   return (
@@ -44,13 +44,6 @@ export default function ForgotPasswordPage() {
             className="w-full py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2 transition"
           >
             <span>Buat Akun Baru</span>
-          </Link>
-        </div>
-
-        <div className="text-center">
-          <Link href="/tracks" className="text-xs text-white/55 hover:text-white inline-flex items-center gap-1">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Lanjut belajar tanpa login</span>
           </Link>
         </div>
       </div>
