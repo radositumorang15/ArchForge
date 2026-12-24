@@ -193,6 +193,25 @@ async function runOnKotlinPlayground(code: string, stdin = "") {
   };
 }
 
+function injectDartStdin(code: string, stdinValue: string): string {
+  if (!stdinValue) return code;
+  if (!/\bstdin\.(readLineSync|readAsStringSync)\s*\(/.test(code)) return code;
+
+  const lines = stdinValue.replace(/\r\n/g, "\n").split("\n");
+  const dartList = lines.map((l) => JSON.stringify(l)).join(", ");
+  const patched = code
+    .replace(/\bstdin\.readLineSync\s*\([^)]*\)/g, "__afReadLineSync()")
+    .replace(/\bstdin\.readAsStringSync\s*\([^)]*\)/g, "__afReadAllSync()");
+
+  const shim = `
+final List<String> __afStdinLines = <String>[${dartList}];
+int __afStdinIdx = 0;
+String? __afReadLineSync() => __afStdinIdx < __afStdinLines.length ? __afStdinLines[__afStdinIdx++] : null;
+String __afReadAllSync() => ${JSON.stringify(stdinValue)};
+`;
+  return `${patched}\n${shim}`;
+}
+
 async function runOnGodboltDart(code: string, stdin = "") {
   const startMs = performance.now();
   const res = await fetch("https://godbolt.org/api/compiler/dartdev/compile", {
@@ -202,7 +221,7 @@ async function runOnGodboltDart(code: string, stdin = "") {
       Accept: "application/json",
     },
     body: JSON.stringify({
-      source: code,
+      source: injectDartStdin(code, stdin),
       options: {
         compilerOptions: { executorRequest: true },
         executeParameters: { stdin },
