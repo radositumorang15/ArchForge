@@ -10,6 +10,7 @@ import { ML_CV_GUIDES } from "./guides-ml-cv";
 import { KOTLIN_GUIDES } from "./guides-kotlin";
 import { DART_FLUTTER_GUIDES } from "./guides-dart-flutter";
 import { UI_UX_GUIDES } from "./guides-ui-ux";
+import { CYBER_GUIDES } from "./guides-cyber";
 
 /**
  * Kumpulan materi lengkap & ramah pemula (Bahasa Indonesia + istilah teknis Inggris).
@@ -33,6 +34,7 @@ export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
   ...KOTLIN_GUIDES,
   ...DART_FLUTTER_GUIDES,
   ...UI_UX_GUIDES,
+  ...CYBER_GUIDES,
 
   "kotlin-val-var-null-01": `## Analogi Cepat: Gelas Boleh Kosong vs Wajib Isi
 Bug paling terkenal di Java dan Android klasik adalah \`NullPointerException\` (*billion-dollar mistake*). Kotlin mengatasinya langsung di sistem tipe sehingga aplikasi tidak gampang *crash* saat dipakai user:

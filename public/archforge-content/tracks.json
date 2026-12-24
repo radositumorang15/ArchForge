@@ -99,5 +99,15 @@
     "title": "Desain UI/UX & Rancang Antarmuka",
     "description": "Prinsip visual sampai evaluasi kegunaan; diimplementasi di Compose dan Flutter.",
     "languages": []
+  },
+  {
+    "id": "cyber-security",
+    "code": "K",
+    "order": 11,
+    "title": "Cyber Security: Pertahanan dari Nol ke Junior",
+    "description": "16 modul dalam 4 level dengan fokus pertahanan: CIA triad, UU PDP, jaringan, hardening OS, kriptografi, OWASP Top 10:2025, DevSecOps, Cloud, SOC/SIEM, hingga pengujian berizin & keamanan AI.",
+    "languages": [
+      "python"
+    ]
   }
 ]

@@ -3071,5 +3071,535 @@
     ],
     "xp": 52,
     "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k1-pengantar-01",
+    "module": "k1-pengantar",
+    "order": 1,
+    "title": "CIA Triad, Aset, Ancaman, Kerentanan & Risiko",
+    "level": "beginner",
+    "tier": 1,
+    "tierName": "beginner",
+    "estMinutes": 25,
+    "prereq": [
+      "fondasi-ip-dns-tcp-01"
+    ],
+    "objectives": [
+      "Membedakan Confidentiality, Integrity, dan Availability",
+      "Memetakan hubungan Aset, Ancaman, Kerentanan, dan Risiko",
+      "Mengenali peran Blue Team, Red Team, AppSec, dan GRC"
+    ],
+    "tags": [
+      "cyber-security",
+      "cia-triad",
+      "risiko"
+    ],
+    "hook": "Kenapa toko online kecil bisa rugi ratusan juta hanya karena satu celah kecil yang dianggap sepele?",
+    "xp": 30,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k2-etika-hukum-01",
+    "module": "k2-etika-hukum",
+    "order": 2,
+    "title": "UU ITE, UU PDP, Izin Cakupan & Responsible Disclosure",
+    "level": "beginner",
+    "tier": 1,
+    "tierName": "beginner",
+    "estMinutes": 25,
+    "prereq": [
+      "cyber-k1-pengantar-01"
+    ],
+    "objectives": [
+      "Memahami batas hukum UU ITE dan UU Perlindungan Data Pribadi (UU PDP)",
+      "Menentukan syarat izin tertulis & scope sebelum pengujian",
+      "Menyusun laporan kerentanan secara bertanggung jawab (responsible disclosure)"
+    ],
+    "tags": [
+      "uu-ite",
+      "uu-pdp",
+      "etika"
+    ],
+    "hook": "Niat baik membantu mengetes web orang lain tanpa izin tertulis tetap bisa melanggar hukum.",
+    "xp": 30,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k3-keamanan-diri-01",
+    "module": "k3-keamanan-diri",
+    "order": 3,
+    "title": "Passphrase, Password Manager, MFA & Backup 3-2-1",
+    "level": "beginner",
+    "tier": 1,
+    "tierName": "beginner",
+    "estMinutes": 25,
+    "prereq": [
+      "cyber-k2-etika-hukum-01"
+    ],
+    "objectives": [
+      "Membuat passphrase berentropi tinggi dan mengelola kredensial di password manager",
+      "Membedakan MFA SMS, TOTP, dan FIDO2/Passkey",
+      "Menerapkan strategi backup 3-2-1 untuk pemulihan dari ransomware"
+    ],
+    "tags": [
+      "mfa",
+      "password",
+      "backup"
+    ],
+    "hook": "Satu password yang dipakai ulang di dua situs adalah pintu masuk paling populer bagi penyerang.",
+    "xp": 30,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k4-rekayasa-sosial-01",
+    "module": "k4-rekayasa-sosial",
+    "order": 4,
+    "title": "Phishing, Smishing, Pretexting, APK Palsu & QR Palsu",
+    "level": "beginner",
+    "tier": 1,
+    "tierName": "beginner",
+    "estMinutes": 25,
+    "prereq": [
+      "cyber-k3-keamanan-diri-01"
+    ],
+    "objectives": [
+      "Mendeteksi ciri phishing email, smishing, dan pretexting telepon",
+      "Mengenali modus file APK undangan palsu dan QR code palsu (quishing)",
+      "Menerapkan protokol verifikasi kanal terpisah sebelum klik atau transfer"
+    ],
+    "tags": [
+      "phishing",
+      "social-engineering",
+      "apk"
+    ],
+    "hook": "Firewall semahal apa pun tidak berguna jika satu orang tertipu memasang file APK undangan nikah.",
+    "xp": 30,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k5-jaringan-security-01",
+    "module": "k5-jaringan-security",
+    "order": 5,
+    "title": "TCP/IP, Port, DNS, TLS, NAT, VPN & Firewall",
+    "level": "beginner",
+    "tier": 1,
+    "tierName": "beginner",
+    "estMinutes": 30,
+    "prereq": [
+      "cyber-k4-rekayasa-sosial-01"
+    ],
+    "objectives": [
+      "Mengidentifikasi port layanan umum dan risiko mengeksposnya ke internet",
+      "Memahami peran TLS, VPN, dan NAT dalam melindungi trafik jaringan",
+      "Menyusun aturan firewall default-deny dan membaca tangkapan paket dasar"
+    ],
+    "tags": [
+      "firewall",
+      "tls",
+      "vpn",
+      "tcp-ip"
+    ],
+    "hook": "Membuka port database 5432 ke 0.0.0.0/0 ibarat menaruh brankas kantor di pinggir jalan raya.",
+    "xp": 35,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k6-os-hardening-01",
+    "module": "k6-os-hardening",
+    "order": 6,
+    "title": "Linux & Windows Hardening: Izin, Service & Log",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k5-jaringan-security-01"
+    ],
+    "objectives": [
+      "Mengatur prinsip least-privilege pada user, grup, dan permission Linux/Windows",
+      "Mengaudit proses, service terbuka, dan lokasi log penting (/var/log, Event Viewer)",
+      "Menerapkan baseline hardening SSH dan auto-update keamanan"
+    ],
+    "tags": [
+      "linux",
+      "hardening",
+      "ssh",
+      "permissions"
+    ],
+    "hook": "Menjalankan aplikasi web sebagai root berarti satu bug kecil langsung menyerahkan seluruh server.",
+    "xp": 40,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k7-scripting-01",
+    "module": "k7-scripting",
+    "order": 7,
+    "title": "Python & Bash untuk Parsing Log dan Integritas File",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k6-os-hardening-01",
+      "python-kondisi-loop-01"
+    ],
+    "objectives": [
+      "Menulis skrip Python untuk mendeteksi lonjakan login gagal dari file log",
+      "Menghitung dan memverifikasi hash SHA-256 untuk mendeteksi modifikasi file",
+      "Mengotomasi pemeriksaan rutin keamanan tanpa alat berbayar"
+    ],
+    "tags": [
+      "python",
+      "bash",
+      "log-parsing",
+      "sha256"
+    ],
+    "hook": "Membaca 50.000 baris auth.log secara manual mustahil; 15 baris Python menemukannya dalam 0,1 detik.",
+    "xp": 40,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k8-kriptografi-01",
+    "module": "k8-kriptografi",
+    "order": 8,
+    "title": "Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k7-scripting-01"
+    ],
+    "objectives": [
+      "Membedakan Base64 (encoding), SHA-256 (hashing), dan AES/RSA (enkripsi)",
+      "Menjelaskan fungsi salt dan kenapa password wajib memakai Argon2id atau bcrypt",
+      "Memahami cara kerja sertifikat X.509 dan handshake TLS"
+    ],
+    "tags": [
+      "kriptografi",
+      "argon2",
+      "tls",
+      "hashing"
+    ],
+    "hook": "Base64 bukan enkripsi, dan MD5/SHA-256 polos tanpa salt terlalu cepat untuk melindungi password.",
+    "xp": 40,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k9-iam-01",
+    "module": "k9-iam",
+    "order": 9,
+    "title": "AuthN, AuthZ, RBAC, Session, JWT, OAuth 2.0 & Passkey",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k8-kriptografi-01"
+    ],
+    "objectives": [
+      "Membedakan Autentikasi (siapa kamu) dan Otorisasi (apa hakmu)",
+      "Merancang RBAC yang bersih serta memilih Session Cookie vs JWT secara tepat",
+      "Memahami alur OAuth 2.0 + OIDC dan keunggulan Passkey tahan phishing"
+    ],
+    "tags": [
+      "iam",
+      "rbac",
+      "jwt",
+      "oauth2",
+      "passkey"
+    ],
+    "hook": "Kasir yang sudah login bukan berarti boleh menghapus laporan keuangan atau mengubah harga barang.",
+    "xp": 40,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k10-keamanan-web-01",
+    "module": "k10-keamanan-web",
+    "order": 10,
+    "title": "OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers",
+    "level": "advanced",
+    "tier": 3,
+    "tierName": "advanced",
+    "estMinutes": 45,
+    "prereq": [
+      "cyber-k9-iam-01"
+    ],
+    "objectives": [
+      "Menguasai seluruh 10 kategori OWASP Top 10:2025 (A01 sampai A10) beserta pola tambalannya",
+      "Mencegah SQL Injection dengan parameterized query serta XSS/CSRF dengan CSP & SameSite",
+      "Mengonfigurasi HTTP security headers wajib (HSTS, CSP, X-Frame-Options)"
+    ],
+    "tags": [
+      "owasp-2025",
+      "xss",
+      "csrf",
+      "sqli",
+      "web-security"
+    ],
+    "hook": "Hampir seluruh kebocoran data web di dunia berakar dari 10 pola kesalahan yang sama berulang kali.",
+    "xp": 50,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k11-api-mobile-01",
+    "module": "k11-api-mobile",
+    "order": 11,
+    "title": "Keamanan API (BOLA, Rate Limit) & Mobile (Flutter/Android)",
+    "level": "advanced",
+    "tier": 3,
+    "tierName": "advanced",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k10-keamanan-web-01"
+    ],
+    "objectives": [
+      "Mencegah Broken Object Level Authorization (BOLA/IDOR) di setiap endpoint API",
+      "Menerapkan rate limiting, validasi skema ketat, dan pencegahan mass assignment",
+      "Menyimpan token aman di Flutter/Android (Keystore/Keychain) tanpa menaruh secret di APK"
+    ],
+    "tags": [
+      "api-security",
+      "bola",
+      "flutter-security",
+      "android-security"
+    ],
+    "hook": "Mengubah `/api/orders/101` menjadi `/102` tidak boleh pernah menampilkan pesanan pelanggan lain.",
+    "xp": 45,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k12-devsecops-01",
+    "module": "k12-devsecops",
+    "order": 12,
+    "title": "Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM",
+    "level": "advanced",
+    "tier": 3,
+    "tierName": "advanced",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k11-api-mobile-01"
+    ],
+    "objectives": [
+      "Memakai framework STRIDE saat merancang fitur baru sebelum menulis kode",
+      "Mengintegrasikan SAST, DAST, pemindai secret, dan audit dependensi ke CI/CD",
+      "Menghasilkan SBOM untuk melacak kerentanan rantai pasok software"
+    ],
+    "tags": [
+      "devsecops",
+      "stride",
+      "sast",
+      "dast",
+      "sbom"
+    ],
+    "hook": "Menemukan API key yang ter-commit di GitHub Actions jauh lebih murah daripada setelah server dibobol.",
+    "xp": 45,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k13-cloud-container-01",
+    "module": "k13-cloud-container",
+    "order": 13,
+    "title": "Cloud IAM, Secrets, Docker Non-Root & Kubernetes Dasar",
+    "level": "advanced",
+    "tier": 3,
+    "tierName": "advanced",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k12-devsecops-01"
+    ],
+    "objectives": [
+      "Memahami Shared Responsibility Model di cloud agar tidak salah mengira semuanya otomatis aman",
+      "Menerapkan IAM least-privilege, blokir bucket publik, dan manajemen secrets",
+      "Mengeraskan Dockerfile (non-root user, image minimal, Trivy scan) & NetworkPolicy K8s"
+    ],
+    "tags": [
+      "cloud-security",
+      "docker",
+      "kubernetes",
+      "iam"
+    ],
+    "hook": "Satu storage bucket yang lupa dikunci privat cukup untuk membocorkan jutaan dokumen pelanggan.",
+    "xp": 45,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k14-deteksi-respons-01",
+    "module": "k14-deteksi-respons",
+    "order": 14,
+    "title": "SIEM, IDS/IPS, EDR, MITRE ATT&CK & Respons Insiden",
+    "level": "expert",
+    "tier": 4,
+    "tierName": "expert",
+    "estMinutes": 40,
+    "prereq": [
+      "cyber-k13-cloud-container-01"
+    ],
+    "objectives": [
+      "Membedakan fungsi SIEM, IDS/IPS, dan EDR serta memetakan serangan dengan MITRE ATT&CK",
+      "Menjalankan 6 tahap Incident Response (Preparation â†’ Containment â†’ Recovery â†’ Lessons Learned)",
+      "Menyusun kronologi insiden dan menjaga rantai bukti forensik dasar dari log"
+    ],
+    "tags": [
+      "soc",
+      "siem",
+      "edr",
+      "mitre-attack",
+      "incident-response"
+    ],
+    "hook": "Pencegahan tidak pernah 100% sempurna; kecepatan deteksi dan respons menentukan selamat tidaknya bisnis.",
+    "xp": 50,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k15-tata-kelola-01",
+    "module": "k15-tata-kelola",
+    "order": 15,
+    "title": "Risk Register, ISO 27001, NIST CSF 2.0 & Audit GRC",
+    "level": "expert",
+    "tier": 4,
+    "tierName": "expert",
+    "estMinutes": 35,
+    "prereq": [
+      "cyber-k14-deteksi-respons-01"
+    ],
+    "objectives": [
+      "Menyusun Risk Register (Likelihood Ã— Impact) dan memilih strategi mitigasi risiko",
+      "Memahami 6 fungsi inti NIST CSF 2.0 (Govern, Identify, Protect, Detect, Respond, Recover)",
+      "Menghubungkan kebijakan keamanan, ISO 27001, dan Business Continuity Planning (BCP)"
+    ],
+    "tags": [
+      "grc",
+      "iso27001",
+      "nist-csf",
+      "risk-management"
+    ],
+    "hook": "Anggaran keamanan selalu terbatas; GRC memastikan uang dihabiskan pada risiko terbesar terlebih dahulu.",
+    "xp": 50,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
+  },
+  {
+    "id": "cyber-k16-pengujian-karier-01",
+    "module": "k16-pengujian-karier",
+    "order": 16,
+    "title": "Pengujian Berizin, CVSS, Laporan, CTF & Keamanan AI",
+    "level": "expert",
+    "tier": 4,
+    "tierName": "expert",
+    "estMinutes": 40,
+    "prereq": [
+      "cyber-k15-tata-kelola-01"
+    ],
+    "objectives": [
+      "Menjalankan metodologi pengujian berizin, menilai keparahan dengan CVSS, dan menulis laporan bernilai",
+      "Mengenali risiko keamanan AI modern: Prompt Injection, kebocoran data, dan over-privileged agent",
+      "Memilih jalur karier & sertifikasi (Blue Team/SOC, AppSec, Cloud, Pentest, GRC)"
+    ],
+    "tags": [
+      "pentest",
+      "cvss",
+      "ai-security",
+      "prompt-injection",
+      "ctf"
+    ],
+    "hook": "Menemukan celah baru setengah jalan; laporan yang jelas & aman dari prompt injection adalah pembeda profesional.",
+    "xp": 50,
+    "track": "cyber-security",
+    "components": [
+      "concept",
+      "interactive-lab",
+      "quiz"
+    ],
+    "srsCards": "auto"
   }
 ]

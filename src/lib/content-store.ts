@@ -187,6 +187,10 @@ const TRACK_SLUG_ALIASES: Record<string, string> = {
   "desain-ui-ux": "ui-ux",
   "uiux-design-systems": "ui-ux",
   "track-j": "ui-ux",
+  "cyber": "cyber-security",
+  "security": "cyber-security",
+  "keamanan": "cyber-security",
+  "track-k": "cyber-security",
 };
 
 export function resolveCanonicalTrackId(slugOrId: string): string {
@@ -196,7 +200,7 @@ export function resolveCanonicalTrackId(slugOrId: string): string {
 }
 
 export function getTrackVisualMeta(trackId: string): {
-  category: "Bahasa" | "Fondasi" | "Arsitektur" | "ML & CV" | "UI/UX" | "Interview";
+  category: "Bahasa" | "Fondasi" | "Arsitektur" | "ML & CV" | "UI/UX" | "Interview" | "Keamanan";
   emblem: string;
   color: string;
   levelRange: string;
@@ -279,6 +283,13 @@ export function getTrackVisualMeta(trackId: string): {
         color: "#F43F5E",
         levelRange: "Pemula → Lanjut",
       };
+    case "cyber-security":
+      return {
+        category: "Keamanan",
+        emblem: "/assets/3d/emblem/emblem-cyber-security@2x.webp",
+        color: "#DC2626",
+        levelRange: "Pemula → Junior",
+      };
     default:
       return {
         category: "Bahasa",
@@ -295,7 +306,7 @@ export interface CatalogTrackSummary {
   code: string;
   title: string;
   subtitle: string;
-  category: "Bahasa" | "Fondasi" | "Arsitektur" | "ML & CV" | "UI/UX" | "Interview";
+  category: "Bahasa" | "Fondasi" | "Arsitektur" | "ML & CV" | "UI/UX" | "Interview" | "Keamanan";
   levelRange: string;
   emblem: string;
   color: string;

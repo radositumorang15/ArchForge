@@ -34,6 +34,7 @@ export function TracksCatalogueView({
     "Bahasa",
     "Interview",
     "Arsitektur",
+    "Keamanan",
     "ML & CV",
     "UI/UX",
   ];

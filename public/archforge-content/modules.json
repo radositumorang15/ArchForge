@@ -502,5 +502,133 @@
     "title": "J6 Evaluasi",
     "goal": "Uji kegunaan, heuristik, aksesibilitas",
     "miniProject": "Satu desain → dua implementasi"
+  },
+  {
+    "id": "k1-pengantar",
+    "trackId": "cyber-security",
+    "order": 1,
+    "title": "K1 Pengantar Cyber Security",
+    "goal": "CIA triad; aset, ancaman, kerentanan, risiko; jenis penyerang & peran industri",
+    "miniProject": "Petakan risiko sebuah toko online"
+  },
+  {
+    "id": "k2-etika-hukum",
+    "trackId": "cyber-security",
+    "order": 2,
+    "title": "K2 Etika dan Hukum",
+    "goal": "UU ITE, UU PDP, izin tertulis, batas cakupan, dan pelaporan bertanggung jawab",
+    "miniProject": "Nilai kasus legalitas & batas cakupan"
+  },
+  {
+    "id": "k3-keamanan-diri",
+    "trackId": "cyber-security",
+    "order": 3,
+    "title": "K3 Keamanan Diri",
+    "goal": "Password & passphrase, password manager, MFA, update, dan backup 3-2-1",
+    "miniProject": "Audit keamanan akun pribadi"
+  },
+  {
+    "id": "k4-rekayasa-sosial",
+    "trackId": "cyber-security",
+    "order": 4,
+    "title": "K4 Rekayasa Sosial",
+    "goal": "Mengenali phishing, smishing, pretexting, file APK palsu, dan QR palsu",
+    "miniProject": "Tandai ciri penipuan di Inbox Phishing Live"
+  },
+  {
+    "id": "k5-jaringan-security",
+    "trackId": "cyber-security",
+    "order": 5,
+    "title": "K5 Jaringan untuk Security",
+    "goal": "TCP/IP, port, DNS, HTTP/TLS, NAT, VPN, firewall, dan keamanan Wi-Fi",
+    "miniProject": "Baca tangkapan paket & susun aturan firewall"
+  },
+  {
+    "id": "k6-os-hardening",
+    "trackId": "cyber-security",
+    "order": 6,
+    "title": "K6 Linux dan Windows Hardening",
+    "goal": "User, grup, izin file, proses, service, log, dan hardening server dasar",
+    "miniProject": "Perbaiki server yang salah konfigurasi"
+  },
+  {
+    "id": "k7-scripting",
+    "trackId": "cyber-security",
+    "order": 7,
+    "title": "K7 Scripting untuk Security",
+    "goal": "Python dan Bash untuk parsing log, cek integritas file SHA-256, dan otomasi",
+    "miniProject": "Skrip pencari login gagal & pemeriksa hash"
+  },
+  {
+    "id": "k8-kriptografi",
+    "trackId": "cyber-security",
+    "order": 8,
+    "title": "K8 Kriptografi Praktis",
+    "goal": "Encoding vs hashing vs enkripsi, salt, simetris, asimetris, tanda tangan, TLS",
+    "miniProject": "Simpan password aman dengan Argon2/bcrypt"
+  },
+  {
+    "id": "k9-iam",
+    "trackId": "cyber-security",
+    "order": 9,
+    "title": "K9 Identitas dan Akses (IAM)",
+    "goal": "Autentikasi, otorisasi, RBAC, sesi, cookie, JWT, OAuth 2.0, OIDC, dan passkey",
+    "miniProject": "Rancang hak akses aplikasi kasir"
+  },
+  {
+    "id": "k10-keamanan-web",
+    "trackId": "cyber-security",
+    "order": 10,
+    "title": "K10 Keamanan Web & OWASP Top 10:2025",
+    "goal": "OWASP Top 10:2025 (A01â€“A10), CSRF, XSS, dan header keamanan HTTP",
+    "miniProject": "Temukan lalu tambal celah di app latihan"
+  },
+  {
+    "id": "k11-api-mobile",
+    "trackId": "cyber-security",
+    "order": 11,
+    "title": "K11 Keamanan API dan Mobile",
+    "goal": "Otorisasi per objek (BOLA), rate limit, validasi, penyimpanan aman Flutter & Android",
+    "miniProject": "Amankan API dan app mobile contoh"
+  },
+  {
+    "id": "k12-devsecops",
+    "trackId": "cyber-security",
+    "order": 12,
+    "title": "K12 DevSecOps & Pipeline Aman",
+    "goal": "Threat modeling STRIDE, code review, SAST, DAST, secret scan, dan SBOM",
+    "miniProject": "Pasang pemeriksaan keamanan di CI/CD"
+  },
+  {
+    "id": "k13-cloud-container",
+    "trackId": "cyber-security",
+    "order": 13,
+    "title": "K13 Cloud dan Container Security",
+    "goal": "Shared responsibility, IAM least-privilege, secrets, Docker non-root, Kubernetes dasar",
+    "miniProject": "Tutup kebocoran bucket & container root"
+  },
+  {
+    "id": "k14-deteksi-respons",
+    "trackId": "cyber-security",
+    "order": 14,
+    "title": "K14 Deteksi, SOC, dan Respons Insiden",
+    "goal": "SIEM, IDS/IPS, EDR, MITRE ATT&CK, malware, tahapan insiden, forensik dasar",
+    "miniProject": "Susun kronologi insiden dari log"
+  },
+  {
+    "id": "k15-tata-kelola",
+    "trackId": "cyber-security",
+    "order": 15,
+    "title": "K15 Tata Kelola & Manajemen Risiko (GRC)",
+    "goal": "Manajemen risiko, kebijakan, ISO 27001, NIST CSF 2.0, BCP, dan audit",
+    "miniProject": "Buat register risiko organisasi"
+  },
+  {
+    "id": "k16-pengujian-karier",
+    "trackId": "cyber-security",
+    "order": 16,
+    "title": "K16 Pengujian Berizin, AI Security & Karier",
+    "goal": "Metodologi pentest berizin, CVSS, laporan, CTF, keamanan AI & prompt injection",
+    "miniProject": "Tulis laporan temuan & mitigasi prompt injection"
   }
 ]

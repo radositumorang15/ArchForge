@@ -7,6 +7,7 @@ import { getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
 import { RUST_LEVELS, type RustProjectSpec } from "@/data/rust-course";
 import { RustExtrasPanel } from "@/components/rust/RustCourseView";
+import { CyberExtrasPanel } from "@/components/cyber/CyberExtrasPanel";
 import { Play, CheckCircle2, BookOpen, ArrowRight, Target, FolderGit2, Wrench } from "lucide-react";
 
 interface TrackDetailPageProps {
@@ -251,6 +252,16 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
               Capstone, Jadwal 24 Minggu, Sumber Resmi & Checklist Expert
             </h2>
             <RustExtrasPanel />
+          </div>
+        )}
+
+        {/* Track K Extras: Live labs, real-time projects, 11 server labs, field map, roadmap */}
+        {track.id === "cyber-security" && (
+          <div className="pt-4 border-t border-line space-y-3">
+            <h2 className="text-base font-bold text-ink-900">
+              Lab Langsung, Proyek Real-Time, Pertahanan Server & Peta Karier
+            </h2>
+            <CyberExtrasPanel />
           </div>
         )}
       </div>

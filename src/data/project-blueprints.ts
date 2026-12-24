@@ -416,4 +416,65 @@ GET  /api/notes
 POST /api/notes`,
     testCommand: "cargo test && flutter test && ./gradlew test",
   },
+  "proj-cyber-fim": {
+    folderTree: `file-integrity-monitor/\n├─ fim.py (init & check baseline SHA-256)\n├─ tests/test_fim.py\n├─ baseline.json\n└─ README.md`,
+    milestones: [
+      "Tulis fungsi hash_file(path) memakai hashlib.sha256 dengan pembacaan chunk 64KB.",
+      "Tambahkan perintah `init <folder>` untuk membuat snapshot baseline.json.",
+      "Tambahkan perintah `check <folder>` untuk melaporkan file modified, added, dan deleted.",
+      "Tulis minimal 5 unit test pytest termasuk kasus perubahan 1 byte.",
+    ],
+    starterSnippet: `import hashlib, json, pathlib
+
+def sha256_file(p: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()`,
+    testCommand: "pytest -v",
+  },
+  "proj-cyber-auth": {
+    folderTree: `secure-auth-mfa/\n├─ src/auth.py (Argon2id + TOTP + rate limiter)\n├─ src/audit.py (structured security logs)\n├─ tests/test_auth.py\n└─ README.md`,
+    milestones: [
+      "Implementasikan register & login dengan Argon2id/bcrypt (salt unik otomatis).",
+      "Tambahkan verifikasi MFA TOTP 6 digit (pyotp) dan backup recovery codes.",
+      "Pasang rate limiter berbasis IP + akun (kunci sementara setelah 5 gagal).",
+      "Catat seluruh event login ke audit log JSON tanpa pernah menulis password polos.",
+    ],
+    starterSnippet: `from argon2 import PasswordHasher
+ph = PasswordHasher()
+hashed = ph.hash("passphrase-panjang-dan-unik")
+assert ph.verify(hashed, "passphrase-panjang-dan-unik")`,
+    testCommand: "pytest -v",
+  },
+  "proj-cyber-log-siem": {
+    folderTree: `mini-siem-analyzer/\n├─ parser.py (SSH & Nginx log parser)\n├─ rules.json (threshold brute-force & scan)\n├─ report.py (ringkasan insiden & IP)\n└─ tests/test_rules.py`,
+    milestones: [
+      "Parse file log SSH (`Failed password`) dan Nginx access log (status 404/500).",
+      "Kelompokkan percobaan gagal per IP dalam jendela waktu 5 menit.",
+      "Picu peringatan terklasifikasi (LOW/MED/HIGH) sesuai rules.json.",
+      "Sertakan sampel log simulasi dan test otomatis untuk tiap aturan deteksi.",
+    ],
+    starterSnippet: `import re
+from collections import Counter
+IP_RE = re.compile(r"from (\\d+\\.\\d+\\.\\d+\\.\\d+)")
+# Hitung IP yang gagal login > 5 kali`,
+    testCommand: "pytest -v",
+  },
+  "proj-cyber-capstone": {
+    folderTree: `cyber-capstone-hardening/\n├─ threat-model-stride.md\n├─ .github/workflows/devsecops.yml\n├─ Dockerfile (non-root + minimal)\n├─ patches/ (perbaikan OWASP Top 10:2025)\n└─ security-report-cvss.md`,
+    milestones: [
+      "Buat Threat Model STRIDE & Risk Register untuk aplikasi latihan pilihanmu.",
+      "Pasang GitHub Actions: secret scanning (gitleaks), dependency audit, dan Trivy container scan.",
+      "Tambal celah OWASP Top 10:2025 (A01–A10) dan buktikan dengan regression test.",
+      "Tulis laporan audit eksekutif lengkap dengan skor CVSS sebelum vs sesudah perbaikan.",
+    ],
+    starterSnippet: `# Contoh Dockerfile Non-Root Aman
+FROM node:22-alpine
+RUN addgroup -S app && adduser -S app -G app
+USER app
+WORKDIR /app`,
+    testCommand: "trivy image --severity HIGH,CRITICAL app:latest",
+  },
 };

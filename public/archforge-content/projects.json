@@ -844,5 +844,124 @@
       "demoUrl": true,
       "screenshots": true
     }
+  },
+  {
+    "id": "proj-cyber-fim",
+    "track": "cyber-security",
+    "tracks": [
+      "cyber-security",
+      "python"
+    ],
+    "tier": 1,
+    "kind": "project",
+    "title": "P1 Cyber: Pemeriksa Integritas File (FIM)",
+    "brief": "Bangun CLI Python yang membuat baseline hash SHA-256 sebuah folder konfigurasi dan langsung memberi peringatan jika ada file diubah, ditambah, atau dihapus.",
+    "acceptanceCriteria": [
+      "Menyimpan baseline SHA-256 ke JSON terstruktur",
+      "Mendeteksi file modified, added, dan deleted secara akurat",
+      "Minimal 5 unit test pytest termasuk kasus file diubah 1 byte"
+    ],
+    "rubric": [
+      "Akurasi hashing SHA-256",
+      "Penanganan error & izin file",
+      "Dokumentasi & test"
+    ],
+    "stack": [
+      "Python",
+      "hashlib",
+      "pytest"
+    ],
+    "estHours": 4
+  },
+  {
+    "id": "proj-cyber-auth",
+    "track": "cyber-security",
+    "tracks": [
+      "cyber-security",
+      "rust",
+      "python"
+    ],
+    "tier": 2,
+    "kind": "project",
+    "title": "P2 Cyber: Aplikasi Login Aman + MFA TOTP + Audit Log",
+    "brief": "Implementasikan backend login memakai Argon2id, cookie HttpOnly/SameSite, MFA TOTP 6 digit, rate limiting brute-force, dan audit log terstruktur.",
+    "acceptanceCriteria": [
+      "Password di-hash Argon2id/bcrypt dengan salt unik",
+      "Rate limiter mengunci setelah 5 percobaan gagal beruntun",
+      "Audit log mencatat login sukses/gagal tanpa membocorkan password"
+    ],
+    "rubric": [
+      "Kriptografi password",
+      "MFA & proteksi sesi",
+      "Audit log & test keamanan"
+    ],
+    "stack": [
+      "Python/Rust",
+      "Argon2id",
+      "TOTP",
+      "PostgreSQL"
+    ],
+    "estHours": 10
+  },
+  {
+    "id": "proj-cyber-log-siem",
+    "track": "cyber-security",
+    "tracks": [
+      "cyber-security",
+      "python"
+    ],
+    "tier": 3,
+    "kind": "project",
+    "title": "P3 Cyber: Penganalisis Log & Mini-SIEM Dashboard",
+    "brief": "Parser log SSH/Nginx/API yang mendeteksi pola brute-force, directory scanning, dan lonjakan HTTP 5xx lalu menampilkan alert terklasifikasi.",
+    "acceptanceCriteria": [
+      "Mendukung parsing minimal 2 format log (SSH auth & HTTP access)",
+      "Aturan deteksi brute-force & anomali dapat dikonfigurasi (YAML/JSON)",
+      "Menghasilkan ringkasan insiden beserta IP & timestamp"
+    ],
+    "rubric": [
+      "Akurasi deteksi",
+      "Kejelasan alert & kronologi",
+      "Unit test dengan sampel log"
+    ],
+    "stack": [
+      "Python",
+      "Regex",
+      "JSON/CSV",
+      "Dashboard UI"
+    ],
+    "estHours": 12
+  },
+  {
+    "id": "proj-cyber-capstone",
+    "track": "cyber-security",
+    "tracks": [
+      "cyber-security",
+      "system-design"
+    ],
+    "tier": 4,
+    "kind": "project",
+    "title": "Capstone Cyber: Amankan 1 Aplikasi Penuh (Threat Model â†’ Laporan)",
+    "brief": "Pilih satu aplikasi latihan, buat Threat Model STRIDE, pasang CI DevSecOps (SAST/secret scan/SBOM), tambal celah OWASP Top 10:2025, keraskan Docker non-root, lalu tulis laporan audit + CVSS.",
+    "acceptanceCriteria": [
+      "Dokumen Threat Model STRIDE & Risk Register lengkap",
+      "CI GitHub Actions menjalankan pemindaian secret & dependensi",
+      "Seluruh celah kritis/tinggi ditambal dan diverifikasi dengan test",
+      "Laporan akhir dengan skor CVSS sebelum vs sesudah perbaikan"
+    ],
+    "rubric": [
+      "Kedalaman Threat Model",
+      "Kualitas tambalan OWASP",
+      "Otomasi DevSecOps",
+      "Kualitas laporan eksekutif"
+    ],
+    "stack": [
+      "STRIDE",
+      "GitHub Actions",
+      "Docker",
+      "Trivy",
+      "OWASP 2025"
+    ],
+    "estHours": 20
   }
 ]
