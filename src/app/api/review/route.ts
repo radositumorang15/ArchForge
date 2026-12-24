@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createEmptyCard, fsrs, generatorParameters, Rating, type Card, type Grade, State } from "ts-fsrs";
 import { query, queryOne } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { getDefaultSrsCards } from "@/lib/content-store";
+import { getDefaultSrsCardsFromDb } from "@/lib/content-db";
 
 const f = fsrs(generatorParameters({ enable_fuzz: false }));
 
@@ -83,7 +83,7 @@ export async function GET() {
         [session.profileId]
       );
       if ((total?.cnt ?? 0) === 0) {
-        const starters = getDefaultSrsCards();
+        const starters = await getDefaultSrsCardsFromDb();
         for (const s of starters) {
           await query(
             `INSERT INTO public.review_cards (user_id, source_id, question, answer, track, due, stability, difficulty, state, reps, lapses)

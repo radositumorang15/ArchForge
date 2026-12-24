@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { RAW_SD_SCENARIOS } from "@/lib/content-store";
+import { getContentCatalog } from "@/lib/content-db";
 
 export async function GET() {
-  return NextResponse.json({ scenarios: RAW_SD_SCENARIOS });
+  const catalog = await getContentCatalog();
+  return NextResponse.json({ scenarios: catalog.sdScenarios });
 }

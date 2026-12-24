@@ -9,11 +9,13 @@ import {
   Sparkles,
   CheckCircle2,
 } from "lucide-react";
-import { getAllTracksSummary, getCurriculumStats } from "@/lib/content-store";
+import { getAllTracksSummaryFromDb, getCurriculumStatsFromDb } from "@/lib/content-db";
 
-export default function LandingPage() {
-  const tracks = getAllTracksSummary();
-  const stats = getCurriculumStats();
+export default async function LandingPage() {
+  const [tracks, stats] = await Promise.all([
+    getAllTracksSummaryFromDb(),
+    getCurriculumStatsFromDb(),
+  ]);
 
   return (
     <div className="min-h-screen w-full relative bg-bg-0 text-white selection:bg-orange-500/30">

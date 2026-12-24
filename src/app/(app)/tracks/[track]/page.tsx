@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTrackDetail } from "@/lib/content-store";
+import { getTrackDetailFromDb } from "@/lib/content-db";
 import { getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
 import { RUST_LEVELS, type RustProjectSpec } from "@/data/rust-course";
@@ -35,7 +35,7 @@ export default async function TrackDetailPage({ params }: TrackDetailPageProps) 
   const session = await getSession();
   const progress = await getUserLessonProgress(session?.profileId);
 
-  const track = getTrackDetail(trackSlug, progress.completedLessonIds);
+  const track = await getTrackDetailFromDb(trackSlug, progress.completedLessonIds);
   if (!track) {
     notFound();
   }

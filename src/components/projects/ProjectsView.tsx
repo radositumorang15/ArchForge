@@ -16,7 +16,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { RawProject, RawTrack } from "@/lib/content-store";
-import { PROJECT_BLUEPRINTS } from "@/data/project-blueprints";
+import type { ProjectBlueprint } from "@/data/project-blueprints";
+
+type ProjectWithBlueprint = RawProject & { blueprint?: ProjectBlueprint | null };
 
 interface ExistingSubmission {
   project_id: string;
@@ -28,7 +30,7 @@ interface ExistingSubmission {
 
 interface ProjectsViewProps {
   initialSubmissions?: ExistingSubmission[];
-  projects: RawProject[];
+  projects: ProjectWithBlueprint[];
   tracks: Array<Pick<RawTrack, "id" | "code">>;
   trackEmblems: Record<string, string>;
 }
@@ -289,7 +291,7 @@ export function ProjectsView({
                 </div>
 
                 {/* In-app Step-by-Step Blueprint */}
-                {PROJECT_BLUEPRINTS[proj.id] && (
+                {proj.blueprint && (
                   <div className="rounded-xl border border-orange-200 bg-orange-50/50 overflow-hidden">
                     <button
                       type="button"
@@ -313,13 +315,13 @@ export function ProjectsView({
                         <div>
                           <div className="font-bold text-[11px] text-ink-800 mb-1">Struktur Folder:</div>
                           <pre className="p-2 rounded-lg bg-[#141210] text-white/85 font-mono text-[11px] overflow-x-auto">
-                            {PROJECT_BLUEPRINTS[proj.id].folderTree}
+                            {proj.blueprint.folderTree}
                           </pre>
                         </div>
                         <div>
                           <div className="font-bold text-[11px] text-ink-800 mb-1">Milestone Pengerjaan:</div>
                           <ol className="list-decimal pl-4 space-y-1">
-                            {PROJECT_BLUEPRINTS[proj.id].milestones.map((m, idx) => (
+                            {proj.blueprint.milestones.map((m, idx) => (
                               <li key={idx}>{m}</li>
                             ))}
                           </ol>
@@ -330,7 +332,7 @@ export function ProjectsView({
                             <button
                               type="button"
                               onClick={() => {
-                                navigator.clipboard.writeText(PROJECT_BLUEPRINTS[proj.id].starterSnippet).catch(() => {});
+                                navigator.clipboard.writeText(proj.blueprint!.starterSnippet).catch(() => {});
                                 setCopiedStarter(proj.id);
                                 setTimeout(() => setCopiedStarter(null), 1500);
                               }}
@@ -341,13 +343,13 @@ export function ProjectsView({
                             </button>
                           </div>
                           <pre className="p-2 rounded-lg bg-[#141210] text-orange-200 font-mono text-[11px] overflow-x-auto">
-                            {PROJECT_BLUEPRINTS[proj.id].starterSnippet}
+                            {proj.blueprint.starterSnippet}
                           </pre>
                         </div>
                         <div className="text-[11px] text-ink-600">
                           <strong>Perintah tes:</strong>{" "}
                           <code className="px-1.5 py-0.5 rounded bg-white border border-line font-mono">
-                            {PROJECT_BLUEPRINTS[proj.id].testCommand}
+                            {proj.blueprint.testCommand}
                           </code>
                         </div>
                       </div>

@@ -1,8 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { DsaProblemWorkspace } from "@/components/practice/DsaProblemWorkspace";
-import { RAW_DSA_PROBLEMS } from "@/lib/content-store";
-import { DSA_RUST_PACKS } from "@/data/dsa-rust";
+import { getContentCatalog } from "@/lib/content-db";
 
 export default async function DsaProblemPage({
   params,
@@ -10,11 +9,12 @@ export default async function DsaProblemPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const problem = RAW_DSA_PROBLEMS.find((p) => p.id === id);
+  const catalog = await getContentCatalog();
+  const problem = catalog.dsaProblems.find((p) => p.id === id);
 
   if (!problem) {
     notFound();
   }
 
-  return <DsaProblemWorkspace problem={problem} rustPack={DSA_RUST_PACKS[problem.id]} />;
+  return <DsaProblemWorkspace problem={problem} rustPack={problem.rustPack || undefined} />;
 }

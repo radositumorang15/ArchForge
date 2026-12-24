@@ -2,13 +2,11 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { LessonWorkspace } from "@/components/learn/LessonWorkspace";
 import {
-  getLessonDetail,
-  getTrackDetail,
-  getFirstLessonOfTrack,
-} from "@/lib/content-store";
+  getLessonDetailFromDb,
+  getTrackDetailFromDb,
+} from "@/lib/content-db";
 import { getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
-import { getLessonInteractive } from "@/data/interactive";
 
 interface LessonPageProps {
   params: Promise<{
@@ -24,21 +22,15 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const session = await getSession();
   const progress = await getUserLessonProgress(session?.profileId);
 
-  let detail = getLessonDetail(lessonSlug);
-  if (!detail) {
-    const first = getFirstLessonOfTrack(trackSlug);
-    if (first) {
-      detail = getLessonDetail(first.lesson);
-    }
-  }
+  const detail = await getLessonDetailFromDb(lessonSlug, trackSlug);
 
   if (!detail || !detail.track || !detail.module) {
     notFound();
   }
 
-  const trackDetail = getTrackDetail(detail.track.id, progress.completedLessonIds);
-  const currentModule = trackDetail?.modules.find((m) => m.id === detail!.module!.id);
-  const interactiveConfig = getLessonInteractive(detail.lesson.id);
+  const trackDetail = await getTrackDetailFromDb(detail.track.id, progress.completedLessonIds);
+  const currentModule = trackDetail?.modules.find((m) => m.id === detail.module!.id);
+  const interactiveConfig = detail.interactiveConfig;
 
   return (
     <LessonWorkspace

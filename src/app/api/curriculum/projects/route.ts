@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { RAW_PROJECTS, RAW_TRACKS } from "@/lib/content-store";
+import { getContentCatalog } from "@/lib/content-db";
 
 export async function GET() {
-  const trackMap = new Map(RAW_TRACKS.map((t) => [t.id, t]));
-  const projects = RAW_PROJECTS.map((p) => {
+  const catalog = await getContentCatalog();
+  const trackMap = new Map(catalog.tracks.map((t) => [t.id, t]));
+  const projects = catalog.projects.map((p) => {
     const tId = p.track || p.tracks?.[0] || "cross-track";
     const t = trackMap.get(tId);
     return {

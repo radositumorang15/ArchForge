@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { RAW_DSA_PROBLEMS } from "@/lib/content-store";
+import { getContentCatalog } from "@/lib/content-db";
 
 export async function GET() {
-  return NextResponse.json({ problems: RAW_DSA_PROBLEMS });
+  const catalog = await getContentCatalog();
+  return NextResponse.json({ problems: catalog.dsaProblems });
 }

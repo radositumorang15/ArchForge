@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ProgressView } from "@/components/progress/ProgressView";
 import { getSession } from "@/lib/auth";
 import { getUserLearningSnapshot } from "@/lib/user-data";
-import { getAllTracksSummary, getCurriculumStats } from "@/lib/content-store";
+import { getAllTracksSummaryFromDb, getCurriculumStatsFromDb } from "@/lib/content-db";
 
 export default async function ProgressPage() {
   const session = await getSession();
@@ -12,8 +12,10 @@ export default async function ProgressPage() {
   }
 
   const snapshot = await getUserLearningSnapshot(session.profileId);
-  const tracks = getAllTracksSummary(snapshot.completedLessonIds);
-  const stats = getCurriculumStats();
+  const [tracks, stats] = await Promise.all([
+    getAllTracksSummaryFromDb(snapshot.completedLessonIds),
+    getCurriculumStatsFromDb(),
+  ]);
 
   return (
     <ProgressView

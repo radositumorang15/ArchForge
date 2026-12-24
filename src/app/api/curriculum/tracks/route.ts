@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAllTracksSummary } from "@/lib/content-store";
+import { getAllTracksSummaryFromDb } from "@/lib/content-db";
 import { getUserLearningSnapshot } from "@/lib/user-data";
 
 export async function GET() {
   const snapshot = await getUserLearningSnapshot();
-  const tracks = getAllTracksSummary(snapshot.completedLessonIds);
+  const tracks = await getAllTracksSummaryFromDb(snapshot.completedLessonIds);
   return NextResponse.json({ tracks });
 }
