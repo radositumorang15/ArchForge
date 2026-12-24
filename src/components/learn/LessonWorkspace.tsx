@@ -20,11 +20,13 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { InteractiveMemoryVisualizer } from "./InteractiveMemoryVisualizer";
+import { InteractiveLessonLab } from "@/components/interactive/InteractiveLessonLab";
 import { MarkdownContent } from "./MarkdownContent";
 import { ExerciseRunner } from "./ExerciseRunner";
 import { cn } from "@/lib/utils";
 import { matchGlossaryForTags } from "@/lib/glossary";
 import type { RawExercise, RawLesson } from "@/lib/content-store";
+import type { LessonInteractiveConfig } from "@/types/interactive";
 
 interface LessonWorkspaceProps {
   track: {
@@ -51,6 +53,7 @@ interface LessonWorkspaceProps {
   nextLesson: { id: string; title: string; href: string } | null;
   initialCompleted?: boolean;
   initialNotes?: string;
+  interactiveConfig?: LessonInteractiveConfig | null;
 }
 
 export function LessonWorkspace({
@@ -64,6 +67,7 @@ export function LessonWorkspace({
   nextLesson,
   initialCompleted = false,
   initialNotes = "",
+  interactiveConfig = null,
 }: LessonWorkspaceProps) {
   const [step, setStep] = useState<"learn" | "practice">("learn");
   const [activeExerciseIdx, setActiveExerciseIdx] = useState(0);
@@ -280,6 +284,9 @@ export function LessonWorkspace({
                 </ul>
               </div>
 
+              {/* Interactive Visual Lab (Fitur Seru ArchForge — langsung siap dimainkan!) */}
+              {interactiveConfig && <InteractiveLessonLab config={interactiveConfig} />}
+
               {/* Full Reading Article */}
               <article className="p-5 sm:p-7 rounded-2xl bg-white border border-line shadow-xs max-w-3xl">
                 <MarkdownContent content={markdownBody} />
@@ -287,19 +294,21 @@ export function LessonWorkspace({
 
               {/* Optional Collapsible Extras (so the page stays clean!) */}
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowVisualizer((v) => !v)}
-                  className={cn(
-                    "px-3.5 py-2 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition",
-                    showVisualizer
-                      ? "bg-orange-500 text-white border-orange-500"
-                      : "bg-white text-ink-700 border-line hover:border-orange-400"
-                  )}
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>{showVisualizer ? "Tutup Visualisasi Memori" : "Coba Visualisasi Memori"}</span>
-                </button>
+                {!interactiveConfig && (
+                  <button
+                    type="button"
+                    onClick={() => setShowVisualizer((v) => !v)}
+                    className={cn(
+                      "px-3.5 py-2 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition",
+                      showVisualizer
+                        ? "bg-orange-500 text-white border-orange-500"
+                        : "bg-white text-ink-700 border-line hover:border-orange-400"
+                    )}
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>{showVisualizer ? "Tutup Visualisasi Memori" : "Coba Visualisasi Memori"}</span>
+                  </button>
+                )}
                 {glossaryItems.length > 0 && (
                   <button
                     type="button"

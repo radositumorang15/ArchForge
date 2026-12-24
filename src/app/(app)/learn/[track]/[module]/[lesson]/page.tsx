@@ -8,6 +8,7 @@ import {
 } from "@/lib/content-store";
 import { getSession } from "@/lib/auth";
 import { getUserLessonProgress } from "@/lib/user-data";
+import { getLessonInteractive } from "@/data/interactive";
 
 interface LessonPageProps {
   params: Promise<{
@@ -37,6 +38,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   const trackDetail = getTrackDetail(detail.track.id, progress.completedLessonIds);
   const currentModule = trackDetail?.modules.find((m) => m.id === detail!.module!.id);
+  const interactiveConfig = getLessonInteractive(detail.lesson.id);
 
   return (
     <LessonWorkspace
@@ -73,6 +75,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       nextLesson={detail.nextLesson}
       initialCompleted={progress.completedLessonIds.has(detail.lesson.id)}
       initialNotes={progress.notesByLesson.get(detail.lesson.id) || ""}
+      interactiveConfig={interactiveConfig}
     />
   );
 }
