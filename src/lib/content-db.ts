@@ -88,7 +88,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   if (!isDatabaseConfigured()) return;
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_tracks (
+    CREATE TABLE IF NOT EXISTS public.af_tracks (
       id text PRIMARY KEY,
       code text NOT NULL,
       order_index smallint NOT NULL,
@@ -100,9 +100,9 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   `);
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_modules (
+    CREATE TABLE IF NOT EXISTS public.af_modules (
       id text PRIMARY KEY,
-      track_id text NOT NULL REFERENCES public.content_tracks(id) ON DELETE CASCADE,
+      track_id text NOT NULL REFERENCES public.af_tracks(id) ON DELETE CASCADE,
       order_index smallint NOT NULL,
       title text NOT NULL,
       goal text NOT NULL DEFAULT '',
@@ -112,10 +112,10 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   `);
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_lessons (
+    CREATE TABLE IF NOT EXISTS public.af_lessons (
       id text PRIMARY KEY,
-      track_id text NOT NULL REFERENCES public.content_tracks(id) ON DELETE CASCADE,
-      module_id text NOT NULL REFERENCES public.content_modules(id) ON DELETE CASCADE,
+      track_id text NOT NULL REFERENCES public.af_tracks(id) ON DELETE CASCADE,
+      module_id text NOT NULL REFERENCES public.af_modules(id) ON DELETE CASCADE,
       order_index smallint NOT NULL,
       title text NOT NULL,
       level text NOT NULL,
@@ -136,9 +136,9 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   `);
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_exercises (
+    CREATE TABLE IF NOT EXISTS public.af_exercises (
       id text PRIMARY KEY,
-      lesson_id text NOT NULL REFERENCES public.content_lessons(id) ON DELETE CASCADE,
+      lesson_id text NOT NULL REFERENCES public.af_lessons(id) ON DELETE CASCADE,
       track_id text NOT NULL,
       kind text NOT NULL,
       level text NOT NULL,
@@ -151,7 +151,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   `);
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_dsa_problems (
+    CREATE TABLE IF NOT EXISTS public.af_dsa_problems (
       id text PRIMARY KEY,
       pattern text NOT NULL,
       order_index smallint NOT NULL,
@@ -166,7 +166,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   `);
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_sd_scenarios (
+    CREATE TABLE IF NOT EXISTS public.af_sd_scenarios (
       id text PRIMARY KEY,
       order_index smallint NOT NULL,
       tier smallint NOT NULL DEFAULT 1,
@@ -179,7 +179,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   `);
 
   await query(`
-    CREATE TABLE IF NOT EXISTS public.content_projects (
+    CREATE TABLE IF NOT EXISTS public.af_projects (
       id text PRIMARY KEY,
       track_id text,
       tracks text[] NOT NULL DEFAULT '{}',
@@ -193,9 +193,17 @@ export async function ensureContentSeededInNeon(): Promise<void> {
     )
   `);
 
+  await Promise.all([
+    query(`CREATE INDEX IF NOT EXISTS idx_af_modules_track ON public.af_modules (track_id, order_index)`),
+    query(`CREATE INDEX IF NOT EXISTS idx_af_lessons_track_mod ON public.af_lessons (track_id, module_id, order_index)`),
+    query(`CREATE INDEX IF NOT EXISTS idx_af_exercises_lesson ON public.af_exercises (lesson_id)`),
+    query(`CREATE INDEX IF NOT EXISTS idx_af_exercises_track ON public.af_exercises (track_id)`),
+    query(`CREATE INDEX IF NOT EXISTS idx_af_projects_track ON public.af_projects (track_id, tier)`),
+  ]);
+
   // Upsert tracks
   await query(
-    `INSERT INTO public.content_tracks (id, code, order_index, title, description, languages, updated_at)
+    `INSERT INTO public.af_tracks (id, code, order_index, title, description, languages, updated_at)
      SELECT id, code, "order"::smallint, title, description, COALESCE(languages, '{}'::text[]), now()
      FROM jsonb_to_recordset($1::jsonb) AS x(
        id text, code text, "order" int, title text, description text, languages text[]
@@ -208,7 +216,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
 
   // Upsert modules
   await query(
-    `INSERT INTO public.content_modules (id, track_id, order_index, title, goal, mini_project, updated_at)
+    `INSERT INTO public.af_modules (id, track_id, order_index, title, goal, mini_project, updated_at)
      SELECT id, "trackId", "order"::smallint, title, COALESCE(goal, ''), "miniProject", now()
      FROM jsonb_to_recordset($1::jsonb) AS x(
        id text, "trackId" text, "order" int, title text, goal text, "miniProject" text
@@ -228,7 +236,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
   for (let i = 0; i < enrichedLessons.length; i += 55) {
     const batch = enrichedLessons.slice(i, i + 55);
     await query(
-      `INSERT INTO public.content_lessons (
+      `INSERT INTO public.af_lessons (
          id, track_id, module_id, order_index, title, level, tier, tier_name, est_minutes,
          prereq, objectives, tags, hook, components, xp, srs_cards, body_md, interactive_config, updated_at
        )
@@ -269,7 +277,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
       payload: e,
     }));
     await query(
-      `INSERT INTO public.content_exercises (
+      `INSERT INTO public.af_exercises (
          id, lesson_id, track_id, kind, level, tier, difficulty, points, payload, updated_at
        )
        SELECT id, lesson_id, track_id, kind, level, tier::smallint, difficulty::smallint, points::smallint, payload, now()
@@ -322,7 +330,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
 
   await Promise.all([
     query(
-      `INSERT INTO public.content_dsa_problems (
+      `INSERT INTO public.af_dsa_problems (
          id, pattern, order_index, tier, level, title, story, payload, rust_pack, updated_at
        )
        SELECT id, pattern, order_index::smallint, tier::smallint, level, title, story, payload, rust_pack, now()
@@ -337,7 +345,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
       [JSON.stringify(dsaRows)]
     ),
     query(
-      `INSERT INTO public.content_sd_scenarios (
+      `INSERT INTO public.af_sd_scenarios (
          id, order_index, tier, level, title, story, payload, updated_at
        )
        SELECT id, order_index::smallint, tier::smallint, level, title, story, payload, now()
@@ -350,7 +358,7 @@ export async function ensureContentSeededInNeon(): Promise<void> {
       [JSON.stringify(sdRows)]
     ),
     query(
-      `INSERT INTO public.content_projects (
+      `INSERT INTO public.af_projects (
          id, track_id, tracks, tier, kind, title, brief, payload, blueprint, updated_at
        )
        SELECT id, track_id, COALESCE(tracks, '{}'::text[]), tier::smallint, kind, title, brief, payload, blueprint, now()
@@ -375,7 +383,7 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
   try {
     // Check if seeded in 1 fast query
     const check = await queryOne<{ cnt: number }>(
-      `SELECT count(*)::int AS cnt FROM public.content_lessons`
+      `SELECT count(*)::int AS cnt FROM public.af_lessons`
     ).catch(() => null);
 
     if (!check || check.cnt < RAW_LESSONS.length) {
@@ -384,17 +392,17 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
 
     // Load all content in parallel via Neon HTTP
     const [trackRows, modRows, lessonRows, exRows, dsaRows, sdRows, projRows] = await Promise.all([
-      query<any>(`SELECT id, code, order_index, title, description, languages FROM public.content_tracks ORDER BY order_index`),
-      query<any>(`SELECT id, track_id, order_index, title, goal, mini_project FROM public.content_modules ORDER BY order_index`),
+      query<any>(`SELECT id, code, order_index, title, description, languages FROM public.af_tracks ORDER BY order_index`),
+      query<any>(`SELECT id, track_id, order_index, title, goal, mini_project FROM public.af_modules ORDER BY order_index`),
       query<any>(
         `SELECT id, track_id, module_id, order_index, title, level, tier, tier_name, est_minutes,
                 prereq, objectives, tags, hook, components, xp, srs_cards, body_md, interactive_config
-         FROM public.content_lessons ORDER BY order_index`
+         FROM public.af_lessons ORDER BY order_index`
       ),
-      query<any>(`SELECT payload FROM public.content_exercises`),
-      query<any>(`SELECT payload, rust_pack FROM public.content_dsa_problems ORDER BY order_index`),
-      query<any>(`SELECT payload FROM public.content_sd_scenarios ORDER BY order_index`),
-      query<any>(`SELECT payload, blueprint FROM public.content_projects ORDER BY tier, id`),
+      query<any>(`SELECT payload FROM public.af_exercises`),
+      query<any>(`SELECT payload, rust_pack FROM public.af_dsa_problems ORDER BY order_index`),
+      query<any>(`SELECT payload FROM public.af_sd_scenarios ORDER BY order_index`),
+      query<any>(`SELECT payload, blueprint FROM public.af_projects ORDER BY tier, id`),
     ]);
 
     return {
