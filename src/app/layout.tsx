@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, JetBrains_Mono } from "next/font/google";
+import { PwaRegistrar } from "@/components/pwa/PwaRegistrar";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -14,12 +15,70 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = "https://archforgelearning.netlify.app";
+
+export const viewport: Viewport = {
+  themeColor: "#141210",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: "ArchForge — Interactive Learning & Architecture Simulator",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "ArchForge — Belajar Coding, Rust, Python, DSA & System Design",
+    template: "%s | ArchForge",
+  },
   description:
-    "Platform belajar interaktif: coding dari nol, live coding & interview, system design, dan ML/CV.",
+    "Platform belajar interaktif dari nol komputasi sampai Software Architect: 105 lab interaktif, eksekusi live Python/Rust/Kotlin/Dart, simulator System Design, dan 28 proyek portofolio.",
+  applicationName: "ArchForge",
+  keywords: [
+    "belajar coding",
+    "rust",
+    "python",
+    "kotlin",
+    "flutter",
+    "dsa",
+    "system design",
+    "software architect",
+    "archforge",
+  ],
+  authors: [{ name: "ArchForge" }],
   icons: {
-    icon: "/assets/3d/logo/logo-mark-3d.webp",
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "ArchForge",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: SITE_URL,
+    siteName: "ArchForge",
+    title: "ArchForge — Dari Nol Komputasi sampai Software Architect",
+    description:
+      "105 lab interaktif, 4 bahasa live (Python, Rust, Kotlin, Dart), simulator System Design, review FSRS, dan 28 proyek portofolio.",
+    images: [
+      {
+        url: "/og-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "ArchForge — Platform Belajar Coding & System Design Interaktif",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ArchForge — Dari Nol Komputasi sampai Software Architect",
+    description:
+      "105 lab interaktif, 4 bahasa live (Python, Rust, Kotlin, Dart), simulator System Design, dan 28 proyek portofolio.",
+    images: ["/og-preview.png"],
   },
 };
 
@@ -32,6 +91,7 @@ export default function RootLayout({
     <html lang="id" className={`${dmSans.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen bg-bg-0 text-ink-900 antialiased selection:bg-orange-500/25 selection:text-orange-900">
         {children}
+        <PwaRegistrar />
       </body>
     </html>
   );
