@@ -1,0 +1,146 @@
+import type { LessonInteractiveConfig } from "@/types/interactive";
+
+export const PHASE2_DRAG_FEATURES: Record<string, LessonInteractiveConfig> = {
+  "fondasi-pseudocode-alur-01": {
+    lessonId: "fondasi-pseudocode-alur-01",
+    engine: "drag-build",
+    featureTitle: "Debug Bareng Bebek (Urutkan Pseudocode)",
+    tagline: "Susun langkah algoritma menghitung rata-rata nilai ujian tanpa bug pembagian nol.",
+    payload: {
+      instruction: "Susun 5 langkah pseudocode dari awal (#1) sampai akhir (#5):",
+      items: [
+        { id: "init", label: "1. Siapkan total = 0 dan jumlah = panjang(nilai)", hint: "Inisialisasi variabel" },
+        { id: "guard", label: "2. Jika jumlah == 0, kembalikan 0 (cegah div-by-zero)", hint: "Edge case dulu!" },
+        { id: "loop", label: "3. Untuk setiap x di nilai: total = total + x", hint: "Akumulasi semua angka" },
+        { id: "calc", label: "4. rata = total / jumlah", hint: "Hitung pembagian aman" },
+        { id: "ret", label: "5. Kembalikan rata", hint: "Output akhir fungsi" },
+      ],
+      correctOrder: ["init", "guard", "loop", "calc", "ret"],
+      explanation: "Selalu tangani edge-case (list kosong) sebelum membagi agar program tidak crash ZeroDivisionError.",
+    },
+  },
+  "python-struktur-data-01": {
+    lessonId: "python-struktur-data-01",
+    engine: "drag-build",
+    featureTitle: "Inventaris Game (Pipeline Struktur Data)",
+    tagline: "Susun alur pemrosesan item loot pemain memakai list, set, dict, dan tuple secara tepat guna.",
+    payload: {
+      instruction: "Urutkan tahapan pemrosesan loot pemain dari bahan mentah hingga disimpan permanen:",
+      items: [
+        { id: "list", label: "raw_loot: list — tampung semua item yang jatuh (boleh duplikat)", hint: "Urut & bisa duplikat" },
+        { id: "set", label: "unique_tags: set — saring kategori unik dalam O(1)", hint: "Hapus duplikasi" },
+        { id: "dict", label: "inventory: dict — hitung jumlah tiap item {nama: qty}", hint: "Key-value lookup cepat" },
+        { id: "tuple", label: "badge_pos: tuple — kunci koordinat (x, y) agar immutable", hint: "Data tetap tidak berubah" },
+      ],
+      correctOrder: ["list", "set", "dict", "tuple"],
+      explanation: "Memilih struktur data Python yang tepat membuat kode lebih ringkas sekaligus menjaga kompleksitas lookup tetap O(1).",
+    },
+  },
+  "rust-closure-iterator-01": {
+    lessonId: "rust-closure-iterator-01",
+    engine: "drag-build",
+    featureTitle: "Conveyor Iterator Rust",
+    tagline: "Rakit rantai iterator zero-cost untuk memfilter angka genap, mengkuadratkannya, lalu mengumpulkan hasilnya.",
+    payload: {
+      instruction: "Susun rantai iterator Rust dari sumber data sampai consumer akhir:",
+      items: [
+        { id: "iter", label: "nums.iter()", hint: "Meminjam elemen tanpa memindahkan Vec" },
+        { id: "filter", label: ".filter(|&&x| x % 2 == 0)", hint: "Ambil hanya angka genap (lazy)" },
+        { id: "map", label: ".map(|&x| x * x)", hint: "Transformasi tiap elemen jadi kuadrat" },
+        { id: "collect", label: ".collect::<Vec<i32>>()", hint: "Consumer yang mengeksekusi rantai" },
+      ],
+      correctOrder: ["iter", "filter", "map", "collect"],
+      explanation: "Iterator di Rust bersifat lazy: filter dan map tidak memproses apa pun sampai consumer seperti .collect() atau .sum() dipanggil!",
+    },
+  },
+  "dart-flutter-widget-layout-01": {
+    lessonId: "dart-flutter-widget-layout-01",
+    engine: "drag-build",
+    featureTitle: "Widget Tetris (Pohon Widget Flutter)",
+    tagline: "Susun hirarki widget Flutter dari kerangka layar terluar hingga tombol aksi terdalam.",
+    payload: {
+      instruction: "Urutkan Widget Tree dari root paling luar (#1) hingga leaf terdalam (#5):",
+      items: [
+        { id: "scaffold", label: "Scaffold (kerangka layar + AppBar)", hint: "Root halaman Material" },
+        { id: "padding", label: "Padding(padding: EdgeInsets.all(16))", hint: "Ruang napas dari tepi layar" },
+        { id: "col", label: "Column (susun konten vertikal)", hint: "Layout atas-ke-bawah" },
+        { id: "row", label: "Row (ikon + judul sejajar horizontal)", hint: "Layout kiri-ke-kanan" },
+        { id: "btn", label: "ElevatedButton (tombol aksi akhir)", hint: "Komponen interaktif leaf" },
+      ],
+      correctOrder: ["scaffold", "padding", "col", "row", "btn"],
+      explanation: "Di Flutter, komposisi widget dari luar ke dalam menentukan bagaimana constraints mengalir turun dan ukuran mengalir naik.",
+    },
+  },
+  "dart-flutter-clean-arch-ffi-01": {
+    lessonId: "dart-flutter-clean-arch-ffi-01",
+    engine: "drag-build",
+    featureTitle: "Menara Lapisan (Clean Arch + Rust FFI)",
+    tagline: "Susun arsitektur aplikasi Flutter yang memanggil engine berat Rust secara bersih dan teruji.",
+    payload: {
+      instruction: "Susun 5 lapisan dari antarmuka pengguna paling atas (#1) sampai native core paling bawah (#5):",
+      items: [
+        { id: "ui", label: "1. Presentation (Flutter Widget & State)", hint: "Hanya render UI & event" },
+        { id: "usecase", label: "2. Domain (UseCase & Entity murni)", hint: "Aturan bisnis tanpa framework" },
+        { id: "repo", label: "3. Data Repository (Abstraksi sumber data)", hint: "Implementasi kontrak domain" },
+        { id: "bridge", label: "4. FFI Bridge (flutter_rust_bridge / Isolate)", hint: "Jembatan aman lintas bahasa" },
+        { id: "rust", label: "5. Native Rust Core (Crate komputasi cepat)", hint: "Eksekusi native tanpa GC" },
+      ],
+      correctOrder: ["ui", "usecase", "repo", "bridge", "rust"],
+      explanation: "Memisahkan UI dari FFI lewat Domain & Repository membuat aplikasi mudah di-unit-test tanpa harus selalu mengkompilasi binary Rust.",
+    },
+  },
+  "arsitek-ddd-api-01": {
+    lessonId: "arsitek-ddd-api-01",
+    engine: "drag-build",
+    featureTitle: "Pagar Domain (Alur Bounded Context)",
+    tagline: "Susun alur pemrosesan order dari permintaan eksternal hingga penerbitan Domain Event lintas konteks.",
+    payload: {
+      instruction: "Urutkan alur arsitektur DDD saat checkout masuk ke sistem:",
+      items: [
+        { id: "acl", label: "1. Anti-Corruption Layer (terjemahkan DTO eksternal)", hint: "Lindungi model internal" },
+        { id: "cmd", label: "2. Application Service / Command Handler", hint: "Orkestrasi transaksi" },
+        { id: "agg", label: "3. Aggregate Root (validasi invariant bisnis)", hint: "Jaga konsistensi stok/harga" },
+        { id: "repo", label: "4. Repository Save (persist ke DB transaksi)", hint: "Simpan state baru" },
+        { id: "evt", label: "5. Publish Domain Event (OrderPlaced ke konteks lain)", hint: "Komunikasi lepas (decoupled)" },
+      ],
+      correctOrder: ["acl", "cmd", "agg", "repo", "evt"],
+      explanation: "Bounded Context menjaga agar perubahan skema dari tim lain tidak merusak model domain inti berkat Anti-Corruption Layer & Domain Event.",
+    },
+  },
+  "ml-cv-deep-learning-01": {
+    lessonId: "ml-cv-deep-learning-01",
+    engine: "drag-build",
+    featureTitle: "Rakit Otak (Forward & Backprop Pipeline)",
+    tagline: "Susun urutan 1 langkah training Neural Network dari input tensor sampai update bobot.",
+    payload: {
+      instruction: "Urutkan tahapan 1 iterasi training Deep Learning:",
+      items: [
+        { id: "in", label: "1. Input Tensor + Normalization", hint: "Data masuk skala seragam" },
+        { id: "hid", label: "2. Hidden Layers (Linear + Aktivasi ReLU)", hint: "Ekstraksi fitur non-linear" },
+        { id: "out", label: "3. Output Softmax → Probabilitas Kelas", hint: "Prediksi kelas" },
+        { id: "loss", label: "4. Hitung Loss (Cross-Entropy)", hint: "Ukur seberapa meleset" },
+        { id: "back", label: "5. Backpropagation & Optimizer Step (Adam)", hint: "Perbarui bobot dari gradien" },
+      ],
+      correctOrder: ["in", "hid", "out", "loss", "back"],
+      explanation: "Inti Deep Learning adalah siklus berulang: Forward Pass → Hitung Loss → Backprop Gradien → Update Bobot.",
+    },
+  },
+  "ui-ux-interaksi-01": {
+    lessonId: "ui-ux-interaksi-01",
+    engine: "drag-build",
+    featureTitle: "Lengkapi State Interaksi",
+    tagline: "Susun 5 state wajib pada layar data agar pengguna tidak pernah melihat layar putih kosong membingungkan.",
+    payload: {
+      instruction: "Urutkan siklus state interaksi dari kunjungan pertama sampai pemulihan error:",
+      items: [
+        { id: "empty", label: "1. Empty State (ajakan jelas saat data masih 0)", hint: "Jangan biarkan layar kosong" },
+        { id: "load", label: "2. Loading Skeleton (umpan balik saat fetch)", hint: "Cegah kesan hang" },
+        { id: "ideal", label: "3. Ideal / Content State (data tampil rapi)", hint: "Kondisi utama sukses" },
+        { id: "err", label: "4. Error State (pesan ramah + penyebab jelas)", hint: "Saat jaringan/API gagal" },
+        { id: "retry", label: "5. Recovery Action (tombol Coba Lagi / Fallback)", hint: "Jalan keluar bagi user" },
+      ],
+      correctOrder: ["empty", "load", "ideal", "err", "retry"],
+      explanation: "Produk yang terasa profesional selalu merancang Empty, Loading, Error, dan Recovery — bukan hanya layar Ideal saja.",
+    },
+  },
+};

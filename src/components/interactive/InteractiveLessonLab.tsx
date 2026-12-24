@@ -26,6 +26,21 @@ const FlowSimulatorEngine = dynamic(
   { ssr: false, loading: EngineFallback }
 );
 
+const GridQuestEngine = dynamic(
+  () => import("./engines/GridQuestEngine").then((m) => m.GridQuestEngine),
+  { ssr: false, loading: EngineFallback }
+);
+
+const DragBuildEngine = dynamic(
+  () => import("./engines/DragBuildEngine").then((m) => m.DragBuildEngine),
+  { ssr: false, loading: EngineFallback }
+);
+
+const LivePreviewEngine = dynamic(
+  () => import("./engines/LivePreviewEngine").then((m) => m.LivePreviewEngine),
+  { ssr: false, loading: EngineFallback }
+);
+
 export function InteractiveLessonLab({ config }: { config: LessonInteractiveConfig }) {
   if (config.engine === "swipe-card") {
     return (
@@ -49,6 +64,33 @@ export function InteractiveLessonLab({ config }: { config: LessonInteractiveConf
   if (config.engine === "flow-simulator") {
     return (
       <FlowSimulatorEngine
+        featureTitle={config.featureTitle}
+        tagline={config.tagline}
+        payload={config.payload}
+      />
+    );
+  }
+  if (config.engine === "grid-quest") {
+    return (
+      <GridQuestEngine
+        featureTitle={config.featureTitle}
+        tagline={config.tagline}
+        payload={config.payload}
+      />
+    );
+  }
+  if (config.engine === "drag-build") {
+    return (
+      <DragBuildEngine
+        featureTitle={config.featureTitle}
+        tagline={config.tagline}
+        payload={config.payload}
+      />
+    );
+  }
+  if (config.engine === "live-preview") {
+    return (
+      <LivePreviewEngine
         featureTitle={config.featureTitle}
         tagline={config.tagline}
         payload={config.payload}

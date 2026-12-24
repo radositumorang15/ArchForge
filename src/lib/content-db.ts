@@ -381,12 +381,13 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
   }
 
   try {
-    // Check if seeded in 1 fast query
-    const check = await queryOne<{ cnt: number }>(
-      `SELECT count(*)::int AS cnt FROM public.af_lessons`
+    // Check if seeded and interactive configs are up-to-date in 1 fast query
+    const expectedInteractive = Object.keys(LESSON_INTERACTIVE_REGISTRY).length;
+    const check = await queryOne<{ cnt: number; interactive_cnt: number }>(
+      `SELECT count(*)::int AS cnt, count(interactive_config)::int AS interactive_cnt FROM public.af_lessons`
     ).catch(() => null);
 
-    if (!check || check.cnt < RAW_LESSONS.length) {
+    if (!check || check.cnt < RAW_LESSONS.length || check.interactive_cnt < expectedInteractive) {
       await ensureContentSeededInNeon();
     }
 
