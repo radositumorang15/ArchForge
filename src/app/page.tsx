@@ -10,12 +10,17 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { getAllTracksSummaryFromDb, getCurriculumStatsFromDb } from "@/lib/content-db";
+import { getSession } from "@/lib/auth";
 
 export default async function LandingPage() {
-  const [tracks, stats] = await Promise.all([
+  const [tracks, stats, session] = await Promise.all([
     getAllTracksSummaryFromDb(),
     getCurriculumStatsFromDb(),
+    getSession(),
   ]);
+
+  const toTarget = (dest: string) =>
+    session ? dest : `/login?from=${encodeURIComponent(dest)}`;
 
   return (
     <div className="min-h-screen w-full relative bg-bg-0 text-white selection:bg-orange-500/30">
@@ -53,22 +58,22 @@ export default async function LandingPage() {
 
         <div className="flex items-center gap-4">
           <Link
-            href="/tracks"
+            href={toTarget("/tracks")}
             className="hidden sm:inline text-xs sm:text-sm font-semibold text-white/80 hover:text-white transition"
           >
             Kurikulum
           </Link>
           <Link
-            href="/login"
+            href={session ? "/dashboard" : "/login"}
             className="text-xs sm:text-sm font-semibold text-white/80 hover:text-white transition"
           >
-            Masuk
+            {session ? "Dashboard" : "Masuk"}
           </Link>
           <Link
-            href="/learn/python/a1-dasar/python-var-tipe-01"
+            href={session ? "/dashboard" : "/register"}
             className="px-5 py-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-semibold text-xs sm:text-sm shadow-glow transition flex items-center gap-2"
           >
-            <span>Mulai Gratis</span>
+            <span>{session ? "Lanjut Belajar" : "Mulai Gratis"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -97,14 +102,14 @@ export default async function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
-                href="/tracks/fondasi"
+                href={toTarget("/tracks/fondasi")}
                 className="px-7 py-3 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-bold text-sm shadow-glow transition flex items-center gap-2"
               >
                 <span>Mulai dari Nol</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/practice"
+                href={toTarget("/practice")}
                 className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 backdrop-blur transition flex items-center gap-2"
               >
                 <Code2 className="w-4 h-4 text-orange-400" />
@@ -145,7 +150,7 @@ export default async function LandingPage() {
                 {tracks.slice(0, 4).map((trk) => (
                   <Link
                     key={trk.id}
-                    href={`/tracks/${trk.slug}`}
+                    href={toTarget(`/tracks/${trk.slug}`)}
                     className="p-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 transition group text-left flex flex-col items-center text-center space-y-2"
                   >
                     <div className="w-16 h-16 relative">
@@ -172,7 +177,7 @@ export default async function LandingPage() {
               <div className="p-3 rounded-xl bg-orange-500/10 border border-orange-500/30 text-xs text-orange-300 flex items-center justify-between">
                 <span>Siap merancang arsitektur di kanvas?</span>
                 <Link
-                  href="/system-design"
+                  href={toTarget("/system-design")}
                   className="font-bold underline text-white hover:text-orange-200 whitespace-nowrap ml-2"
                 >
                   Buka &rarr;

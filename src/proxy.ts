@@ -10,6 +10,10 @@ function getJwtSecret(): Uint8Array | null {
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
+  "/tracks",
+  "/learn",
+  "/practice",
+  "/system-design",
   "/progress",
   "/review",
   "/interview",
