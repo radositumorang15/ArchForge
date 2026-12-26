@@ -277,7 +277,7 @@ tags:
 
 **Validasi Deteksi:** gunakan **Atomic Red Team** di lab VM terisolasi untuk mensimulasikan teknik MITRE ATT&CK tertentu (mis. \`T1059.001\`) dan pastikan aturan Sigma benar-benar memicu alert di SIEM tanpa *false positive* berlebihan.`,
 
-  "cyber-security-exp-19-keamanan-active-directory-dan-identitas-": `
+  "cyber-security-exp-19-keamanan-active-directory-dan-identi": `
 
 ---
 

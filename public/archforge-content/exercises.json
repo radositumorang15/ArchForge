@@ -6611,26 +6611,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Trait dan Generics\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Apa keuntungan utama **Typestate Pattern** dengan `PhantomData<State>` di Rust?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Mencegah transisi state ilegal (mis. mengirim Draft tanpa publish) langsung pada waktu kompilasi tanpa biaya runtime"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Menambah ukuran struct sebesar 64 byte di heap"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Menghapus kebutuhan trait di Rust"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "`PhantomData<S>` berukuran 0 byte (ZST) dan memaksa aturan urutan state diverifikasi oleh type checker compiler."
   },
   {
     "id": "rust-trait-generics-01-q08",
@@ -6639,26 +6639,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Trait dan Generics\" (bukan sekadar pernah membaca)?",
+    "prompt": "Apa kegunaan **Const Generics** (`struct RingBuffer<T, const N: usize>`)?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Menjadikan ukuran array tetap bagian dari tipe compile-time sehingga bebas alokasi Heap"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Mengubah array menjadi `Vec` dinamis"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Hanya dipakai untuk string UTF-8"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Const generics memungkinkan struktur data berukuran tetap generik terhadap konstanta `N` secara zero-cost."
   },
   {
     "id": "rust-closure-iterator-ex01",
@@ -6862,26 +6862,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Closure dan Iterator\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Kapan pola `Rc<RefCell<T>>` digunakan di Rust, dan mengapa tidak boleh dikirim lintas thread?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Untuk shared ownership + interior mutability pada 1 thread; tidak aman lintas thread karena `Rc` tidak atomic (non-`Send`)"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Untuk menggantikan `Arc<Mutex<T>>` di multithreading"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Untuk menonaktifkan trait `Drop`"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "`Rc` memakai reference count non-atomic dan `RefCell` mengecek aturan borrow di runtime pada 1 thread. Lintas thread wajib pakai `Arc<Mutex<T>>`."
   },
   {
     "id": "rust-closure-iterator-01-q08",
@@ -6890,26 +6890,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Closure dan Iterator\" (bukan sekadar pernah membaca)?",
+    "prompt": "Perbedaan utama `Cell<T>` dan `RefCell<T>` pada interior mutability adalah?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "`Cell<T>` untuk tipe `Copy` (get/set tanpa panic); `RefCell<T>` untuk tipe non-`Copy` dengan borrow check di runtime"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "`Cell<T>` lebih lambat dari `Mutex<T>`"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Keduanya hanya bekerja di blok `unsafe`"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "`Cell<T>` memindahkan/menyalin nilai sehingga tidak pernah meminjam referensi, sedangkan `RefCell<T>` melacak borrow aktif di runtime."
   },
   {
     "id": "rust-koleksi-modul-ex01",
@@ -7113,26 +7113,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Koleksi dan Modul\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Crate standar industri di Rust untuk parsing argumen CLI beserta subcommand dan `--help` otomatis lewat `#[derive(Parser)]` adalah?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "clap"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "rand"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "regex"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "`clap` dengan fitur derive menghasilkan CLI type-safe, validasi argumen, dan dokumentasi `--help` otomatis."
   },
   {
     "id": "rust-koleksi-modul-01-q08",
@@ -7141,26 +7141,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Koleksi dan Modul\" (bukan sekadar pernah membaca)?",
+    "prompt": "Mengapa `Vec<T>` dan `HashMap<K, V>` sebaiknya dipelajari bersama struktur modul di awal Rust?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Karena hampir semua program nyata butuh koleksi dinamis di heap dan pemisahan `lib.rs` vs `main.rs`"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Karena Rust tidak punya tipe integer"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Karena array tetap bisa tumbuh dinamis"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Memisahkan logika di `lib.rs` dan menguasai `Vec`/`HashMap` sejak awal membuat latihan CLI lebih realistis."
   },
   {
     "id": "rust-error-handling-ex01",
@@ -7368,26 +7368,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Error Handling Idiomatik\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Dalam ekosistem Rust modern, kapan sebaiknya memakai `thiserror` dibanding `anyhow`?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "`thiserror` untuk library crate (error enum terstruktur); `anyhow` untuk aplikasi/CLI agar mudah menambah `.context()`"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "`anyhow` hanya untuk `no_std`"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Keduanya menggantikan tipe `Result<T, E>`"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Library butuh tipe error spesifik yang bisa di-match pemanggil (`thiserror`), sedangkan aplikasi butuh propagasi error ergonomis dengan konteks (`anyhow`)."
   },
   {
     "id": "rust-error-handling-01-q08",
@@ -7396,26 +7396,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Error Handling Idiomatik\" (bukan sekadar pernah membaca)?",
+    "prompt": "Apa fungsi `.with_context(|| format!(...))` pada `anyhow::Result`?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Menambahkan pesan konteks (mis. path file) saat error merambat lewat `?` tanpa mengevaluasi string jika sukses"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Mengubah error menjadi `panic!`"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Menyembunyikan penyebab error asli"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Closure `with_context` bersifat lazy — hanya dijalankan saat `Err`, sehingga zero-overhead pada jalur sukses."
   },
   {
     "id": "rust-testing-docs-ex01",
@@ -7589,26 +7589,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Testing dan Dokumentasi\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Mengapa **fuzzing (`cargo-fuzz`)** sangat penting pada parser atau kode `unsafe` di Rust?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Membombardir fungsi dengan jutaan mutasi byte acak untuk menemukan panic, overflow, atau crash yang terlewat oleh unit test manual"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Menggantikan `cargo fmt`"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Hanya menguji satu input statis"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Unit test hanya menguji kasus yang terpikirkan manusia; fuzzer menemukan edge case tak terduga secara otomatis."
   },
   {
     "id": "rust-testing-docs-01-q08",
@@ -7617,26 +7617,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Testing dan Dokumentasi\" (bukan sekadar pernah membaca)?",
+    "prompt": "Apa keunggulan `proptest` (property-based testing) saat menemukan input acak yang gagal?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Otomatis melakukan *shrinking* untuk menyederhanakan input gagal menjadi kasus minimal yang mudah di-debug"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Melewati test agar CI tetap hijau"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Menghapus file sumber yang gagal"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Shrinking memperkecil input gagal yang panjang/acak menjadi contoh terkecil yang tetap memicu bug."
   },
   {
     "id": "rust-thread-channel-ex01",
@@ -8326,26 +8326,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"async/await dan Tokio\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Mengapa di produksi Tokio disarankan memakai **bounded channel** (`mpsc::channel(n)`) daripada `unbounded_channel()`?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Memberikan backpressure alami agar produsen melambat saat konsumen penuh sehingga mencegah Out-of-Memory (OOM)"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Karena `unbounded_channel` tidak bisa mengirim `String`"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Agar semua task berjalan sinkron di 1 thread saja"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Tanpa batas kapasitas (backpressure), lonjakan trafik membuat antrean tumbuh tanpa batas hingga server OOM crash."
   },
   {
     "id": "rust-async-tokio-01-q08",
@@ -8354,26 +8354,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"async/await dan Tokio\" (bukan sekadar pernah membaca)?",
+    "prompt": "Apa manfaat `tokio::task::JoinSet` pada Structured Concurrency?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Melacak kumpulan async task dan otomatis membatalkan task tersisa saat `JoinSet` di-drop (mencegah task bocor)"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Menggantikan `#[tokio::main]`"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Menahan `MutexGuard` melewati `.await`"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Structured concurrency memastikan lifetime child task terikat pada pemiliknya sehingga shutdown berjalan bersih."
   },
   {
     "id": "rust-axum-serde-sqlx-ex01",
@@ -26100,26 +26100,26 @@
     "kind": "mcq",
     "level": "beginner",
     "tier": 1,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Phishing, Smishing, Pretexting, APK Palsu & QR Palsu\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Kombinasi 3 catatan DNS yang memverifikasi server pengirim sah, tanda tangan isi email, dan kebijakan penolakan email palsu adalah?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "SPF, DKIM, dan DMARC (`p=reject`)"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "HTML, CSS, dan JS"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "NAT, DHCP, dan ARP"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "SPF memvalidasi IP pengirim, DKIM memverifikasi tanda tangan kriptografis, dan DMARC menetapkan tindakan saat keduanya gagal."
   },
   {
     "id": "cyber-k4-rekayasa-sosial-01-q08",
@@ -26128,26 +26128,26 @@
     "kind": "mcq",
     "level": "beginner",
     "tier": 1,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Phishing, Smishing, Pretexting, APK Palsu & QR Palsu\" (bukan sekadar pernah membaca)?",
+    "prompt": "Saat menganalisis header email mencurigakan, urutan membaca header `Received:` untuk melacak server pengirim pertama adalah?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Dari bawah ke atas (entri terbawah paling dekat dengan pengirim awal)"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Hanya melihat nama tampilan `From:`"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Mengabaikan `Authentication-Results`"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Setiap server mail yang meneruskan email menambahkan header `Received:` di paling atas, sehingga sumber asli berada di bawah."
   },
   {
     "id": "cyber-k5-ex01",
@@ -26991,26 +26991,26 @@
     "kind": "mcq",
     "level": "intermediate",
     "tier": 2,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Mengapa hash MD5 atau SHA-256 polos sangat mudah ditembus oleh `hashcat` pada GPU modern dibanding Argon2id?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "MD5/SHA-256 dirancang super cepat (miliaran tebakan/detik di GPU), sedangkan Argon2id sengaja lambat & memory-hard"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "SHA-256 bisa langsung di-decode dengan Base64"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "GPU tidak mendukung Argon2id sama sekali karena ukurannya 1 byte"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Fungsi hash cepat cocok untuk integritas file (FIM), tapi fatal untuk password jika bocor ke penyerang offline."
   },
   {
     "id": "cyber-k8-kriptografi-01-q08",
@@ -27019,26 +27019,26 @@
     "kind": "mcq",
     "level": "intermediate",
     "tier": 2,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS\" (bukan sekadar pernah membaca)?",
+    "prompt": "Selain memakai Argon2id + salt unik, kontrol apa yang efektif mencegah pengguna memilih password yang ada di wordlist `hashcat`?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Wajibkan passphrase panjang (≥ 16 karakter) & cek terhadap daftar password yang sudah pernah bocor"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Batasi password maksimal 6 karakter"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Simpan hint password polos di halaman login"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Panjang/entropi tinggi + pemblokiran password bocor menggagalkan serangan kamus dan credential stuffing."
   },
   {
     "id": "cyber-k9-ex01",
@@ -27439,26 +27439,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Serangan **SSRF** (*Server-Side Request Forgery*) pada aplikasi cloud sering menargetkan alamat internal apa, dan bagaimana cara menutupnya?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Metadata cloud (`169.254.169.254`) & layanan internal; mitigasi dengan allowlist domain + blokir rentang IP privat setelah DNS resolve"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "CSS warna tombol; mitigasi dengan mengganti font"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "File gambar PNG di browser"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "SSRF memanfaatkan server sebagai proxy ke jaringan internal; validasi URL + pemblokiran IP privat/link-local wajib diterapkan."
   },
   {
     "id": "cyber-k10-keamanan-web-01-q08",
@@ -27467,26 +27467,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers\" (bukan sekadar pernah membaca)?",
+    "prompt": "Mengapa memanggil `pickle.loads()` pada data yang dikirim pengguna dari browser sangat berbahaya?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Termasuk *Insecure Deserialization* yang dapat langsung memicu eksekusi kode jarak jauh (RCE)"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Hanya menyebabkan warna teks berubah"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Karena `pickle` otomatis mengenkripsi data dengan AES"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Jangan pernah mendeserialisasi format objek eksekusi (`pickle`, Java ObjectInputStream) dari input tak tepercaya; pakai JSON + validasi skema."
   },
   {
     "id": "cyber-k11-ex01",
@@ -27887,26 +27887,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Apa itu serangan **Dependency Confusion** pada rantai pasok software?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Penyerang mengunggah paket publik dengan nama sama persis seperti paket internal perusahaan tapi versi lebih tinggi (`99.0.0`)"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Developer lupa menjalankan `git pull`"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Server DNS kehabisan ruang disk"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Gunakan scoped package (`@perusahaan/pkg`), kunci sumber registry privat, dan commit lockfile untuk mencegah Dependency Confusion."
   },
   {
     "id": "cyber-k12-devsecops-01-q08",
@@ -27915,26 +27915,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM\" (bukan sekadar pernah membaca)?",
+    "prompt": "Mengapa berbahaya menjalankan Pull Request dari fork publik pada **self-hosted CI runner** di jaringan internal?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Kode PR tak tepercaya bisa mengakses jaringan internal, secrets, atau metadata cloud dari runner tersebut"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Self-hosted runner tidak bisa menjalankan unit test"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Karena GitHub melarang semua file YAML"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "PR publik wajib berjalan di runner ephemeral terisolasi tanpa akses ke jaringan internal produksi."
   },
   {
     "id": "cyber-k13-ex01",
@@ -54767,26 +54767,26 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Threat hunting dan detection engineering\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Apa keuntungan utama menulis aturan deteksi memakai format **Sigma Rules (YAML)** dalam pendekatan *Detection-as-Code*?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Vendor-agnostic (bisa dikonversi ke Elastic, Splunk, Sentinel), mudah direview lewat Git PR, dan dapat diuji otomatis di CI"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Menggantikan firewall dan enkripsi TLS"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Hanya bisa dipakai di 1 jenis SIEM saja"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Sigma adalah standar terbuka Detection-as-Code agar aturan deteksi portabel dan terkelola versi."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q08",
@@ -54795,26 +54795,26 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Threat hunting dan detection engineering\" (bukan sekadar pernah membaca)?",
+    "prompt": "Alat apa yang lazim dipakai tim Blue Team di lab terisolasi untuk memverifikasi apakah aturan Sigma benar-benar memicu alert MITRE ATT&CK?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Atomic Red Team"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Prettier"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Tailwind CSS"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Atomic Red Team menyediakan simulasi teknik MITRE ATT&CK terukur untuk menguji efektivitas deteksi SIEM/EDR."
   },
   {
     "id": "cyber-security-exp-18-forensik-memori-dan-analisis-malware-q01",
@@ -55215,26 +55215,26 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Keamanan Active Directory dan identitas enterprise\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Bagaimana cara pertahanan paling efektif menutup serangan **Kerberoasting** pada akun layanan Active Directory?",
     "options": [
       {
         "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
+        "text": "Gunakan Group Managed Service Accounts (gMSA) dengan password acak otomatis panjang & enkripsi AES-256"
       },
       {
         "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
+        "text": "Matikan seluruh Domain Controller di jam kerja"
       },
       {
         "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
+        "text": "Aktifkan NTLMv1 untuk semua akun"
       }
     ],
     "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "explanation": "Kerberoasting menebak password offline dari Service Ticket (TGS); gMSA membuat password panjang terotomatisasi sehingga mustahil di-crack."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q08",
@@ -55243,26 +55243,26 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
-    "points": 35,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Keamanan Active Directory dan identitas enterprise\" (bukan sekadar pernah membaca)?",
+    "prompt": "Bagaimana tim Blue Team memanfaatkan **BloodHound** secara defensif pada lingkungan Active Directory?",
     "options": [
       {
         "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
+        "text": "Memetakan graf relasi grup/ACL/sesi untuk menemukan & memutus jalur eskalasi menuju Domain Admin (Tier 0)"
       },
       {
         "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
+        "text": "Untuk mengkompilasi aplikasi Flutter"
       },
       {
         "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
+        "text": "Untuk menghapus semua backup database"
       }
     ],
     "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "explanation": "Audit graf BloodHound mengungkap rantai izin berlebih (attack paths) agar bisa diputus dengan Active Directory Tiering Model."
   },
   {
     "id": "cyber-security-exp-20-arsitektur-zero-trust-dan-keamanan-c-q01",

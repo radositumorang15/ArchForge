@@ -1545,7 +1545,7 @@
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
-    "estMinutes": 35,
+    "estMinutes": 50,
     "prereq": [
       "rust-borrowing-lifetimes-01",
       "rust-closure-iterator-01"
@@ -1576,7 +1576,7 @@
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
-    "estMinutes": 30,
+    "estMinutes": 50,
     "prereq": [
       "rust-borrowing-lifetimes-01"
     ],
@@ -1605,7 +1605,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 30,
+    "estMinutes": 40,
     "prereq": [
       "rust-tipe-fungsi-alur-01"
     ],
@@ -1635,7 +1635,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 30,
+    "estMinutes": 40,
     "prereq": [
       "rust-option-result-01",
       "rust-borrowing-lifetimes-01"
@@ -1665,7 +1665,7 @@
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
-    "estMinutes": 25,
+    "estMinutes": 45,
     "prereq": [
       "rust-error-handling-01"
     ],
@@ -1755,7 +1755,7 @@
     "level": "expert",
     "tier": 4,
     "tierName": "expert",
-    "estMinutes": 35,
+    "estMinutes": 55,
     "prereq": [
       "rust-arc-mutex-send-sync-01"
     ],
@@ -7592,7 +7592,7 @@
     "level": "beginner",
     "tier": 1,
     "tierName": "beginner",
-    "estMinutes": 25,
+    "estMinutes": 40,
     "prereq": [
       "cyber-k3-keamanan-diri-01"
     ],
@@ -7725,7 +7725,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 35,
+    "estMinutes": 45,
     "prereq": [
       "cyber-k7-scripting-01",
       "cyber-k1-pengantar-01"
@@ -7794,7 +7794,7 @@
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
-    "estMinutes": 45,
+    "estMinutes": 60,
     "prereq": [
       "cyber-k9-iam-01",
       "cyber-k1-pengantar-01"
@@ -7863,7 +7863,7 @@
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
-    "estMinutes": 35,
+    "estMinutes": 45,
     "prereq": [
       "cyber-k11-api-mobile-01",
       "cyber-k6-os-hardening-01"
@@ -8037,7 +8037,7 @@
     "level": "expert",
     "tier": 4,
     "tierName": "expert",
-    "estMinutes": 45,
+    "estMinutes": 55,
     "prereq": [
       "cyber-k14-deteksi-respons-01",
       "cyber-k5-jaringan-security-01"
@@ -8113,7 +8113,7 @@
     "level": "expert",
     "tier": 4,
     "tierName": "expert",
-    "estMinutes": 45,
+    "estMinutes": 60,
     "prereq": [
       "cyber-security-exp-18-forensik-memori-dan-analisis-malware",
       "cyber-k11-api-mobile-01"
