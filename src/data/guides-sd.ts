@@ -395,7 +395,7 @@ Jangan mengandalkan satu dinding saja (mis. hanya menyembunyikan tombol di front
 
 > Pastikan pesan error ke publik tidak pernah membocorkan stack trace, versi library, atau query SQL internal.
 
-> **Lanjut Praktik Mendalam di Track K (Cyber Security):** Untuk latihan langsung **OWASP Top 10:2025 (A01–A10)** buka [K10 Keamanan Web](/learn/cyber-security/k10-keamanan-web/cyber-k10-keamanan-web-01), dan untuk pemasangan **STRIDE + SAST/DAST/SBOM di CI/CD** buka [K12 DevSecOps](/learn/cyber-security/k12-devsecops/cyber-k12-devsecops-01).`,
+> **Lanjut Praktik Mendalam di Track K (Cyber Security):** Untuk latihan langsung **OWASP Top 10:2025 (A01–A10)** buka [K10 Keamanan Web](/learn/cyber-security/k2-cyber-teknis/cyber-k10-keamanan-web-01), dan untuk pemasangan **STRIDE + SAST/DAST/SBOM di CI/CD** buka [K12 DevSecOps](/learn/cyber-security/k3-cyber-pertahanan/cyber-k12-devsecops-01).`,
 
   "system-design-kasus-lengkap-01": `## Cara Menaklukkan 8 Skenario System Design Secara Terstruktur
 Di wawancara *system design* maupun proyek nyata, orang sering langsung menggambar kotak acak tanpa memahami kebutuhan. Gunakan **kerangka 5 langkah (40–45 menit)** yang sama di setiap skenario:

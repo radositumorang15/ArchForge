@@ -282,10 +282,17 @@ export function ProjectsView({
                   </button>
                 </div>
 
-                {/* Acceptance Criteria */}
-                <div className="p-3 rounded-xl bg-white border border-line space-y-1.5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-ink-700">
-                    Kriteria Penerimaan:
+                {/* Acceptance Criteria & Rubric */}
+                <div className="p-3 rounded-xl bg-white border border-line space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-ink-700">
+                      Kriteria Lulus & Rubrik Penilaian
+                    </div>
+                    {proj.tier >= 4 && (
+                      <span className="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-700 text-[10px] font-bold">
+                        Capstone Lintas Track
+                      </span>
+                    )}
                   </div>
                   <ul className="space-y-1 text-xs text-ink-600">
                     {proj.acceptanceCriteria.map((c, i) => (
@@ -295,6 +302,18 @@ export function ProjectsView({
                       </li>
                     ))}
                   </ul>
+                  {Array.isArray(proj.rubric) && proj.rubric.length > 0 && (
+                    <div className="pt-1.5 border-t border-line/70 flex flex-wrap gap-1.5">
+                      {proj.rubric.map((r, i) => (
+                        <span
+                          key={i}
+                          className="px-2 py-0.5 rounded-full bg-surface-100 text-ink-600 text-[10px] font-semibold border border-line"
+                        >
+                          Rubrik: {r}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* In-app Step-by-Step Blueprint */}

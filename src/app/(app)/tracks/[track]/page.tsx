@@ -14,14 +14,12 @@ interface TrackDetailPageProps {
   params: Promise<{ track: string }>;
 }
 
-// Pemetaan tunggal Level 0–10 Rust langsung masuk ke dalam 6 modul Track B (b1..b6)
+// Pemetaan tunggal Level 0–10 Rust langsung masuk ke dalam 4 modul terstandar Track B (b1..b4)
 const RUST_MODULE_LEVEL_MAP: Record<string, { levels: number[]; badge: string }> = {
-  "b1-dasar": { levels: [0, 1], badge: "Level 0–1 • 1 minggu" },
-  "b2-inti-rust": { levels: [2, 3], badge: "Level 2–3 • 3 minggu" },
-  "b3-abstraksi": { levels: [4, 5], badge: "Level 4–5 • 4 minggu" },
-  "b4-keandalan": { levels: [], badge: "Level 3 & 10 (Testing/Profiling)" },
-  "b5-konkurensi": { levels: [6, 7], badge: "Level 6–7 • 4 minggu" },
-  "b6-sistem-web": { levels: [8, 9, 10], badge: "Level 8–10 • 8 minggu" },
+  "b1-rust-dasar-inti": { levels: [0, 1, 2], badge: "Level 0–2 • 2 minggu" },
+  "b2-rust-abstraksi": { levels: [3, 4, 5], badge: "Level 3–5 • 6 minggu" },
+  "b3-rust-keandalan-konkurensi": { levels: [6, 7], badge: "Level 6–7 • 4 minggu" },
+  "b4-rust-expert": { levels: [8, 9, 10], badge: "Level 8–10 • 8 minggu" },
 };
 
 function getRustProjectsForModule(moduleId: string): RustProjectSpec[] {

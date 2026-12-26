@@ -268,6 +268,10 @@ export async function ensureContentSeededInNeon(): Promise<void> {
     )
   );
 
+    // After all lessons point to the normalized 60 modules, remove any obsolete legacy module rows
+    const validModuleIds = RAW_MODULES.map((m) => m.id);
+    await query(`DELETE FROM public.af_modules WHERE NOT (id = ANY($1::text[]))`, [validModuleIds]);
+
   // Upsert 2,400 exercises in parallel batches of 300
   const exBatches: Array<Array<Record<string, unknown>>> = [];
   for (let i = 0; i < RAW_EXERCISES.length; i += 300) {
@@ -393,20 +397,22 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
   }
 
   try {
-    // Check if seeded and all 300 lessons, 300 interactive configs, and 2,400 exercises are up-to-date in 1 fast query
+    // Check if seeded and counts match (15 tracks, 60 modules, 300 lessons, 300 interactive, 2,400 exercises)
     const expectedInteractive = Object.keys(LESSON_INTERACTIVE_REGISTRY).length;
-    const check = await queryOne<{ cnt: number; interactive_cnt: number; ex_cnt: number }>(
+    const check = await queryOne<{ cnt: number; interactive_cnt: number; ex_cnt: number; mod_cnt: number }>(
       `SELECT
          (SELECT count(*)::int FROM public.af_lessons) AS cnt,
          (SELECT count(interactive_config)::int FROM public.af_lessons) AS interactive_cnt,
-         (SELECT count(*)::int FROM public.af_exercises) AS ex_cnt`
+         (SELECT count(*)::int FROM public.af_exercises) AS ex_cnt,
+         (SELECT count(*)::int FROM public.af_modules) AS mod_cnt`
     ).catch(() => null);
 
     if (
       !check ||
       check.cnt < RAW_LESSONS.length ||
       check.interactive_cnt < expectedInteractive ||
-      check.ex_cnt < RAW_EXERCISES.length
+      check.ex_cnt < RAW_EXERCISES.length ||
+      check.mod_cnt !== RAW_MODULES.length
     ) {
       await ensureContentSeededInNeon();
     }
