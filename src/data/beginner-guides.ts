@@ -5,6 +5,7 @@ import { RUST_ADVANCED_GUIDES } from "./guides-rust-advanced";
 import { RUST_EXPERT_GUIDES } from "./guides-rust-expert";
 import { DSA_GUIDES } from "./guides-dsa";
 import { SD_GUIDES } from "./guides-sd";
+import { SD_EXPERT_GUIDES } from "./guides-sd-expert";
 import { ARSITEK_GUIDES } from "./guides-arsitek";
 import { INTERVIEW_GUIDES } from "./guides-interview";
 import { ML_CV_GUIDES } from "./guides-ml-cv";
@@ -32,6 +33,7 @@ const BASE_GUIDES: Record<string, string> = {
   ...RUST_EXPERT_GUIDES,
   ...DSA_GUIDES,
   ...SD_GUIDES,
+  ...SD_EXPERT_GUIDES,
   ...ARSITEK_GUIDES,
   ...INTERVIEW_GUIDES,
   ...ML_CV_GUIDES,

@@ -116,8 +116,9 @@ const STRICT_NON_TEMPLATE_LESSONS = new Set([
   "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s",
   "rust-exp-19-atomics-memory-ordering-dan-struktur",
   "rust-exp-20-profiling-alokasi-dan-optimasi-perfo",
+  "system-design-exp-18-konsensus-raft-secara-mendalam",
 ]);
-const MAX_GLOBAL_TEMPLATE_EXERCISES = 2047;
+const MAX_GLOBAL_TEMPLATE_EXERCISES = 2039;
 
 const regressedDeepened = [];
 let globalTemplateCount = 0;

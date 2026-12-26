@@ -40830,23 +40830,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Konsensus Raft secara mendalam\"?",
+    "prompt": "Mengapa klaster Raft di produksi selalu dikonfigurasi dengan jumlah node ganjil (3, 5, 7) alih-alih genap seperti 4 node?",
     "options": [
-      {
-        "id": "a",
-        "text": "Latency, throughput, konsistensi, kegagalan"
-      },
-      {
-        "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
-      },
-      {
-        "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
-      }
+      "Klaster 4 node (quorum 3) hanya tahan 1 kegagalan — sama seperti 3 node (quorum 2) — sehingga node ke-4 menambah titik gagal tanpa menaikkan toleransi fault",
+      "Algoritma Raft secara matematis gagal compile pada jumlah node genap",
+      "Klaster 4 node membutuhkan 2 Leader aktif secara bersamaan",
+      "Klaster 3 node bisa tahan 2 kegagalan sekaligus"
     ],
-    "answer": "a",
-    "explanation": "Materi \"Konsensus Raft secara mendalam\" bertumpu langsung pada fundamental track ini: Latency, throughput, konsistensi, kegagalan."
+    "answer": 0,
+    "explanation": "Toleransi kegagalan Raft adalah `f` crash dari `2f + 1` node. 3 node tahan 1 crash; 4 node juga hanya tahan 1 crash; 5 node tahan 2 crash.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q02",
@@ -40858,23 +40854,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Konsensus Raft secara mendalam\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Mengapa Raft mewajibkan **Randomized Election Timeout** (mis. acak 150–300 ms) pada setiap Follower?",
     "options": [
-      {
-        "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
-      },
-      {
-        "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
-      },
-      {
-        "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
-      }
+      "Mencegah beberapa Follower timeout bersamaan dan terus-menerus membagi suara (*split vote* / livelock) saat memilih Leader baru",
+      "Mengenkripsi pesan `RequestVote` agar tidak bisa disadap",
+      "Mengurangi ukuran file Write-Ahead Log (WAL) di disk",
+      "Memastikan node dengan alamat IP terkecil selalu menjadi Leader"
     ],
-    "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "answer": 0,
+    "explanation": "Pengacakan timeout membuat satu Candidate hampir selalu memulai election lebih dulu dan segera memperoleh quorum mayoritas.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q03",
@@ -40883,26 +40875,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Konsensus Raft secara mendalam\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Dalam aturan **Election Restriction** pada `RequestVote`, kapan sebuah node pemilih WAJIB menolak suara untuk seorang Candidate meski Candidate memiliki `term` lebih tinggi?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Ketika log Candidate kalah *up-to-date* (memiliki `lastLogTerm` lebih kecil, atau `lastLogTerm` sama tetapi `lastLogIndex` lebih pendek) dibanding log pemilih",
+      "Ketika Candidate berasal dari rack server yang berbeda",
+      "Ketika Candidate sudah pernah menjadi Leader di Term sebelumnya",
+      "Ketika ukuran RAM Candidate lebih kecil dari pemilih"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Election Restriction menjamin Leader terpilih pasti sudah memiliki seluruh entry yang pernah di-commit tanpa perlu menyalin entry committed dari Follower ke Leader.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q04",
@@ -40914,23 +40902,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Konsensus Raft secara mendalam\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Dalam klaster 5 node `[A, B, C, D, E]`, terjadi *network partition* memisahkan Leader lama `[A, B]` dari `[C, D, E]`. Mengapa write klien yang masuk ke Leader lama A **tidak menyebabkan split-brain**?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Karena A hanya bisa mereplikasi ke 2/5 node (< quorum 3), sehingga A tidak pernah bisa meng-commit entry tersebut; sementara `[C, D, E]` memilih Leader baru pada Term lebih tinggi",
+      "Karena A otomatis menghapus seluruh disk lokalnya begitu kabel terputus",
+      "Karena klien secara ajaib tahu kabel terputus tanpa menghubungi A",
+      "Karena Raft mengizinkan kedua partisi meng-commit write lalu menggabungkannya dengan CRDT"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Syarat commit adalah mayoritas mutlak (`>= 3` dari 5). Partisi minoritas mustahil mencapai quorum sehingga data tidak pernah bercabang.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q05",
@@ -40939,26 +40923,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Konsensus Raft secara mendalam\" dengan konsep Latency dan throughput?",
+    "prompt": "Apa inti pelajaran dari **Bug Klasik Figure 8** di paper Raft tentang peng-commit-an log entry?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Konsensus Raft secara mendalam secara langsung memengaruhi perilaku Latency dan kualitas throughput"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Leader TIDAK BOLEH langsung meng-commit entry dari Term sebelumnya hanya karena sudah direplikasi ke mayoritas; ia hanya boleh meng-commit secara langsung entry dari `currentTerm`-nya sendiri (yang lalu otomatis meng-commit entry sebelumnya)",
+      "Leader harus menunggu 8 detik sebelum mengirim heartbeat pertama",
+      "Klaster Raft tidak boleh memiliki lebih dari 8 node",
+      "Follower dilarang menerima lebih dari 8 entry dalam satu RPC `AppendEntries`"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Latency, throughput, konsistensi, kegagalan)."
+    "answer": 0,
+    "explanation": "Entry dari term lama yang baru direplikasi ke mayoritas masih berisiko ditimpa Leader masa depan. Menyisipkan *no-op entry* di `currentTerm` membuat komitmen aman.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q06",
@@ -40970,23 +40950,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Konsensus Raft secara mendalam\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Mengapa operasi **READ** langsung dari state machine lokal Leader tanpa pengecekan quorum melanggar *linearizability*, dan bagaimana **ReadIndex** (seperti di `etcd`) menyelesaikannya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Leader lama bisa saja terisolasi di partisi minoritas dan mengembalikan data basi; `ReadIndex` mengirim 1 ronde heartbeat ringan ke mayoritas untuk membuktikan kepemimpinan sah tanpa menulis log ke disk",
+      "Karena state machine lokal hanya menyimpan key, bukan value",
+      "`ReadIndex` menuliskan setiap operasi READ ke disk WAL di seluruh 5 node",
+      "`ReadIndex` selalu mengarahkan seluruh READ ke Follower dengan latency terendah"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`ReadIndex` menghindari biaya disk write untuk READ sambil tetap menjamin Leader belum digantikan oleh Term yang lebih baru.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q07",
@@ -40998,23 +40974,19 @@
     "difficulty": 4,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Konsensus Raft secara mendalam\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Apa trade-off utama menggunakan **Leader Lease** dibanding **ReadIndex** untuk linearizable read di Raft?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "Leader Lease lebih cepat (0 RTT ke Follower saat melayani read), tetapi rentan melanggar konsistensi jika terjadi *clock drift* atau *GC/OS pause* panjang melebihi durasi lease",
+      "Leader Lease lebih lambat 2 RTT dibanding ReadIndex",
+      "Leader Lease hanya bekerja pada klaster 1 node",
+      "Leader Lease membutuhkan protokol Byzantine Fault Tolerance (PBFT)"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "Leader Lease menukar kepastian keamanan murni (tanpa asumsi jam fisik) demi penghematan 1 RTT — berisiko jika jam CPU melenceng atau proses membeku.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-18-konsensus-raft-secara-mendalam-q08",
@@ -41023,26 +40995,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 4,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Konsensus Raft secara mendalam\" (bukan sekadar pernah membaca)?",
+    "prompt": "Mengapa database terdistribusi skala besar seperti CockroachDB dan TiKV menggunakan **Multi-Raft** alih-alih satu grup Raft tunggal untuk seluruh database?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "Karena pada satu grup Raft tunggal semua write melewati 1 Leader bottleneck; Multi-Raft memecah data ke ribuan shard/range yang masing-masing punya grup Raft 3–5 node sendiri agar write bisa diskalakan horizontal",
+      "Karena satu grup Raft tunggal hanya bisa menyimpan maksimal 100 MB data",
+      "Karena Multi-Raft menghilangkan kebutuhan quorum saat write",
+      "Karena Raft tunggal tidak mendukung `InstallSnapshot` RPC"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "Multi-Raft menggabungkan konsistensi kuat per-shard dari Raft dengan skalabilitas horizontal sharding.",
+    "hints": [
+      "Tinjau ulang aturan quorum, term monotonik, dan skenario gagal di materi Konsensus Raft.",
+      "Eliminasi opsi yang melanggar invariant safety atau asumsi partisi jaringan."
+    ]
   },
   {
     "id": "system-design-exp-19-stream-processing-watermark-dan-exac-q01",

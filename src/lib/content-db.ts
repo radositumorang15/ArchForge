@@ -52,7 +52,7 @@ export interface ContentCatalogCache {
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes per warm container
-const CONTENT_VERSION = "2026.12.26-rust-expert-5x-v7";
+const CONTENT_VERSION = "2026.12.26-sd-raft-pilot-v8";
 let cachedCatalog: ContentCatalogCache | null = null;
 let inflightLoad: Promise<ContentCatalogCache> | null = null;
 
