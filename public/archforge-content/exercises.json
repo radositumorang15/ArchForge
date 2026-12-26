@@ -6502,23 +6502,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Trait dan Generics\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa yang terjadi saat kompilasi (monomorphization) pada fungsi generic `fn largest<T: PartialOrd>(xs: &[T])`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Compiler menghasilkan salinan kode mesin khusus untuk setiap tipe konkret (`i32`, `f64`, dll.) sehingga performanya zero-cost tanpa vtable",
+      "Compiler membungkus setiap argumen dalam `Box<dyn Any>` saat runtime",
+      "Fungsi dieksekusi oleh interpreter bytecode di dalam binary Rust",
+      "Compiler membatasi fungsi hanya boleh dipanggil oleh satu tipe per program"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Monomorphization menukar sedikit ukuran binary dengan kecepatan penuh static dispatch (inlineable, tanpa overhead pointer vtable).",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-trait-generics-01-q04",
@@ -6530,23 +6526,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Trait dan Generics\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Kapan kamu harus memilih trait object (`Vec<Box<dyn Shape>>`) dibanding generic (`Vec<T> where T: Shape`)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Saat satu koleksi perlu menyimpan berbagai tipe konkret berbeda (heterogen, mis. `Circle` dan `Rect`) secara bersamaan di runtime",
+      "Saat semua elemen bertipe sama dan performa maksimum tanpa vtable dibutuhkan",
+      "Saat trait memiliki method generic yang tidak object-safe",
+      "Saat ingin menonaktifkan alokasi heap sepenuhnya"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "`Vec<T>` hanya bisa menyimpan satu tipe konkret homogen. `Vec<Box<dyn Shape>>` memakai dynamic dispatch (vtable) agar tipe berbeda bisa hidup dalam koleksi yang sama.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-trait-generics-01-q05",
@@ -6558,23 +6550,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Trait dan Generics\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Apa perbedaan **Associated Type** (`type Item;`) dibanding parameter generic trait (`trait Foo<T>`)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Trait dan Generics secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Associated type membatasi satu tipe hanya punya satu implementasi trait yang jelas tanpa perlu menuliskan parameter tipe berulang kali di setiap pemanggilan",
+      "Associated type hanya bisa diisi tipe primitif seperti `usize`",
+      "Generic trait tidak bisa dipakai bersama `where` clause",
+      "Associated type baru dicek saat runtime"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`Iterator` memakai `type Item;` karena satu tipe iterator hanya menghasilkan satu jenis item — jauh lebih ergonomis daripada `Iterator<T>`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-trait-generics-01-q06",
@@ -6583,26 +6571,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Trait dan Generics\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Mengapa trait dengan method `fn clone(&self) -> Self` (seperti `Clone`) tidak *object-safe* untuk dipakai sebagai `dyn Clone`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Karena `dyn Trait` menghapus ukuran konkret `Self` di runtime, sehingga compiler tidak tahu berapa byte stack yang harus dialokasikan untuk nilai return `Self`",
+      "Karena `Clone` hanya boleh diimplementasikan lewat `#[derive]`",
+      "Karena `dyn` hanya mendukung trait yang tidak punya method sama sekali",
+      "Karena `Clone` membutuhkan `unsafe` block di setiap pemanggilan"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "Object safety melarang method yang mengembalikan `Self` by-value atau memiliki generic type parameter karena vtable tidak bisa mengetahui ukuran/varian konkret di runtime.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-trait-generics-01-q07",
@@ -6753,23 +6737,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Closure dan Iterator\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa perbedaan tiga trait closure di Rust: `Fn`, `FnMut`, dan `FnOnce`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "`Fn` meminjam `&T`, `FnMut` meminjam `&mut T`, dan `FnOnce` mengambil ownership (bisa dipanggil minimal sekali)",
+      "`Fn` hanya untuk fungsi tanpa argumen, `FnMut` untuk 1 argumen, `FnOnce` untuk banyak argumen",
+      "`FnOnce` berjalan di heap sedangkan `Fn` berjalan di stack",
+      "`FnMut` selalu membuat thread baru saat dipanggil"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Compiler otomatis mengimplementasikan trait closure berdasarkan cara closure menangkap variabel lingkungan: immutable borrow (`Fn`), mutable borrow (`FnMut`), atau move (`FnOnce`).",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-closure-iterator-01-q04",
@@ -6781,23 +6761,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Closure dan Iterator\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa perbedaan `vec.iter()`, `vec.iter_mut()`, dan `vec.into_iter()`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "`iter()` menghasilkan `&T`, `iter_mut()` menghasilkan `&mut T`, dan `into_iter()` memindahkan ownership `T`",
+      "`iter()` menghapus isi Vec setelah selesai, sedangkan `into_iter()` menyimpannya",
+      "`iter_mut()` selalu menyalin seluruh Vec sebelum iterasi",
+      "Ketiganya menghasilkan `&T`, hanya berbeda urutan indeks"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Memilih metode iterasi yang tepat menghindari `.clone()` tidak perlu: gunakan `iter()` untuk baca, `iter_mut()` untuk ubah in-place, dan `into_iter()` jika Vec tidak dipakai lagi.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-closure-iterator-01-q05",
@@ -6809,23 +6785,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Closure dan Iterator\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Mengapa menulis `xs.iter().map(|x| x * 2);` tanpa consumer seperti `.collect()` atau `.sum()` memunculkan warning compiler?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Closure dan Iterator secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Karena iterator di Rust bersifat lazy — tidak ada komputasi yang dijalankan sebelum consumer memanggil `.next()`",
+      "Karena `.map()` hanya boleh dipakai pada tipe `String`",
+      "Karena closure di dalam `.map()` tidak boleh memakai operator `*`",
+      "Karena iterator otomatis berjalan di background thread tanpa `join()`"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "Adapter seperti `map` dan `filter` hanya membungkus iterator dalam struct baru tanpa mengeksekusi apa pun sampai consumer (mis. `collect`, `fold`, `for_each`) menarik itemnya.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-closure-iterator-01-q06",
@@ -6834,26 +6806,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Closure dan Iterator\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Apa fungsi keyword `move` di depan closure, misalnya `move || println!(\"{name}\")`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Memaksa closure mengambil ownership variabel yang ditangkapnya, wajib saat closure hidup lebih lama dari scope asal (mis. thread)",
+      "Memindahkan eksekusi closure ke core CPU berbeda secara otomatis",
+      "Menghapus variabel yang ditangkap dari memori sebelum closure dijalankan",
+      "Mengubah semua variabel di dalam closure menjadi `mut`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`move` mencegah dangling reference saat closure dikembalikan dari fungsi atau dikirim ke `thread::spawn` / `tokio::spawn`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-closure-iterator-01-q07",
@@ -6865,23 +6833,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "Kapan pola `Rc<RefCell<T>>` digunakan di Rust, dan mengapa tidak boleh dikirim lintas thread?",
+    "prompt": "Apa keuntungan memakai `iter.filter_map(|s| s.parse::<i32>().ok())` dibanding memanggil `.map(...).filter(...).map(...)` terpisah?",
     "options": [
-      {
-        "id": "a",
-        "text": "Untuk shared ownership + interior mutability pada 1 thread; tidak aman lintas thread karena `Rc` tidak atomic (non-`Send`)"
-      },
-      {
-        "id": "b",
-        "text": "Untuk menggantikan `Arc<Mutex<T>>` di multithreading"
-      },
-      {
-        "id": "c",
-        "text": "Untuk menonaktifkan trait `Drop`"
-      }
+      "Menggabungkan transformasi dan penyaringan `Option` dalam satu langkah bersih tanpa `.unwrap()`",
+      "Menjalankan parsing paralel di semua core CPU",
+      "Mengubah `Err` menjadi angka `0` secara diam-diam",
+      "Menyimpan hasil sementara di `Vec` perantara di setiap langkah"
     ],
-    "answer": "a",
-    "explanation": "`Rc` memakai reference count non-atomic dan `RefCell` mengecek aturan borrow di runtime pada 1 thread. Lintas thread wajib pakai `Arc<Mutex<T>>`."
+    "answer": 0,
+    "explanation": "`filter_map` membuang `None` dan langsung mengekstrak isi `Some(v)` dalam satu pass lazy tanpa risiko `.unwrap()`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-closure-iterator-01-q08",
@@ -6890,26 +6854,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
+    "difficulty": 3,
     "points": 30,
     "srs": true,
-    "prompt": "Perbedaan utama `Cell<T>` dan `RefCell<T>` pada interior mutability adalah?",
+    "prompt": "Bagaimana cara `fold(init, |acc, x| ...)` bekerja dan kapan ia lebih cocok daripada `sum()`?",
     "options": [
-      {
-        "id": "a",
-        "text": "`Cell<T>` untuk tipe `Copy` (get/set tanpa panic); `RefCell<T>` untuk tipe non-`Copy` dengan borrow check di runtime"
-      },
-      {
-        "id": "b",
-        "text": "`Cell<T>` lebih lambat dari `Mutex<T>`"
-      },
-      {
-        "id": "c",
-        "text": "Keduanya hanya bekerja di blok `unsafe`"
-      }
+      "Mengakumulasi seluruh elemen menjadi satu nilai akhir dengan state bebas (mis. struct statistik atau `HashMap`), bukan sekadar penjumlahan angka",
+      "Membagi iterator menjadi dua bagian terpisah secara paralel",
+      "Menghentikan iterasi otomatis pada elemen pertama yang bernilai 0",
+      "Mengubah iterator menjadi `Vec` terurut menurun"
     ],
-    "answer": "a",
-    "explanation": "`Cell<T>` memindahkan/menyalin nilai sehingga tidak pernah meminjam referensi, sedangkan `RefCell<T>` melacak borrow aktif di runtime."
+    "answer": 0,
+    "explanation": "`fold` adalah consumer general untuk reduksi (reduce) ke tipe akumulator apa pun — sementara `sum()` khusus untuk penjumlahan numerik.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-koleksi-modul-ex01",
@@ -7004,23 +6964,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Koleksi dan Modul\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa keunggulan memakai `map.entry(key).or_insert(0)` pada `HashMap` dibanding mengecek `contains_key` lalu `insert`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Menghitung hash sekali saja (single lookup) dan menghindari double-borrowing pada HashMap",
+      "Mengurutkan key HashMap secara otomatis berdasarkan abjad",
+      "Menghapus key lama setiap kali nilai baru dimasukkan",
+      "Mengubah HashMap menjadi array statis di stack"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Entry API melakukan satu kali pencarian hash dan mengembalikan mutable reference langsung ke slot nilai, lebih cepat dan idiomatis.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-koleksi-modul-01-q04",
@@ -7032,23 +6988,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Koleksi dan Modul\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa fungsi modifier visibilitas `pub(crate)` pada fungsi atau struct di Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Item hanya bisa diakses di dalam crate yang sama, tidak terekspos ke crate eksternal",
+      "Item bisa diakses publik dari crates.io tanpa `use`",
+      "Item hanya bisa dipanggil dari file `main.rs` saja",
+      "Item menjadi mutable secara global di seluruh thread"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "`pub(crate)` membatasi visibilitas hanya untuk internal crate saat ini — sangat berguna menjaga API publik library tetap bersih.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-koleksi-modul-01-q05",
@@ -7060,23 +7012,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Koleksi dan Modul\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Mengapa `Vec::with_capacity(n)` lebih efisien dibanding `Vec::new()` ketika jumlah elemen sudah diketahui sebelumnya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Koleksi dan Modul secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Menghindari realokasi heap dan penyalinan ulang buffer berkali-kali saat `push()`",
+      "Menyimpan seluruh elemen Vec di register CPU",
+      "Membuat panjang awal `len()` langsung bernilai `n` berisi nol",
+      "Menonaktifkan bounds checking pada setiap akses indeks"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`with_capacity(n)` memesan kapasitas buffer sekali di heap (`len() == 0`, `capacity() >= n`), mencegah realokasi O(n) berulang.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-koleksi-modul-01-q06",
@@ -7085,26 +7033,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Koleksi dan Modul\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Dalam `clap` (`#[derive(Parser)]`), apa perbedaan anotasi `#[arg(short, long)]` dengan argumen posisional biasa?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "`#[arg(short, long)]` menerima flag seperti `-q 5` atau `--qty 5`, bukan hanya urutan posisi argumen",
+      "`#[arg(short, long)]` membatasi tipe argumen hanya boleh `u16` dan `u64`",
+      "`#[arg(short, long)]` otomatis membaca nilai dari file `.env` saja",
+      "`#[arg(short, long)]` menonaktifkan pembuatan teks `--help`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`short` mengaktifkan flag satu huruf (`-q`), `long` mengaktifkan flag panjang (`--qty`), lengkap dengan parsing tipe dan pesan bantuan otomatis.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-koleksi-modul-01-q07",
@@ -7231,23 +7175,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Error Handling Idiomatik\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Apa yang dilakukan operator `?` ketika diterapkan pada nilai `Err(e)` di dalam fungsi yang mengembalikan `Result<T, E>`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
-      },
-      {
-        "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
-      },
-      {
-        "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
-      }
+      "Langsung melakukan early-return `Err(e.into())` dengan konversi `From` ke tipe error fungsi pemanggil",
+      "Memicu `panic!` dan menghentikan seluruh proses program",
+      "Mengabaikan error dan menggantinya dengan `Default::default()`",
+      "Mencoba ulang eksekusi ekspresi hingga 3 kali"
     ],
-    "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "answer": 0,
+    "explanation": "Operator `?` melakukan early return `Err` sambil memanggil trait `From` secara otomatis untuk mengonversi tipe error sumber ke tipe error target.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-error-handling-01-q03",
@@ -7259,23 +7199,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Error Handling Idiomatik\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa `.unwrap()` sebaiknya dihindari di kode produksi Rust pada input eksternal (file, jaringan, user)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Jika hasilnya `Err` atau `None`, program langsung `panic!` (crash) tanpa memberi kesempatan pemulihan",
+      "`.unwrap()` hanya bisa dipakai pada tipe integer, bukan `String`",
+      "`.unwrap()` menyebabkan kebocoran memori heap",
+      "`.unwrap()` memperlambat kompilasi cargo hingga 10 kali lipat"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Input eksternal selalu bisa gagal. Di produksi gunakan `?`, `match`, `unwrap_or_else`, atau kembalikan `Result` agar error tertangani rapi.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-error-handling-01-q04",
@@ -7287,23 +7223,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Error Handling Idiomatik\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Pada crate `thiserror`, apa kegunaan atribut `#[from]` pada varian enum error seperti `Io(#[from] std::io::Error)`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Menghasilkan implementasi `From<std::io::Error>` otomatis agar operator `?` langsung bekerja tanpa `.map_err()`",
+      "Mengubah `io::Error` menjadi warning compiler yang diabaikan",
+      "Menghapus pesan asli dari `io::Error` demi keamanan",
+      "Menjalankan fungsi retry otomatis setiap kali terjadi `io::Error`"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "`#[from]` di `thiserror` men-generate `impl From<SourceError> for MyError` sehingga `fs::read_to_string(path)?` langsung terkonversi rapi.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-error-handling-01-q05",
@@ -7315,23 +7247,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Error Handling Idiomatik\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Apa perbedaan utama `ok_or(val)` dan `ok_or_else(|| val)` saat mengonversi `Option<T>` menjadi `Result<T, E>`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Error Handling Idiomatik secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "`ok_or` mengevaluasi argumen error secara eager (selalu dieksekusi), sedangkan `ok_or_else` lazy (hanya jika `None`)",
+      "`ok_or_else` hanya bekerja pada tipe `Copy`",
+      "`ok_or` memicu panic, sedangkan `ok_or_else` tidak",
+      "Tidak ada perbedaan; keduanya identik saat runtime"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "Jika membuat error butuh alokasi (seperti `format!(...)`), gunakan `ok_or_else(|| ...)` agar alokasi hanya terjadi saat kasus `None`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-error-handling-01-q06",
@@ -7343,23 +7271,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Error Handling Idiomatik\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Kapan tipe return `Box<dyn std::error::Error + Send + Sync>` lebih dibutuhkan dibanding `Box<dyn std::error::Error>` biasa?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Saat error perlu dikirim lintas thread atau dipakai di dalam task async multithreaded seperti `tokio::spawn`",
+      "Saat program hanya berjalan di WebAssembly single-thread",
+      "Saat semua error memiliki tipe konkret yang sama",
+      "Saat ingin menonaktifkan implementasi trait `Display`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "Task `tokio::spawn` mensyaratkan future dan error-nya `Send + 'static`. Tanpa `+ Send + Sync`, compiler menolak mengirimkan trait object error lintas thread.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-error-handling-01-q07",
@@ -7480,23 +7404,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Testing dan Dokumentasi\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa fungsi atribut `#[cfg(test)]` pada modul `mod tests` di dalam file `src/lib.rs`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Kode di dalamnya hanya dikompilasi saat menjalankan `cargo test`, tidak ikut masuk ke binary rilis produksi",
+      "Menjalankan tes secara otomatis setiap kali user membuka aplikasi",
+      "Memaksa semua fungsi di dalam modul menjadi `pub`",
+      "Menonaktifkan `cargo clippy` pada file tersebut"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "`#[cfg(test)]` menjaga binary produksi tetap ramping dan cepat dikompilasi dengan mengecualikan kode tes dan `dev-dependencies`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-testing-docs-01-q04",
@@ -7508,23 +7428,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Testing dan Dokumentasi\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa perbedaan unit test di `src/` dibanding integration test di folder `tests/`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Unit test bisa menguji fungsi private di modul yang sama; integration test dikompilasi sebagai crate eksternal yang hanya boleh memanggil API `pub`",
+      "Integration test tidak bisa dijalankan oleh `cargo test`",
+      "Unit test tidak boleh memakai `assert_eq!`",
+      "Folder `tests/` hanya untuk bahasa C/FFI"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Integration test di `tests/*.rs` memverifikasi kontrak API publik crate persis seperti cara konsumen eksternal menggunakannya.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-testing-docs-01-q05",
@@ -7536,23 +7452,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Testing dan Dokumentasi\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Apa nilai tambah **doctest** (blok kode di komentar `///`) saat menjalankan `cargo test`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Testing dan Dokumentasi secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Contoh kode di dokumentasi ikut dikompilasi dan dieksekusi, menjamin dokumentasi tidak pernah basi/rusak saat API berubah",
+      "Doctest otomatis membuat file PDF dokumentasi",
+      "Doctest menggantikan kebutuhan integration test sepenuhnya",
+      "Doctest hanya memeriksa ejaan bahasa Inggris di komentar"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`cargo test` menjalankan setiap blok kode Rust dalam `///`, sehingga contoh penggunaan API di dokumentasi selalu terverifikasi valid.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-testing-docs-01-q06",
@@ -7561,26 +7473,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Testing dan Dokumentasi\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Bagaimana cara menulis test di Rust untuk memverifikasi bahwa sebuah fungsi memang seharusnya `panic!` dengan pesan tertentu?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Tambahkan `#[should_panic(expected = \"pesan error\")]` di atas fungsi `#[test]`",
+      "Bungkus fungsi dengan blok `try { ... } catch { ... }`",
+      "Tambahkan atribut `#[allow(panic)]` pada `Cargo.toml`",
+      "Gunakan `assert_ne!(fn(), Ok(()))`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`#[should_panic(expected = \"...\")]` memastikan test hanya lulus bila panic terjadi DAN pesan panic mengandung substring yang diharapkan.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-testing-docs-01-q07",
@@ -7981,23 +7889,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Arc, Mutex, Send, Sync\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Kapan `Box<T>` wajib digunakan di Rust pada kode single-thread?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Untuk tipe rekursif (seperti Linked List/Tree) agar ukurannya diketahui compile-time, atau untuk trait object `Box<dyn Trait>`",
+      "Untuk menyimpan integer `i32` agar bisa dijumlahkan",
+      "Untuk berbagi kepemilikan satu data ke banyak variabel sekaligus",
+      "Untuk menonaktifkan borrow checker sepenuhnya"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "`Box<T>` adalah smart pointer kepemilikan tunggal di heap dengan ukuran pointer tetap (`usize`), memungkinkan tipe rekursif dan dynamic dispatch.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-arc-mutex-send-sync-01-q04",
@@ -8009,23 +7913,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Arc, Mutex, Send, Sync\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Kapan pola `Rc<RefCell<T>>` digunakan di Rust, dan mengapa tidak boleh dikirim lintas thread?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Untuk shared ownership + mutasi di single-thread; `Rc` memakai reference counter non-atomik sehingga tidak implement `Send`",
+      "Untuk multithreading berkecepatan tinggi karena `Rc` tidak memakai lock",
+      "Untuk menghindari alokasi heap sepenuhnya",
+      "Karena `RefCell` hanya bekerja di sistem operasi Linux"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "`Rc<T>` menambah/mengurangi reference count tanpa operasi atomik (bisa data race lintas thread). Untuk lintas thread, gunakan `Arc<Mutex<T>>`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-arc-mutex-send-sync-01-q05",
@@ -8037,23 +7937,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Arc, Mutex, Send, Sync\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Apa perbedaan utama `Cell<T>` dan `RefCell<T>` pada interior mutability?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Arc, Mutex, Send, Sync secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "`Cell<T>` untuk tipe `Copy` (get/set tanpa borrow & tanpa panic), sedangkan `RefCell<T>` untuk tipe non-`Copy` dengan pengecekan borrow di runtime",
+      "`Cell<T>` aman lintas thread, sedangkan `RefCell<T>` tidak",
+      "`RefCell<T>` mengecek borrow di compile-time, sedangkan `Cell<T>` di runtime",
+      "`Cell<T>` hanya boleh menyimpan `String` dan `Vec`"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`Cell<T>` menyalin nilai masuk/keluar sehingga tidak pernah mengeluarkan reference `&T`/`&mut T`, sedangkan `RefCell<T>` meminjamkan guard dan akan panic jika aturan borrow dilanggar saat runtime.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-arc-mutex-send-sync-01-q06",
@@ -8062,26 +7958,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Arc, Mutex, Send, Sync\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Bagaimana trait `Drop` di Rust mengimplementasikan pola RAII (Resource Acquisition Is Initialization)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Method `drop(&mut self)` dipanggil otomatis deterministik saat nilai keluar scope, melepas file handle, memori, atau lock `MutexGuard`",
+      "Garbage collector memindai memori setiap 100ms untuk memanggil `drop()`",
+      "Programmer wajib memanggil `x.drop()` secara manual sebelum fungsi selesai",
+      "`Drop` hanya berjalan jika program mengalami `panic!`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "RAII di Rust menjamin pembersihan deterministik tanpa GC — itulah sebabnya `MutexGuard` otomatis melepas lock begitu keluar scope.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-arc-mutex-send-sync-01-q07",
@@ -8090,26 +7982,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 4,
+    "difficulty": 3,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Arc, Mutex, Send, Sync\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Apa perbedaan marker trait `Send` dan `Sync` di Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "`T: Send` berarti ownership `T` aman dipindah ke thread lain; `T: Sync` berarti `&T` aman dibagikan antar thread secara bersamaan",
+      "`Send` untuk channel `mpsc`, `Sync` hanya untuk `async fn`",
+      "`Sync` berarti tipe bisa di-clone, `Send` berarti tipe bisa di-copy",
+      "Keduanya adalah alias untuk trait yang sama"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "Aturan emasnya: `T` adalah `Sync` jika dan hanya jika `&T` adalah `Send`. `Rc<T>` bukan keduanya; `RefCell<T>` adalah `Send` (jika `T: Send`) tetapi bukan `Sync`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-arc-mutex-send-sync-01-q08",
@@ -8118,26 +8006,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 3,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Arc, Mutex, Send, Sync\" (bukan sekadar pernah membaca)?",
+    "prompt": "Apa penyebab umum `deadlock` saat memakai dua `Arc<Mutex<T>>` (`lock_a` dan `lock_b`) di dua thread berbeda, dan cara paling sederhana mencegahnya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "Thread 1 mengunci A lalu B sementara Thread 2 mengunci B lalu A; cegah dengan selalu mengunci dalam urutan global yang konsisten (lock ordering)",
+      "Memanggil `Arc::clone` lebih dari 2 kali pada Mutex yang sama",
+      "Memakai `Mutex<i32>` alih-alih `Mutex<String>`",
+      "Melepaskan `MutexGuard` terlalu cepat sebelum thread selesai"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "Rust mencegah data race di compile-time, tetapi tidak mencegah deadlock. Lock ordering yang konsisten dan memperpendek scope `MutexGuard` adalah pertahanan utamanya.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-async-tokio-ex01",
@@ -8217,23 +8101,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"async/await dan Tokio\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa yang terjadi jika kamu memanggil `async fn fetch_data()` di Rust tanpa `.await` atau memasukkannya ke runtime?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Tidak ada kode di dalam `fetch_data` yang dieksekusi karena `Future` di Rust bersifat lazy (harus di-poll)",
+      "Fungsi langsung berjalan di background thread secara otomatis",
+      "Program langsung panic saat runtime",
+      "Fungsi berubah menjadi sinkronus dan memblokir thread"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Berbeda dengan Promise di JavaScript yang eager, `Future` di Rust adalah state machine lazy yang baru maju ketika di-poll oleh executor (`.await` atau `tokio::spawn`).",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-async-tokio-01-q04",
@@ -8245,23 +8125,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"async/await dan Tokio\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Mengapa memanggil operasi blocking berat (seperti `std::thread::sleep` atau hashing CPU 500ms) langsung di dalam task `tokio::spawn` berbahaya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Ia memblokir worker thread Tokio sehingga ratusan task async lain yang berbagi thread tersebut ikut macet (starvation)",
+      "Compiler Rust melarang impor `std::thread` jika Tokio ada di Cargo.toml",
+      "Operasi blocking otomatis menghapus memori heap Tokio",
+      "Tokio akan langsung mematikan server dengan exit code 1"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Untuk pekerjaan CPU-bound atau I/O blocking di dalam Tokio, pindahkan ke thread pool khusus dengan `tokio::task::spawn_blocking`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-async-tokio-01-q05",
@@ -8270,26 +8146,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"async/await dan Tokio\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Mengapa menahan `std::sync::MutexGuard` melewati titik `.await` hampir selalu dianggap bug/anti-pattern di async Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada async/await dan Tokio secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Task bisa ditangguhkan di `.await` dan berpindah thread saat dilanjutkan; `MutexGuard` tidak `Send` dan menahan lock terlalu lama bisa memicu deadlock",
+      "Karena `std::sync::Mutex` tidak bisa menyimpan tipe `String`",
+      "Karena `.await` otomatis membuka kunci `MutexGuard` sebelum selesai",
+      "Karena `tokio::sync::Mutex` selalu lebih cepat dalam segala situasi tanpa pengecualian"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "Jika lock hanya dipakai sebentar (tanpa `.await`), `std::sync::Mutex` justru lebih cepat — pastikan drop guard dalam blok `{ ... }` SEBELUM `.await`. Jika lock harus melewati `.await`, gunakan `tokio::sync::Mutex`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-async-tokio-01-q06",
@@ -8301,23 +8173,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"async/await dan Tokio\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Apa yang dilakukan makro `tokio::select!` saat memantau dua cabang async (`req = stream.next()` dan `_ = token.cancelled()`)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Menunggu secara konkuren hingga cabang pertama selesai, lalu membatalkan (drop) future cabang lain yang belum selesai",
+      "Menjalankan cabang pertama sampai tuntas baru memulai cabang kedua secara berurutan",
+      "Menunggu kedua cabang selesai bersamaan seperti `tokio::join!`",
+      "Membuat dua proses OS baru memakai `fork()`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`tokio::select!` adalah fondasi timeout, graceful shutdown (`CancellationToken`), dan multiplexing event di layanan jaringan async.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "rust-async-tokio-01-q07",
@@ -25991,23 +25859,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Phishing, Smishing, Pretexting, APK Palsu & QR Palsu\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa perbedaan utama **Phishing** massal dibanding **Spear Phishing**?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Spear phishing ditargetkan khusus ke individu/organisasi tertentu memakai konteks personal (jabatan, vendor, proyek) agar jauh lebih meyakinkan",
+      "Spear phishing hanya terjadi lewat sambungan telepon suara",
+      "Phishing massal selalu berhasil melewati MFA hardware",
+      "Spear phishing tidak pernah memakai email"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Penyerang spear phishing melakukan OSINT terlebih dahulu (LinkedIn, struktur tim, nama manajer) untuk merancang skenario yang sulit dicurigai.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k4-rekayasa-sosial-01-q04",
@@ -26019,23 +25883,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Phishing, Smishing, Pretexting, APK Palsu & QR Palsu\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Bagaimana serangan **MFA Fatigue (Push Bombing)** bekerja, dan kontrol apa yang paling efektif menghentikannya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Penyerang mengirim puluhan notifikasi push login hingga korban lelah lalu menekan Approve; cegah dengan Number Matching atau FIDO2/Passkey",
+      "Penyerang menebak kode OTP 6 digit secara acak; cegah dengan memperpanjang masa berlaku cookie",
+      "Penyerang merusak baterai HP korban; cegah dengan SMS OTP",
+      "Penyerang mencuri kabel charger USB; cegah dengan antivirus"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "FIDO2/WebAuthn (Passkey/Security Key) bersifat *phishing-resistant* karena terikat secara kriptografis ke domain asli situs.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k4-rekayasa-sosial-01-q05",
@@ -26047,23 +25907,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Phishing, Smishing, Pretexting, APK Palsu & QR Palsu\" dengan konsep CIA dan hak akses minimal?",
+    "prompt": "Saat menganalisis header email mencurigakan untuk mendeteksi spoofing, field mana yang menunjukkan server pengirim aktual vs alamat yang dimanipulasi?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Phishing, Smishing, Pretexting, APK Palsu & QR Palsu secara langsung memengaruhi perilaku CIA dan kualitas hak akses minimal"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Bandingkan rantai `Received:` (dari bawah ke atas), `Return-Path`, dan hasil `Authentication-Results` (`spf`, `dkim`, `dmarc`) terhadap header `From:`",
+      "Cukup melihat nama tampilan (Display Name) di header `From:`",
+      "Cukup memeriksa ukuran file lampiran dan subjek email",
+      "Cukup melihat warna logo perusahaan di badan email HTML"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (CIA, hak akses minimal, jaringan, verifikasi input)."
+    "answer": 0,
+    "explanation": "Header `From:` mudah dipalsukan. Analisis forensik email selalu memeriksa `Authentication-Results` dan lompatan IP pada header `Received:`.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k4-rekayasa-sosial-01-q06",
@@ -26072,26 +25928,22 @@
     "kind": "mcq",
     "level": "beginner",
     "tier": 1,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Phishing, Smishing, Pretexting, APK Palsu & QR Palsu\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Dalam skenario **Pretexting / Vishing**, seorang penelepon mengaku dari 'IT Support' dan meminta kode OTP untuk 'sinkronisasi akun darurat'. Tindakan standar terbaik adalah?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Tolak memberikan OTP, tutup telepon, lalu verifikasi balik lewat saluran resmi internal (out-of-band verification) dan laporkan ke tim Security",
+      "Berikan kode OTP karena penelepon mengetahui nama lengkap dan divisi kita",
+      "Minta penelepon mengirim email dari Gmail pribadi sebagai bukti",
+      "Ubah password menjadi lebih pendek agar mudah diverifikasi IT"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "Verifikasi *out-of-band* lewat kanal resmi yang diketahui sebelumnya memutus rantai manipulasi otoritas dan urgensi buatan.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k4-rekayasa-sosial-01-q07",
@@ -26882,23 +26734,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa **AES-256-GCM** lebih direkomendasikan daripada **AES-256-ECB** untuk mengenkripsi data aplikasi?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "AES-GCM menyediakan Authenticated Encryption (kerahasiaan + integritas tag) dengan nonce unik, sedangkan ECB membocorkan pola blok plaintext yang sama",
+      "AES-ECB tidak memakai kunci rahasia sama sekali",
+      "AES-GCM tidak memerlukan nonce/IV",
+      "AES-ECB hanya bisa mengenkripsi file gambar"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Mode ECB mengenkripsi blok identik menjadi ciphertext identik (pola terlihat jelas) dan tidak mendeteksi manipulasi ciphertext. AEAD seperti AES-GCM atau ChaCha20-Poly1305 wajib dipakai.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k8-kriptografi-01-q04",
@@ -26910,23 +26758,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa perbedaan peran **Enkripsi Simetris** dan **Kriptografi Asimetris** dalam handshake HTTPS/TLS 1.3?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Asimetris (ECDHE/RSA/Ed25519) dipakai untuk autentikasi sertifikat & pertukaran kunci sesi; Simetris (AES-GCM/ChaCha20) dipakai mengenkripsi traffic utama karena jauh lebih cepat",
+      "Asimetris mengenkripsi seluruh body HTTP karena lebih cepat dari simetris",
+      "Simetris hanya dipakai di sisi browser, asimetris hanya di database",
+      "TLS 1.3 sudah menghapus enkripsi simetris sepenuhnya"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Hybrid cryptography menggabungkan keamanan pertukaran kunci asimetris (plus *Forward Secrecy* lewat ECDHE) dengan throughput tinggi enkripsi simetris.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k8-kriptografi-01-q05",
@@ -26938,23 +26782,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS\" dengan konsep CIA dan hak akses minimal?",
+    "prompt": "Apa fungsi **Salt** unik per pengguna pada hashing password, dan serangan apa yang dicegahnya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS secara langsung memengaruhi perilaku CIA dan kualitas hak akses minimal"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Membuat dua pengguna dengan password sama menghasilkan hash berbeda, sehingga menggagalkan Rainbow Table dan cracking massal sekaligus",
+      "Menyembunyikan panjang username di database",
+      "Membuat hash password bisa didekripsi kembali saat user lupa password",
+      "Mengurangi penggunaan CPU server saat login"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (CIA, hak akses minimal, jaringan, verifikasi input)."
+    "answer": 0,
+    "explanation": "Salt acak (minimal 16 byte per user) disimpan bersama hash-nya dan memaksa penyerang melakukan serangan terpisah untuk setiap akun.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k8-kriptografi-01-q06",
@@ -26963,26 +26803,22 @@
     "kind": "mcq",
     "level": "intermediate",
     "tier": 2,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Encoding vs Hashing vs Enkripsi, Salt, Argon2 & TLS\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Bagaimana **Digital Signature** (mis. Ed25519) menjamin *Integrity* dan *Non-Repudiation* sebuah paket software?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Pembuat menandatangani hash paket dengan **private key**; siapa pun bisa memverifikasi keaslian & keutuhannya memakai **public key**",
+      "Pembuat mengenkripsi paket dengan public key agar hanya dirinya yang bisa membaca",
+      "Pembuat menyembunyikan checksum MD5 di file README",
+      "Server mengompresi file dengan ZIP berpassword"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "Hanya pemilik private key yang mampu menghasilkan tanda tangan valid, dan perubahan 1 bit saja pada paket akan menggagalkan verifikasi public key.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k8-kriptografi-01-q07",
@@ -27778,23 +27614,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Jika sebuah API key produksi tidak sengaja ter-commit dan ter-push ke repo Git, langkah remediasi yang BENAR adalah?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Segera revoke & rotate API key di penyedia layanan, baru bersihkan riwayat Git dan pasang secret scanning pre-commit/CI",
+      "Cukup hapus baris key pada commit berikutnya tanpa rotate key",
+      "Ubah repo menjadi private lalu biarkan key lama tetap aktif",
+      "Tambahkan file tersebut ke `.gitignore` saja"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Begitu secret tersentuh riwayat Git/publik, anggap sudah bocor — `revoke & rotate` adalah prioritas nomor satu sebelum pembersihan history.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k12-devsecops-01-q04",
@@ -27806,23 +27638,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa peran **SCA (Software Composition Analysis)** dan **SBOM (Software Bill of Materials)** dalam pipeline DevSecOps?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Memetakan seluruh dependensi pihak ketiga/transitif dan mendeteksi CVE yang diketahui secara cepat saat terjadi insiden (seperti Log4Shell)",
+      "Menggantikan seluruh unit test aplikasi secara otomatis",
+      "Mengenkripsi source code agar tidak bisa dibaca developer lain",
+      "Menghapus semua library open-source dari proyek"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Sebagian besar kode aplikasi modern berasal dari dependensi. SBOM + SCA memungkinkan tim langsung tahu layanan mana yang terdampak CVE baru.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k12-devsecops-01-q05",
@@ -27834,23 +27662,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM\" dengan konsep CIA dan hak akses minimal?",
+    "prompt": "Mengapa praktik **pinning GitHub Actions ke full commit SHA** (`uses: actions/checkout@<40-char-sha>`) lebih aman dibanding memakai tag mutabel seperti `@v4`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM secara langsung memengaruhi perilaku CIA dan kualitas hak akses minimal"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Tag Git bisa dipindahkan oleh penyerang jika akun maintainer dibajak, sedangkan commit SHA bersifat kriptografis tidak bisa diubah diam-diam",
+      "Commit SHA membuat proses checkout berjalan 10 kali lebih cepat",
+      "Tag `@v4` tidak didukung oleh GitHub Actions di repository privat",
+      "Commit SHA otomatis menjalankan antivirus pada runner"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (CIA, hak akses minimal, jaringan, verifikasi input)."
+    "answer": 0,
+    "explanation": "Serangan supply chain CI/CD sering menimpa tag versi populer agar menyuntikkan script pencuri secret. Pinning SHA + Dependabot mencegah perubahan kode diam-diam.",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k12-devsecops-01-q06",
@@ -27859,26 +27683,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
+    "difficulty": 2,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Threat Modeling STRIDE, SAST, DAST, Secret Scan & SBOM\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Dalam kerangka threat modeling **STRIDE**, kategori ancaman **Elevation of Privilege (EoP)** contohnya adalah?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Pengguna biasa berhasil memodifikasi parameter role/ID atau memanfaatkan celah otorisasi untuk mengakses panel Admin",
+      "Server crash karena lonjakan trafik DDoS",
+      "Pengguna menyangkal pernah melakukan transaksi karena tidak ada audit log",
+      "Data pelanggan bocor akibat bucket S3 publik"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "EoP terjadi ketika aktor mendapatkan hak akses lebih tinggi dari yang diizinkan (mis. user biasa menjadi admin atau container escape ke host).",
+    "hints": [
+      "Baca ulang bagian inti & contoh kode/kasus di materi utama.",
+      "Eliminasi opsi yang bertentangan dengan mekanisme kerja aslinya."
+    ]
   },
   {
     "id": "cyber-k12-devsecops-01-q07",

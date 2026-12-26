@@ -76,7 +76,7 @@ fn load_config(path: &str) -> Result<String> {
 
 Dengan pola ini, kode produksi bebas dari \`.unwrap()\` dan setiap error memberi jejak konteks yang jelas untuk debugging.`,
 
-  "rust-closure-iterator-01": `
+  "rust-arc-mutex-send-sync-01": `
 
 ---
 
