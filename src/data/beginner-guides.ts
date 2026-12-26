@@ -12,6 +12,7 @@ import { DART_FLUTTER_GUIDES } from "./guides-dart-flutter";
 import { UI_UX_GUIDES } from "./guides-ui-ux";
 import { CYBER_GUIDES } from "./guides-cyber";
 import { EXPANSION_300_GUIDES } from "./guides-expansion-300";
+import { RUST_CYBER_DEEP_ADDENDA } from "./guides-rust-cyber-deep";
 
 /**
  * Kumpulan materi lengkap & ramah pemula (Bahasa Indonesia + istilah teknis Inggris).
@@ -22,7 +23,7 @@ import { EXPANSION_300_GUIDES } from "./guides-expansion-300";
  * + Track C Kotlin (12/12) + Track D Dart/Flutter (11/11)
  * + Track J UI/UX (6/6). Semua 105 materi rich, tidak ada template tersisa.
  */
-export const BEGINNER_LESSON_GUIDES: Record<string, string> = {
+const BASE_GUIDES: Record<string, string> = {
   ...FONDASI_GUIDES,
   ...PYTHON_GUIDES,
   ...RUST_CORE_GUIDES,
@@ -251,3 +252,10 @@ print(contrast_ratio("#767676", "#ffffff"))  # 4.54 (lulus AA)
 - Jangan hanya mengandalkan warna (misal merah/hijau) untuk memberi tahu error — sertakan ikon atau teks jelas agar ramah pengguna buta warna.
 - Satu halaman idealnya hanya punya **1 tombol primer** paling mencolok; aksi lain gunakan tombol sekunder/outline.`,
 };
+
+export const BEGINNER_LESSON_GUIDES: Record<string, string> = Object.fromEntries(
+  Object.entries(BASE_GUIDES).map(([id, md]) => [
+    id,
+    RUST_CYBER_DEEP_ADDENDA[id] ? `${md}${RUST_CYBER_DEEP_ADDENDA[id]}` : md,
+  ])
+);

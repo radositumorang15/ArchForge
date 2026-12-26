@@ -104,8 +104,8 @@
     "id": "cyber-security",
     "code": "K",
     "order": 11,
-    "title": "Cyber Security: Pertahanan dari Nol ke Junior",
-    "description": "16 modul dalam 4 level dengan fokus pertahanan: CIA triad, UU PDP, jaringan, hardening OS, kriptografi, OWASP Top 10:2025, DevSecOps, Cloud, SOC/SIEM, hingga pengujian berizin & keamanan AI.",
+    "title": "Cyber Security: Nol ke Practitioner (Blue Team & AppSec)",
+    "description": "20 materi dalam 4 modul (Pemula → Expert) dengan fokus pertahanan: CIA triad, UU PDP, Email Security (SPF/DKIM/DMARC), OS hardening, OWASP Top 10:2025 + SSRF/XXE/SSTI, Supply Chain, Active Directory, Sigma Detection-as-Code, dan Zero Trust.",
     "languages": [
       "python"
     ]

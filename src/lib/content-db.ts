@@ -52,6 +52,7 @@ export interface ContentCatalogCache {
 }
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes per warm container
+const CONTENT_VERSION = "2026.12.26-rust-cyber-deep-v2";
 let cachedCatalog: ContentCatalogCache | null = null;
 let inflightLoad: Promise<ContentCatalogCache> | null = null;
 
@@ -388,7 +389,21 @@ export async function ensureContentSeededInNeon(): Promise<void> {
          payload = EXCLUDED.payload, blueprint = EXCLUDED.blueprint, updated_at = now()`,
       [JSON.stringify(projRows)]
     ),
+    // Record synced content version so guide/order edits automatically re-upsert even when row counts stay 300
   ]);
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS public.af_meta (
+      key text PRIMARY KEY,
+      value text NOT NULL,
+      updated_at timestamptz NOT NULL DEFAULT now()
+    )
+  `);
+  await query(
+    `INSERT INTO public.af_meta (key, value, updated_at) VALUES ('content_version', $1, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+    [CONTENT_VERSION]
+  );
 }
 
 async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
@@ -397,14 +412,15 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
   }
 
   try {
-    // Check if seeded and counts match (15 tracks, 60 modules, 300 lessons, 300 interactive, 2,400 exercises)
+    // Check if seeded and version/counts match in 1 fast query
     const expectedInteractive = Object.keys(LESSON_INTERACTIVE_REGISTRY).length;
-    const check = await queryOne<{ cnt: number; interactive_cnt: number; ex_cnt: number; mod_cnt: number }>(
+    const check = await queryOne<{ cnt: number; interactive_cnt: number; ex_cnt: number; mod_cnt: number; ver: string | null }>(
       `SELECT
          (SELECT count(*)::int FROM public.af_lessons) AS cnt,
          (SELECT count(interactive_config)::int FROM public.af_lessons) AS interactive_cnt,
          (SELECT count(*)::int FROM public.af_exercises) AS ex_cnt,
-         (SELECT count(*)::int FROM public.af_modules) AS mod_cnt`
+         (SELECT count(*)::int FROM public.af_modules) AS mod_cnt,
+         (SELECT value FROM public.af_meta WHERE key = 'content_version') AS ver`
     ).catch(() => null);
 
     if (
@@ -412,7 +428,8 @@ async function fetchCatalogFromNeon(): Promise<ContentCatalogCache> {
       check.cnt < RAW_LESSONS.length ||
       check.interactive_cnt < expectedInteractive ||
       check.ex_cnt < RAW_EXERCISES.length ||
-      check.mod_cnt !== RAW_MODULES.length
+      check.mod_cnt !== RAW_MODULES.length ||
+      check.ver !== CONTENT_VERSION
     ) {
       await ensureContentSeededInNeon();
     }

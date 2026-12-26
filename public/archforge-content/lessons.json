@@ -1418,15 +1418,15 @@
   {
     "id": "rust-ownership-01",
     "track": "rust",
-    "module": "b1-rust-dasar-inti",
-    "order": 3,
-    "title": "Ownership",
+    "module": "b2-rust-abstraksi",
+    "order": 1,
+    "title": "Ownership, Move & RAII (Drop)",
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
     "estMinutes": 30,
     "prereq": [
-      "rust-tipe-fungsi-alur-01"
+      "rust-option-result-01"
     ],
     "objectives": [
       "Menjelaskan aturan ownership",
@@ -1456,7 +1456,7 @@
     "tierName": "intermediate",
     "estMinutes": 30,
     "prereq": [
-      "rust-ownership-01"
+      "rust-koleksi-modul-01"
     ],
     "objectives": [
       "Memodelkan data dengan enum",
@@ -1509,15 +1509,15 @@
     "id": "rust-borrowing-lifetimes-01",
     "track": "rust",
     "module": "b2-rust-abstraksi",
-    "order": 1,
+    "order": 2,
     "title": "Borrowing dan Lifetimes",
-    "level": "advanced",
-    "tier": 3,
-    "tierName": "advanced",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
     "estMinutes": 35,
     "prereq": [
-      "rust-option-result-01",
-      "rust-cargo-var-01"
+      "rust-ownership-01",
+      "rust-struct-enum-match-01"
     ],
     "objectives": [
       "Membedakan & dan &mut",
@@ -1540,15 +1540,15 @@
     "id": "rust-trait-generics-01",
     "track": "rust",
     "module": "b2-rust-abstraksi",
-    "order": 2,
-    "title": "Trait dan Generics",
+    "order": 5,
+    "title": "Trait, Generics, Const Generics & Typestate",
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
     "estMinutes": 35,
     "prereq": [
       "rust-borrowing-lifetimes-01",
-      "rust-cargo-var-01"
+      "rust-closure-iterator-01"
     ],
     "objectives": [
       "Menulis fungsi generik dengan trait bound",
@@ -1571,15 +1571,14 @@
     "id": "rust-closure-iterator-01",
     "track": "rust",
     "module": "b2-rust-abstraksi",
-    "order": 3,
-    "title": "Closure dan Iterator",
+    "order": 4,
+    "title": "Closure, Iterator & Smart Pointers (Box/Rc/RefCell)",
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
     "estMinutes": 30,
     "prereq": [
-      "rust-trait-generics-01",
-      "rust-cargo-var-01"
+      "rust-borrowing-lifetimes-01"
     ],
     "objectives": [
       "Merangkai iterator adapter",
@@ -1600,16 +1599,15 @@
   {
     "id": "rust-koleksi-modul-01",
     "track": "rust",
-    "module": "b2-rust-abstraksi",
-    "order": 4,
-    "title": "Koleksi dan Modul",
-    "level": "advanced",
-    "tier": 3,
-    "tierName": "advanced",
+    "module": "b1-rust-dasar-inti",
+    "order": 3,
+    "title": "Koleksi (Vec/HashMap), Modul & CLI clap",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
     "estMinutes": 30,
     "prereq": [
-      "rust-closure-iterator-01",
-      "rust-cargo-var-01"
+      "rust-tipe-fungsi-alur-01"
     ],
     "objectives": [
       "Memakai Vec/HashMap",
@@ -1632,15 +1630,15 @@
     "id": "rust-error-handling-01",
     "track": "rust",
     "module": "b2-rust-abstraksi",
-    "order": 5,
-    "title": "Error Handling Idiomatik",
-    "level": "advanced",
-    "tier": 3,
-    "tierName": "advanced",
+    "order": 3,
+    "title": "Error Handling Idiomatik (thiserror & anyhow)",
+    "level": "intermediate",
+    "tier": 2,
+    "tierName": "intermediate",
     "estMinutes": 30,
     "prereq": [
-      "rust-koleksi-modul-01",
-      "rust-cargo-var-01"
+      "rust-option-result-01",
+      "rust-borrowing-lifetimes-01"
     ],
     "objectives": [
       "Mendesain error type",
@@ -1663,14 +1661,13 @@
     "track": "rust",
     "module": "b3-rust-keandalan-konkurensi",
     "order": 1,
-    "title": "Testing dan Dokumentasi",
+    "title": "Testing, Doctest, Proptest & Fuzzing (cargo-fuzz)",
     "level": "advanced",
     "tier": 3,
     "tierName": "advanced",
     "estMinutes": 25,
     "prereq": [
-      "rust-error-handling-01",
-      "rust-borrowing-lifetimes-01"
+      "rust-error-handling-01"
     ],
     "objectives": [
       "Menulis unit test",
@@ -1699,8 +1696,8 @@
     "tierName": "advanced",
     "estMinutes": 35,
     "prereq": [
-      "rust-testing-docs-01",
-      "rust-borrowing-lifetimes-01"
+      "rust-ownership-01",
+      "rust-closure-iterator-01"
     ],
     "objectives": [
       "Membagi kerja ke thread",
@@ -1726,12 +1723,11 @@
     "order": 3,
     "title": "Arc, Mutex, Send, Sync",
     "level": "advanced",
-    "tier": 4,
-    "tierName": "expert",
+    "tier": 3,
+    "tierName": "advanced",
     "estMinutes": 35,
     "prereq": [
-      "rust-thread-channel-01",
-      "rust-borrowing-lifetimes-01"
+      "rust-thread-channel-01"
     ],
     "objectives": [
       "Berbagi state aman antar thread",
@@ -1755,14 +1751,13 @@
     "track": "rust",
     "module": "b3-rust-keandalan-konkurensi",
     "order": 4,
-    "title": "async/await dan Tokio",
-    "level": "advanced",
+    "title": "Tokio & Structured Concurrency (JoinSet, select!)",
+    "level": "expert",
     "tier": 4,
     "tierName": "expert",
     "estMinutes": 35,
     "prereq": [
-      "rust-arc-mutex-send-sync-01",
-      "rust-borrowing-lifetimes-01"
+      "rust-arc-mutex-send-sync-01"
     ],
     "objectives": [
       "Menjelaskan Future dan executor",
@@ -1787,13 +1782,13 @@
     "module": "b3-rust-keandalan-konkurensi",
     "order": 5,
     "title": "Axum, serde, sqlx",
-    "level": "advanced",
+    "level": "expert",
     "tier": 4,
     "tierName": "expert",
     "estMinutes": 40,
     "prereq": [
       "rust-async-tokio-01",
-      "rust-borrowing-lifetimes-01"
+      "rust-error-handling-01"
     ],
     "objectives": [
       "Membangun endpoint JSON",
@@ -1818,13 +1813,13 @@
     "module": "b4-rust-expert",
     "order": 1,
     "title": "WASM, FFI, dan unsafe",
-    "level": "advanced",
+    "level": "expert",
     "tier": 4,
     "tierName": "expert",
     "estMinutes": 40,
     "prereq": [
-      "rust-axum-serde-sqlx-01",
-      "rust-testing-docs-01"
+      "rust-borrowing-lifetimes-01",
+      "rust-trait-generics-01"
     ],
     "objectives": [
       "Mengekspor fungsi ke WASM",
@@ -1855,8 +1850,7 @@
     "tierName": "expert",
     "estMinutes": 45,
     "prereq": [
-      "rust-wasm-ffi-unsafe-01",
-      "rust-testing-docs-01"
+      "rust-trait-generics-01"
     ],
     "objectives": [
       "Menguasai konsep inti Macro deklaratif dan procedural dan hubungannya dengan fundamental (Ownership, borrowing, tipe, penanganan error)",
@@ -1971,7 +1965,7 @@
     "tierName": "expert",
     "estMinutes": 45,
     "prereq": [
-      "rust-exp-19-atomics-memory-ordering-dan-struktur",
+      "rust-closure-iterator-01",
       "rust-testing-docs-01"
     ],
     "objectives": [
