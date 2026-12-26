@@ -90,33 +90,71 @@ for (const l of lessons) {
 }
 if (wrongExCount.length) errors.push(`Lessons without exact 8 exercises (${wrongExCount.length}): ${wrongExCount.slice(0, 10).join(", ")}`);
 
-// 4. Sanity check estMinutes vs content length (prevent inflated durations)
+// 4. Sanity check estMinutes vs content length (dynamic ceiling so future [X] deepening >= 4500ch is allowed up to 45m)
 const inflatedEst = [];
 for (const l of lessons) {
   const chars = (mergedGuides[l.id] || "").length;
   const est = Number(l.estMinutes || 0);
-  // Session = reading (~220wpm) + interactive lab + 8 exercises. Realistic range: 10..35m.
-  if (est < 10 || est > 35) {
-    inflatedEst.push(`${l.id} (${est}m, ${chars}ch)`);
+  const maxAllowed = chars >= 4500 ? 45 : 35;
+  if (est < 10 || est > maxAllowed) {
+    inflatedEst.push(`${l.id} (${est}m > ${maxAllowed}m max for ${chars}ch)`);
   }
 }
 if (inflatedEst.length) {
-  errors.push(`Unrealistic estMinutes outside [10..35]m (${inflatedEst.length}): ${inflatedEst.slice(0, 10).join(", ")}`);
+  errors.push(`Unrealistic estMinutes (${inflatedEst.length}): ${inflatedEst.slice(0, 10).join(", ")}`);
 }
 
-// Print tier length summary
+// 5. Template-question regression gate:
+//    - 0 generic template questions allowed in all 13 deepened/upgraded lessons
+//    - Global ratchet ceiling prevents anyone from adding new template questions anywhere
+const TEMPLATE_RE = /^\[(Fundamental|Konsep|Praktik|Analisis|Debugging|Sintesis|Arsitektur)\s*[•-]/i;
+const STRICT_NON_TEMPLATE_LESSONS = new Set([...Object.keys(addenda), "rust-closure-iterator-01"]);
+const MAX_GLOBAL_TEMPLATE_EXERCISES = 1336;
+
+const regressedDeepened = [];
+let globalTemplateCount = 0;
+for (const ex of exercises) {
+  if (TEMPLATE_RE.test(ex.prompt || "")) {
+    globalTemplateCount++;
+    if (STRICT_NON_TEMPLATE_LESSONS.has(ex.lessonId)) {
+      regressedDeepened.push(`${ex.id} (${ex.lessonId})`);
+    }
+  }
+}
+if (regressedDeepened.length) {
+  errors.push(`Template question regression in deepened lessons (${regressedDeepened.length}): ${regressedDeepened.slice(0, 10).join(", ")}`);
+}
+if (globalTemplateCount > MAX_GLOBAL_TEMPLATE_EXERCISES) {
+  errors.push(`Global template question ratchet exceeded: ${globalTemplateCount} > ${MAX_GLOBAL_TEMPLATE_EXERCISES}`);
+}
+
+// 6. Topic-cohesion check for relocated Smart Pointers (prevent orphan questions)
+const closureSmartPtrs = exercises.filter(
+  (e) => e.lessonId === "rust-closure-iterator-01" && /RefCell|Cell<|Box<|Rc<|Deref/i.test(e.prompt || "")
+);
+const arcSmartPtrs = exercises.filter(
+  (e) => e.lessonId === "rust-arc-mutex-send-sync-01" && /RefCell|Cell<|Box<|Rc<|Drop|Deref/i.test(e.prompt || "")
+);
+if (closureSmartPtrs.length > 0) {
+  errors.push(`Orphan Smart Pointer questions found in rust-closure-iterator-01 (${closureSmartPtrs.length})`);
+}
+if (arcSmartPtrs.length < 4) {
+  errors.push(`Expected >= 4 Smart Pointer questions in rust-arc-mutex-send-sync-01, found ${arcSmartPtrs.length}`);
+}
+
+// Print tier length & estMinutes summary
 const tierLabels = { 1: "P", 2: "M", 3: "A", 4: "X" };
 console.log("=== ArchForge Content Verification Gate ===");
-console.log(`Lessons: ${lessons.length} | Guides: ${Object.keys(mergedGuides).length} | Addenda: ${Object.keys(addenda).length} | Exercises: ${exercises.length}`);
+console.log(`Lessons: ${lessons.length} | Guides: ${Object.keys(mergedGuides).length} | Addenda: ${Object.keys(addenda).length} | Exercises: ${exercises.length} | GlobalTemplate: ${globalTemplateCount}/${MAX_GLOBAL_TEMPLATE_EXERCISES}`);
 for (const tier of [1, 2, 3, 4]) {
-  const arr = lessons
-    .filter((l) => l.tier === tier)
-    .map((l) => (mergedGuides[l.id] || "").length)
-    .sort((a, b) => a - b);
+  const tierLessons = lessons.filter((l) => l.tier === tier);
+  const arr = tierLessons.map((l) => (mergedGuides[l.id] || "").length).sort((a, b) => a - b);
+  const mins = tierLessons.map((l) => l.estMinutes);
   if (!arr.length) continue;
   const med = arr[Math.floor(arr.length / 2)];
   const avg = Math.round(arr.reduce((s, x) => s + x, 0) / arr.length);
-  console.log(`  Tier [${tierLabels[tier]}] (${arr.length}): min=${arr[0]}ch | median=${med}ch | avg=${avg}ch | max=${arr[arr.length - 1]}ch`);
+  const avgMin = (mins.reduce((s, x) => s + x, 0) / mins.length).toFixed(1);
+  console.log(`  Tier [${tierLabels[tier]}] (${arr.length}): body ${arr[0]}..${arr[arr.length - 1]}ch (med ${med}ch, avg ${avg}ch) | est ${Math.min(...mins)}..${Math.max(...mins)}m (avg ${avgMin}m)`);
 }
 
 if (errors.length > 0) {

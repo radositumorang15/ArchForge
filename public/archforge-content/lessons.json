@@ -369,7 +369,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "fondasi-exp-12-logika-boolean-dan-tabel-kebenaran",
       "fondasi-terminal-git-01"
@@ -400,7 +400,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "fondasi-http-rest-ws-01",
       "fondasi-terminal-git-01"
@@ -438,7 +438,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "fondasi-exp-13-kompilasi-interpretasi-dan-jit",
       "fondasi-terminal-git-01"
@@ -476,7 +476,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "fondasi-exp-14-memori-virtual-dan-paging",
       "fondasi-terminal-git-01"
@@ -514,7 +514,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "fondasi-exp-15-penjadwalan-cpu-dan-context-switch",
       "fondasi-exp-12-logika-boolean-dan-tabel-kebenaran"
@@ -822,7 +822,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "python-struktur-data-01"
     ],
@@ -851,7 +851,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "python-oop-01",
       "python-var-tipe-01"
@@ -882,7 +882,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "python-exception-file-01",
       "python-var-tipe-01"
@@ -912,7 +912,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "python-comprehension-generator-01",
       "python-var-tipe-01"
@@ -942,7 +942,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "python-pytest-venv-01",
       "python-var-tipe-01"
@@ -980,7 +980,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "python-exp-13-logging-konfigurasi-dan-cli",
       "python-var-tipe-01"
@@ -1424,7 +1424,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "rust-option-result-01"
     ],
@@ -1454,7 +1454,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "rust-koleksi-modul-01"
     ],
@@ -1484,7 +1484,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "rust-struct-enum-match-01"
     ],
@@ -1514,7 +1514,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "rust-ownership-01",
       "rust-struct-enum-match-01"
@@ -1605,7 +1605,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "rust-tipe-fungsi-alur-01"
     ],
@@ -1635,7 +1635,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "rust-option-result-01",
       "rust-borrowing-lifetimes-01"
@@ -2057,7 +2057,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "kotlin-fungsi-alur-01"
     ],
@@ -2086,7 +2086,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "kotlin-class-sealed-01"
     ],
@@ -2115,7 +2115,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "kotlin-lambda-koleksi-01"
     ],
@@ -2144,7 +2144,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "kotlin-compose-dasar-01",
       "kotlin-val-var-null-01"
@@ -2182,7 +2182,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "kotlin-exp-13-arsitektur-android-viewmodel-dan-uni",
       "kotlin-val-var-null-01"
@@ -2220,7 +2220,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "kotlin-exp-14-dependency-injection-dengan-hilt-ata",
       "kotlin-val-var-null-01"
@@ -2689,7 +2689,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dart-flutter-dart-dasar-01"
     ],
@@ -2718,7 +2718,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dart-flutter-widget-layout-01"
     ],
@@ -2747,7 +2747,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dart-flutter-state-navigasi-01"
     ],
@@ -2784,7 +2784,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dart-flutter-exp-12-state-management-riverpod-dan-bloc"
     ],
@@ -2821,7 +2821,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dart-flutter-exp-13-routing-deep-link-dan-autentikasi",
       "dart-flutter-dart-dasar-01"
@@ -3434,7 +3434,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dsa-exp-12-sorting-dari-dasar"
     ],
@@ -3463,7 +3463,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dsa-array-hash-01"
     ],
@@ -3493,7 +3493,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dsa-stack-queue-heap-01",
       "dsa-big-o-01"
@@ -3523,7 +3523,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dsa-two-pointers-window-01",
       "dsa-big-o-01"
@@ -3561,7 +3561,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dsa-exp-13-backtracking",
       "dsa-big-o-01"
@@ -3599,7 +3599,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "dsa-exp-14-prefix-sum-difference-array-dan-inte",
       "dsa-big-o-01"
@@ -4008,7 +4008,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "fondasi-http-rest-ws-01"
     ],
@@ -4037,7 +4037,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "system-design-estimasi-01"
     ],
@@ -4066,7 +4066,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "system-design-lb-cdn-gateway-01"
     ],
@@ -4103,7 +4103,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "system-design-exp-14-desain-penyimpanan-objek-dan-file"
     ],
@@ -4735,7 +4735,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "arsitek-exp-10-kebutuhan-fungsional-dan-non-fungsio"
     ],
@@ -4764,7 +4764,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "arsitek-peran-01"
     ],
@@ -4801,7 +4801,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "arsitek-exp-11-diagram-sequence-dan-alur-data"
     ],
@@ -4838,7 +4838,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "arsitek-exp-12-rfc-dan-review-desain",
       "arsitek-exp-09-membaca-kebutuhan-bisnis"
@@ -5464,7 +5464,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ml-cv-exp-09-train-validation-test-dan-overfittin"
     ],
@@ -5493,7 +5493,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ml-cv-matematika-01"
     ],
@@ -5530,7 +5530,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ml-cv-exp-10-feature-engineering",
       "ml-cv-exp-07-persiapan-dan-pembersihan-data"
@@ -5568,7 +5568,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ml-cv-exp-11-tree-ensemble-dan-gradient-boosting",
       "ml-cv-exp-07-persiapan-dan-pembersihan-data"
@@ -5606,7 +5606,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ml-cv-exp-12-training-loop-dengan-pytorch",
       "ml-cv-exp-07-persiapan-dan-pembersihan-data"
@@ -6246,7 +6246,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "interview-exp-08-menjawab-pertanyaan-hr",
       "interview-exp-04-cv-yang-lolos-penyaringan"
@@ -6284,7 +6284,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "interview-exp-09-klarifikasi-soal-dan-berpikir-keras",
       "interview-exp-04-cv-yang-lolos-penyaringan"
@@ -6322,7 +6322,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "interview-exp-10-interview-bahasa-python-rust-kotlin-",
       "interview-exp-04-cv-yang-lolos-penyaringan"
@@ -6360,7 +6360,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "interview-exp-11-interview-database-dan-jaringan",
       "interview-exp-04-cv-yang-lolos-penyaringan"
@@ -6398,7 +6398,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "interview-exp-12-take-home-test",
       "interview-exp-04-cv-yang-lolos-penyaringan"
@@ -6930,7 +6930,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ui-ux-exp-09-ikon-dan-ilustrasi"
     ],
@@ -6959,7 +6959,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ui-ux-interaksi-01",
       "ui-ux-visual-01"
@@ -6997,7 +6997,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ui-ux-exp-10-riset-pengguna",
       "ui-ux-visual-01"
@@ -7035,7 +7035,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ui-ux-exp-11-persona-dan-user-journey",
       "ui-ux-visual-01"
@@ -7073,7 +7073,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ui-ux-exp-12-information-architecture",
       "ui-ux-visual-01"
@@ -7111,7 +7111,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "ui-ux-exp-13-wireframe-dan-prototype",
       "ui-ux-visual-01"
@@ -7657,7 +7657,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "cyber-k5-jaringan-security-01",
       "cyber-k1-pengantar-01"
@@ -7691,7 +7691,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "cyber-k6-os-hardening-01",
       "cyber-k1-pengantar-01"
@@ -7725,7 +7725,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "cyber-k7-scripting-01",
       "cyber-k1-pengantar-01"
@@ -7759,7 +7759,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "cyber-k8-kriptografi-01",
       "cyber-k1-pengantar-01"
@@ -8372,7 +8372,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "web-dev-exp-05-dom-dan-event",
       "web-dev-exp-01-html-semantik"
@@ -8410,7 +8410,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "web-dev-exp-06-javascript-async-dan-fetch",
       "web-dev-exp-01-html-semantik"
@@ -8448,7 +8448,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "web-dev-exp-07-typescript",
       "web-dev-exp-01-html-semantik"
@@ -8486,7 +8486,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "web-dev-exp-08-react-komponen-dan-state",
       "web-dev-exp-01-html-semantik"
@@ -8524,7 +8524,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "web-dev-exp-09-react-hooks-dan-form",
       "web-dev-exp-01-html-semantik"
@@ -8562,7 +8562,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "web-dev-exp-10-next-js-routing-dan-rendering",
       "web-dev-exp-06-javascript-async-dan-fetch"
@@ -9125,7 +9125,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "database-sql-exp-05-agregasi-dan-group-by",
       "database-sql-exp-01-model-relasional"
@@ -9163,7 +9163,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "database-sql-exp-06-subquery-dan-cte",
       "database-sql-exp-01-model-relasional"
@@ -9201,7 +9201,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "database-sql-exp-07-window-function",
       "database-sql-exp-01-model-relasional"
@@ -9239,7 +9239,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "database-sql-exp-08-normalisasi-dan-desain-skema",
       "database-sql-exp-01-model-relasional"
@@ -9277,7 +9277,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "database-sql-exp-09-constraint-dan-migrasi",
       "database-sql-exp-01-model-relasional"
@@ -9878,7 +9878,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "devops-exp-05-deploy-aplikasi-pertama",
       "devops-exp-01-linux-untuk-server"
@@ -9916,7 +9916,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "devops-exp-06-docker",
       "devops-exp-01-linux-untuk-server"
@@ -9954,7 +9954,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "devops-exp-07-docker-compose",
       "devops-exp-01-linux-untuk-server"
@@ -9992,7 +9992,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "devops-exp-08-ci-dengan-github-actions",
       "devops-exp-01-linux-untuk-server"
@@ -10030,7 +10030,7 @@
     "level": "intermediate",
     "tier": 2,
     "tierName": "intermediate",
-    "estMinutes": 15,
+    "estMinutes": 20,
     "prereq": [
       "devops-exp-09-cd-dan-strategi-rilis",
       "devops-exp-01-linux-untuk-server"
