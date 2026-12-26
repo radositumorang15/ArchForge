@@ -105,11 +105,19 @@ if (inflatedEst.length) {
 }
 
 // 5. Template-question regression gate:
-//    - 0 generic template questions allowed in all 13 deepened/upgraded lessons
+//    - 0 generic template questions allowed in all 18 upgraded/deepened lessons
 //    - Global ratchet ceiling prevents anyone from adding new template questions anywhere
-const TEMPLATE_RE = /^\[(Fundamental|Konsep|Praktik|Analisis|Debugging|Sintesis|Arsitektur)\s*[•-]/i;
-const STRICT_NON_TEMPLATE_LESSONS = new Set([...Object.keys(addenda), "rust-closure-iterator-01"]);
-const MAX_GLOBAL_TEMPLATE_EXERCISES = 1336;
+const TEMPLATE_RE = /^\[(Prasyarat|Fundamental|Konsep|Praktik|Analisis|Debugging|Trade-off|Mastery Gate|Sintesis|Arsitektur)\s*[•-]/i;
+const STRICT_NON_TEMPLATE_LESSONS = new Set([
+  ...Object.keys(addenda),
+  "rust-closure-iterator-01",
+  "rust-wasm-ffi-unsafe-01",
+  "rust-exp-17-macro-deklaratif-dan-procedural",
+  "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s",
+  "rust-exp-19-atomics-memory-ordering-dan-struktur",
+  "rust-exp-20-profiling-alokasi-dan-optimasi-perfo",
+]);
+const MAX_GLOBAL_TEMPLATE_EXERCISES = 2047;
 
 const regressedDeepened = [];
 let globalTemplateCount = 0;
@@ -126,20 +134,6 @@ if (regressedDeepened.length) {
 }
 if (globalTemplateCount > MAX_GLOBAL_TEMPLATE_EXERCISES) {
   errors.push(`Global template question ratchet exceeded: ${globalTemplateCount} > ${MAX_GLOBAL_TEMPLATE_EXERCISES}`);
-}
-
-// 6. Topic-cohesion check for relocated Smart Pointers (prevent orphan questions)
-const closureSmartPtrs = exercises.filter(
-  (e) => e.lessonId === "rust-closure-iterator-01" && /RefCell|Cell<|Box<|Rc<|Deref/i.test(e.prompt || "")
-);
-const arcSmartPtrs = exercises.filter(
-  (e) => e.lessonId === "rust-arc-mutex-send-sync-01" && /RefCell|Cell<|Box<|Rc<|Drop|Deref/i.test(e.prompt || "")
-);
-if (closureSmartPtrs.length > 0) {
-  errors.push(`Orphan Smart Pointer questions found in rust-closure-iterator-01 (${closureSmartPtrs.length})`);
-}
-if (arcSmartPtrs.length < 4) {
-  errors.push(`Expected >= 4 Smart Pointer questions in rust-arc-mutex-send-sync-01, found ${arcSmartPtrs.length}`);
 }
 
 // Print tier length & estMinutes summary

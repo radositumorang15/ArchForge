@@ -8540,26 +8540,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"WASM, FFI, dan unsafe\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa struct yang dikirim lintas batas FFI (`extern \"C\"`) wajib diberi atribut `#[repr(C)]`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Karena default `#[repr(Rust)]` bebas mengurutkan ulang field demi menghemat padding, sehingga C/Dart bisa membaca offset byte yang salah (UB)",
+      "Karena `#[repr(C)]` otomatis menambahkan garbage collector ke struct tersebut",
+      "Karena `#[repr(C)]` mengubah seluruh field `String` menjadi null-terminated secara otomatis",
+      "Karena tanpa `#[repr(C)]` struct tidak bisa di-compile oleh LLVM"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "`#[repr(C)]` memaksa tata letak memori dan alignment field mengikuti aturan ABI C yang deterministik.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-wasm-ffi-unsafe-01-q04",
@@ -8571,23 +8567,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"WASM, FFI, dan unsafe\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa yang terjadi jika sebuah `panic!` di Rust dibiarkan melakukan *unwinding* menyeberang batas fungsi `extern \"C\"` ke pemanggil C/Dart?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Undefined Behavior (UB) — wajib dicegah dengan membungkus body fungsi FFI memakai `std::panic::catch_unwind` atau `panic = \"abort\"`",
+      "Bahasa C otomatis menangkapnya dengan blok `try/catch`",
+      "Rust otomatis mengonversinya menjadi return value `-1`",
+      "Program hanya mencetak warning di stderr dan lanjut normal"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Unwinding lintas batas FFI adalah UB karena mekanisme stack unwinding Rust tidak kompatibel dengan ABI C.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-wasm-ffi-unsafe-01-q05",
@@ -8596,26 +8588,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"WASM, FFI, dan unsafe\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Mengapa mengembalikan `CString::new(\"halo\").unwrap().as_ptr()` dari fungsi FFI adalah bug memori fatal, dan bagaimana cara yang benar?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada WASM, FFI, dan unsafe secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "`CString` langsung di-drop saat fungsi selesai sehingga pointer menjadi dangling; seharusnya kembalikan `CString::into_raw()` dan sediakan fungsi `free_*` yang memanggil `CString::from_raw()`",
+      "`CString::as_ptr()` tidak menyertakan byte NUL di akhir string",
+      "`CString` selalu dialokasikan di register CPU sehingga tidak punya alamat memori",
+      "Seharusnya pemanggil C langsung memanggil `free()` dari libc pada `as_ptr()`"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`into_raw()` menyerahkan ownership tanpa drop; pembebasannya WAJIB dilakukan kembali oleh Rust allocator via `CString::from_raw()`.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-wasm-ffi-unsafe-01-q06",
@@ -8627,23 +8615,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"WASM, FFI, dan unsafe\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Mengapa pemanggil C/Dart TIDAK boleh memanggil `free()` milik libc pada pointer yang dialokasikan oleh Rust (`Box::into_raw` / `CString::into_raw`)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Karena Rust bisa memakai global allocator berbeda (mis. `jemalloc`/`mimalloc`) dan metadata alokasi tidak kompatibel dengan `libc::free`",
+      "Karena `libc::free` hanya bisa membebaskan tipe integer",
+      "Karena pointer dari Rust bersifat read-only",
+      "Karena Rust tidak memakai heap saat FFI"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "Aturan emas FFI: alokator yang mengalokasikan memori wajib menjadi pihak yang membebaskannya.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-wasm-ffi-unsafe-01-q07",
@@ -8655,23 +8639,19 @@
     "difficulty": 4,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"WASM, FFI, dan unsafe\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Dalam WebAssembly (`wasm-bindgen`), mengapa memanggil fungsi WASM di dalam loop JavaScript jutaan kali dengan argumen string kecil justru sering lebih lambat daripada JS murni?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "Karena overhead serialisasi/copy UTF-16 JS ↔ UTF-8 Linear Memory di setiap pemanggilan melampaui penghematan komputasi; pindahkan seluruh batch kerja ke 1 panggilan WASM",
+      "Karena WASM tidak mendukung tipe angka floating-point `f64`",
+      "Karena setiap panggilan WASM me-restart seluruh tab browser",
+      "Karena `wasm-bindgen` mengirim setiap panggilan lewat HTTP ke server"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "Minimalkan jumlah *boundary crossings* JS↔WASM dan kirim data dalam blok besar (mis. `Float64Array`/`Uint8Array`).",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-wasm-ffi-unsafe-01-q08",
@@ -8680,26 +8660,22 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 4,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"WASM, FFI, dan unsafe\" (bukan sekadar pernah membaca)?",
+    "prompt": "Kapan atribut `#[repr(transparent)]` tepat digunakan pada tipe FFI di Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "Pada newtype struct 1-field (mis. `struct Handle(NonNull<c_void>)`) agar ABI-nya dijamin 100% identik dengan tipe di dalamnya tanpa overhead",
+      "Pada struct dengan 10 field agar semuanya digabung jadi 1 byte",
+      "Pada enum dengan data berbeda agar bisa langsung dibaca oleh JavaScript",
+      "Pada fungsi async agar bisa dipanggil dari C"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "`#[repr(transparent)]` memberi type-safety newtype di sisi Rust sambil mempertahankan ABI persis sama dengan inner type di sisi C.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "kotlin-val-var-null-ex01",
@@ -33142,23 +33118,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Macro deklaratif dan procedural\"?",
+    "prompt": "Di tahap mana dalam pipeline compiler `rustc` macro Rust dieksekusi?",
     "options": [
-      {
-        "id": "a",
-        "text": "Ownership, borrowing, tipe, penanganan error"
-      },
-      {
-        "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
-      },
-      {
-        "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
-      }
+      "Pada TokenStream / AST setelah parsing dan SEBELUM type checking serta borrow checking",
+      "Sebagai text preprocessor mentah sebelum lexing seperti `#define` di C",
+      "Setelah LLVM menghasilkan kode mesin assembly",
+      "Saat runtime ketika binary dijalankan oleh user"
     ],
-    "answer": "a",
-    "explanation": "Materi \"Macro deklaratif dan procedural\" bertumpu langsung pada fundamental track ini: Ownership, borrowing, tipe, penanganan error."
+    "answer": 0,
+    "explanation": "Karena dieksekusi di level AST sebelum type & borrow checking, seluruh kode hasil ekspansi macro tetap dijamin memory-safe oleh compiler.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q02",
@@ -33170,23 +33142,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Macro deklaratif dan procedural\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Apa tiga jenis procedural macro (`proc-macro`) yang didukung Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
-      },
-      {
-        "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
-      },
-      {
-        "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
-      }
+      "Derive macro (`#[derive(...)]`), attribute macro (`#[tokio::main]`), dan function-like macro (`sqlx::query!(...)`)",
+      "Macro deklaratif, macro inline, dan macro async",
+      "Struct macro, enum macro, dan trait macro",
+      "Stack macro, heap macro, dan FFI macro"
     ],
-    "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "answer": 0,
+    "explanation": "Ketiga jenis proc-macro didefinisikan dalam crate khusus dengan `proc-macro = true` di `Cargo.toml`.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q03",
@@ -33195,26 +33163,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Macro deklaratif dan procedural\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa macro deklaratif publik (`#[macro_export]`) sebaiknya menulis `::std::collections::HashMap` alih-alih `HashMap` saja?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Agar tidak gagal compile atau tertukar dengan tipe bernama `HashMap` di scope pemanggil jika pemanggil tidak mengimpor `std::collections::HashMap`",
+      "Karena `macro_rules!` melarang penggunaan `use` di seluruh crate",
+      "Karena path absolut membuat ukuran binary 50% lebih kecil",
+      "Agar macro bisa berjalan tanpa `Cargo.toml`"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Hygiene di `macro_rules!` melindungi variabel lokal, tetapi nama tipe/trait tetap di-resolve di call-site — path absolut (`::std::` / `::core::` / `$crate::`) mencegah bentrok.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q04",
@@ -33226,23 +33190,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Macro deklaratif dan procedural\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa peran trio crate standar `proc-macro2`, `syn`, dan `quote` saat membangun procedural macro?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "`syn` mem-parsing TokenStream menjadi AST Rust, `quote` mengubah template kode kembali menjadi token, dan `proc-macro2` memungkinkan pengujian unit di luar konteks compiler",
+      "`syn` mengeksekusi kode async, `quote` menangani JSON, dan `proc-macro2` adalah linker C",
+      "`quote` menghapus komentar, `syn` memformat kode seperti `rustfmt`, dan `proc-macro2` membuat binary WASM",
+      "Ketiganya hanya diperlukan untuk `macro_rules!`"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Kombinasi `syn` + `quote` + `proc-macro2` adalah standar ekosistem Rust untuk menulis proc-macro yang bersih dan mudah diuji.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q05",
@@ -33251,26 +33211,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Macro deklaratif dan procedural\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Mengapa kamu TIDAK boleh memakai `panic!()` untuk melaporkan kesalahan input di dalam `proc-macro`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Macro deklaratif dan procedural secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Karena `panic!` menunjuk secara kabur ke baris `#[derive(...)]`; gunakan `syn::Error::new_spanned(token, msg).to_compile_error()` agar garis merah menunjuk tepat ke token yang salah",
+      "Karena `panic!` di proc-macro menghapus file `Cargo.lock`",
+      "Karena compiler Rust mengabaikan `panic!` di dalam proc-macro",
+      "Karena `syn::Error` hanya bekerja saat runtime"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`syn::Error::new_spanned` mempertahankan informasi `Span` sehingga IDE (`rust-analyzer`) dan `rustc` menyorot lokasi error dengan presisi.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q06",
@@ -33282,23 +33238,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Macro deklaratif dan procedural\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Alat apa yang lazim dipakai untuk (1) melihat hasil kode ekspansi macro dan (2) menguji bahwa penyalahgunaan macro gagal compile dengan pesan error yang benar?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "`cargo expand` untuk menginspeksi hasil ekspansi dan `trybuild` untuk compile-fail testing",
+      "`cargo fmt` untuk ekspansi dan `cargo audit` untuk compile-fail testing",
+      "`cargo doc` untuk ekspansi dan `criterion` untuk compile-fail testing",
+      "`miri` untuk ekspansi dan `valgrind` untuk compile-fail testing"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`cargo expand` mempermudah debugging ekspansi AST, sementara `trybuild` memastikan error compile-time proc-macro tetap akurat.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q07",
@@ -33310,23 +33262,19 @@
     "difficulty": 4,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Macro deklaratif dan procedural\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Dalam `macro_rules!`, apa yang dimaksud dengan *variable hygiene*?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "Variabel lokal yang dideklarasikan di dalam ekspansi macro tidak akan bentrok (shadow/capture) dengan variabel bernama sama di kode pemanggil",
+      "Macro otomatis menghapus variabel yang tidak dipakai",
+      "Macro membersihkan memori heap dengan `zeroize`",
+      "Macro hanya menerima identifier huruf kecil"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "Setiap identifier lokal yang lahir di dalam `macro_rules!` mendapat konteks sintaksis sendiri sehingga tidak menimpa variabel milik pemanggil.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-17-macro-deklaratif-dan-procedural-q08",
@@ -33335,26 +33283,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 4,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Macro deklaratif dan procedural\" (bukan sekadar pernah membaca)?",
+    "prompt": "Kapan sebaiknya kamu memilih menulis **generic + trait** dibanding **procedural macro**?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "Hampir selalu, kecuali kamu benar-benar perlu menginspeksi nama/field struct pada compile-time — karena proc-macro menambah waktu kompilasi dan mengurangi keterbacaan IDE",
+      "Hanya ketika proyek tidak memakai `Cargo.toml`",
+      "Tidak pernah; proc-macro selalu lebih cepat dikompilasi daripada generic",
+      "Hanya untuk kode `no_std`"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "Proc-macro adalah alat berat: pakai saat trait/generic tidak mampu (mis. `#[derive(Serialize)]`, `#[derive(Builder)]`, `#[derive(Parser)]`).",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q01",
@@ -33366,23 +33310,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Unsafe mendalam: invariant, Miri, dan soundness\"?",
+    "prompt": "Apa definisi **Soundness** untuk sebuah fungsi/tipe publik yang *safe* tetapi menggunakan `unsafe` di dalamnya?",
     "options": [
-      {
-        "id": "a",
-        "text": "Ownership, borrowing, tipe, penanganan error"
-      },
-      {
-        "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
-      },
-      {
-        "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
-      }
+      "Tidak ada kombinasi pemanggilan kode *safe* apa pun (termasuk input aneh, panic, atau multithread) yang dapat memicu Undefined Behavior",
+      "Program tidak mengalami crash saat dijalankan pada 10 kasus uji normal",
+      "Tidak ada warning dari `cargo clippy`",
+      "Semua raw pointer di-cast menjadi `usize`"
     ],
-    "answer": "a",
-    "explanation": "Materi \"Unsafe mendalam: invariant, Miri, dan soundness\" bertumpu langsung pada fundamental track ini: Ownership, borrowing, tipe, penanganan error."
+    "answer": 0,
+    "explanation": "Soundness adalah kontrak mutlak: jika kode *safe* bisa memicu UB lewat API publikmu, maka API tersebut *unsound* — bug ada di implementasi `unsafe`-mu.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q02",
@@ -33391,26 +33331,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Unsafe mendalam: invariant, Miri, dan soundness\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Apa perbedaan **Validity Invariant** dan **Safety Invariant** di Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
-      },
-      {
-        "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
-      },
-      {
-        "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
-      }
+      "Validity invariant (mis. `bool` hanya 0/1, `&T` non-null) tidak boleh dilanggar sedetik pun; Safety invariant (mis. `String` UTF-8 valid) boleh dilanggar sementara di blok `unsafe` privat asal dipulihkan sebelum kembali ke kode *safe*",
+      "Safety invariant dicek saat compile-time, Validity invariant baru dicek oleh OS",
+      "Validity invariant hanya berlaku pada `String`, Safety invariant hanya pada integer",
+      "Keduanya boleh dilanggar bebas di dalam blok `unsafe`"
     ],
-    "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "answer": 0,
+    "explanation": "Melanggar validity invariant langsung menjadi instant UB bagi LLVM; melanggar safety invariant menjadi UB jika bocor ke kode safe.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q03",
@@ -33419,26 +33355,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Unsafe mendalam: invariant, Miri, dan soundness\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa membuat dua raw pointer dari dua `&mut x` terpisah lalu menulis lewat pointer pertama (`*p1 = 20`) langsung ditolak oleh **Miri** sebagai UB?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Karena pembuatan `&mut x` kedua meng-invalidate izin akses (Stacked/Tree Borrows) milik `p1`, melanggar jaminan eksklusivitas `noalias` LLVM",
+      "Karena raw pointer `*mut i32` tidak boleh didereference di Rust",
+      "Karena `i32` tidak implement trait `Copy`",
+      "Karena Miri melarang seluruh penggunaan keyword `unsafe`"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Raw pointer harus diturunkan dari satu root pointer yang sama (`slice.as_mut_ptr()`, `addr_of_mut!`) tanpa menyela dengan pembuatan `&mut` baru.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q04",
@@ -33450,23 +33382,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Unsafe mendalam: invariant, Miri, dan soundness\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Mengapa `MaybeUninit<T>` menggantikan `std::mem::uninitialized::<T>()` untuk memori belum terinisialisasi?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Karena `mem::uninitialized()` langsung menghasilkan nilai `T` yang melanggar validity invariant (mis. `bool`/`&T` berisi byte acak = instant UB), sedangkan `MaybeUninit<T>` memberi tahu compiler isinya boleh belum terinisialisasi",
+      "Karena `MaybeUninit<T>` otomatis mengisi semua byte dengan nol",
+      "Karena `MaybeUninit<T>` selalu mengalokasikan memori di heap",
+      "Karena `mem::uninitialized()` hanya berjalan di Windows"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "`MaybeUninit<T>` menunda validity invariant `T` hingga seluruh byte benar-benar ditulis lewat `.write(...)` lalu dipanggil `.assume_init()`.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q05",
@@ -33475,26 +33403,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Unsafe mendalam: invariant, Miri, dan soundness\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Dalam `init_array<T, const N: usize>(f)` memakai `[MaybeUninit<T>; N]`, mengapa diperlukan *Drop Guard* saat memanggil `f(i)` di dalam loop?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Unsafe mendalam: invariant, Miri, dan soundness secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Jika `f(i)` mengalami `panic!` di tengah loop, elemen `0..i` yang sudah terinisialisasi wajib di-drop agar tidak terjadi memory/resource leak (*panic safety*)",
+      "Agar array bisa bertambah panjang secara dinamis melebihi `N`",
+      "Agar `f(i)` bisa dijalankan secara paralel di banyak thread",
+      "Karena `MaybeUninit` selalu memanggil `drop()` pada elemen yang belum diinisialisasi"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "`MaybeUninit<T>` tidak otomatis men-drop isinya. Drop Guard memastikan elemen yang sudah ditulis dibersihkan saat unwind, dan dinonaktifkan (`ManuallyDrop`) saat loop sukses penuh.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q06",
@@ -33506,23 +33430,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Unsafe mendalam: invariant, Miri, dan soundness\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Apa keuntungan memakai `NonNull<T>` dibanding `*mut T` di dalam struktur data custom seperti `MiniVec<T>`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Menjamin pointer tidak null (mengaktifkan *niche optimization* pada `Option<NonNull<T>>`) dan bersifat **covariant** terhadap `T` (sedangkan `*mut T` invariant)",
+      "`NonNull<T>` otomatis memanggil `dealloc` saat keluar scope",
+      "`NonNull<T>` otomatis mengimplementasikan `Send` dan `Sync`",
+      "`NonNull<T>` mencegah out-of-bounds access saat runtime"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`NonNull<T>` adalah fondasi `Vec`, `Box`, dan `String` di stdlib karena ukuran `Option<NonNull<T>>` sama dengan 1 pointer dan mendukung covariance.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q07",
@@ -33534,23 +33454,19 @@
     "difficulty": 4,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Unsafe mendalam: invariant, Miri, dan soundness\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Saat menulis `MiniVec<T>` dengan `std::alloc::alloc`, bug fatal apa yang terjadi jika kamu tidak menangani **Zero-Sized Type (ZST)** seperti `MiniVec<()>`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "Memanggil `std::alloc::alloc` dengan `Layout` berukuran 0 byte adalah **Undefined Behavior**; ZST tidak boleh dialokasikan di heap dan memakai `NonNull::dangling()`",
+      "Program hanya memakai 1 byte ekstra tanpa dampak apa pun",
+      "Compiler Rust menolak mengompilasi `MiniVec<()>`",
+      "ZST otomatis berubah ukuran menjadi 8 byte saat runtime"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "Kontrak `GlobalAlloc::alloc` secara eksplisit melarang `layout.size() == 0`. Untuk ZST, gunakan `NonNull::dangling()` dan kapasitas `usize::MAX`.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-18-unsafe-mendalam-invariant-miri-dan-s-q08",
@@ -33559,26 +33475,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 4,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Unsafe mendalam: invariant, Miri, dan soundness\" (bukan sekadar pernah membaca)?",
+    "prompt": "Apa keterbatasan utama **Miri** (`cargo +nightly miri test`) dalam mendeteksi UB pada proyek Rust nyata?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "Miri hanya mengeksekusi MIR Rust murni sehingga tidak bisa memeriksa kode di dalam library C eksternal (FFI) — untuk FFI kombinasikan dengan AddressSanitizer/ThreadSanitizer",
+      "Miri tidak bisa mendeteksi aliasing violation atau use-after-free",
+      "Miri hanya bekerja pada proyek WebAssembly",
+      "Miri tidak bisa mendeteksi memory leak"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "Miri sangat akurat untuk Rust murni (Stacked/Tree Borrows, uninit, leak, data race), tetapi untuk FFI ke C/C++ perlu sanitizer level mesin (ASan/TSan/MSan).",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q01",
@@ -33590,23 +33502,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Atomics, memory ordering, dan struktur lock-free\"?",
+    "prompt": "Mengapa kode concurrent dengan `Ordering::Relaxed` bisa tampak selalu benar saat diuji di laptop x86-64, tetapi korup data secara acak di server ARM64 (Apple Silicon / Graviton)?",
     "options": [
-      {
-        "id": "a",
-        "text": "Ownership, borrowing, tipe, penanganan error"
-      },
-      {
-        "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
-      },
-      {
-        "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
-      }
+      "x86-64 memiliki memory model lebih kuat (TSO), sedangkan ARM64 mengizinkan reordering load/store jauh lebih agresif jika tidak diberi barrier `Acquire`/`Release`",
+      "ARM64 tidak mendukung tipe `AtomicBool`",
+      "Compiler Rust menonaktifkan optimasi pada x86-64",
+      "ARM64 tidak memiliki cache L1"
     ],
-    "answer": "a",
-    "explanation": "Materi \"Atomics, memory ordering, dan struktur lock-free\" bertumpu langsung pada fundamental track ini: Ownership, borrowing, tipe, penanganan error."
+    "answer": 0,
+    "explanation": "Hardware x86-64 sering menyembunyikan bug memory ordering. Selalu tulis ordering berdasarkan kontrak abstrak Rust/C++20 memory model, bukan perilaku satu CPU.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q02",
@@ -33615,26 +33523,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Atomics, memory ordering, dan struktur lock-free\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Bagaimana pasangan `Ordering::Release` (store) dan `Ordering::Acquire` (load) menciptakan jaminan *happens-before* antar dua thread?",
     "options": [
-      {
-        "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
-      },
-      {
-        "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
-      },
-      {
-        "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
-      }
+      "Semua penulisan memori di Thread A sebelum `store(Release)` dijamin terlihat oleh Thread B setelah `load(Acquire)` membaca nilai yang ditulis tersebut",
+      "`Acquire` mengunci seluruh core CPU secara global seperti `Mutex`",
+      "`Release` memaksa seluruh RAM ditulis ke disk SSD",
+      "`Acquire` dan `Release` identik dengan `Relaxed`"
     ],
-    "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "answer": 0,
+    "explanation": "Acquire–Release pairing adalah primitif sinkronisasi paling penting di pemrograman concurrent — cepat dan menjamin visibilitas data terkait.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q03",
@@ -33643,26 +33547,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Atomics, memory ordering, dan struktur lock-free\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Kapan `Ordering::Relaxed` aman dan tepat digunakan di kode produksi?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Saat hanya butuh atomisitas pada satu variabel independen tanpa menyinkronkan data lain — misalnya counter metrik (`requests_total`) atau increment reference count pada `Arc::clone`",
+      "Saat mempublikasikan pointer ke buffer yang baru selesai diisi untuk dibaca thread lain",
+      "Saat mengimplementasikan `lock()` dan `unlock()` pada SpinLock",
+      "Saat melepas `Arc::drop` terakhir sebelum men-drop data"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "`Relaxed` tidak menjamin *happens-before* terhadap memori lain, jadi hanya cocok jika tidak ada data sampingan yang bergantung pada perubahan atomik tersebut.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q04",
@@ -33674,23 +33574,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Atomics, memory ordering, dan struktur lock-free\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Mengapa di dalam loop CAS (*Compare-And-Swap*) seperti `fetch_max_lockfree`, `compare_exchange_weak` lebih disukai dibanding `compare_exchange`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "`compare_exchange_weak` bisa gagal secara *spurious* di arsitektur LL/SC (ARM64) tetapi menghasilkan instruksi lebih efisien karena kita sudah berada di dalam loop retry",
+      "`compare_exchange_weak` tidak pernah gagal meski nilainya berubah",
+      "`compare_exchange` hanya bekerja pada `AtomicBool`",
+      "`compare_exchange_weak` otomatis memakai `Ordering::SeqCst`"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Di luar loop gunakan `compare_exchange`; di dalam loop gunakan `compare_exchange_weak` untuk menghindari loop internal ganda di arsitektur ARM/RISC-V.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q05",
@@ -33699,26 +33595,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Atomics, memory ordering, dan struktur lock-free\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Apa itu **False Sharing** pada struktur data multithread yang memakai beberapa `AtomicU64`, dan bagaimana cara mengatasinya di Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Atomics, memory ordering, dan struktur lock-free secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Dua variabel atomik berbeda yang diakses thread berbeda kebetulan berada di satu cache line 64-byte yang sama sehingga cache terus di-invalidate; atasi dengan `#[repr(align(64))]` (`CachePadded`)",
+      "Dua thread berbagi password yang sama di memori",
+      "Satu `AtomicU64` dibaca oleh dua thread bersamaan dengan `load(Relaxed)`",
+      "Compiler menggabungkan dua `Mutex` menjadi satu"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "False sharing tidak menyebabkan bug logika, tetapi bisa menghancurkan throughput multithread hingga 5–10× akibat *cache line bouncing*.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q06",
@@ -33730,23 +33622,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Atomics, memory ordering, dan struktur lock-free\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Apa **masalah ABA** pada lock-free stack berbasis `AtomicPtr` + CAS?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Thread 1 membaca head `A`, tertunda, sementara Thread 2 mem-pop `A` & `B` lalu push alamat `A` yang di-reuse allocator; CAS Thread 1 sukses keliru dan merusak pointer `next`",
+      "Deadlock ketika Thread A menunggu Thread B dan sebaliknya",
+      "Integer overflow pada `AtomicUsize` setelah 4 miliar increment",
+      "Kesalahan urutan `Acquire` sebelum `Release`"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "CAS hanya memeriksa kesamaan alamat memori, bukan riwayat mutasinya. Di produksi, atasi dengan tagged/versioned pointer, epoch reclamation (`crossbeam-epoch`), atau hazard pointers.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q07",
@@ -33758,23 +33646,19 @@
     "difficulty": 4,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Atomics, memory ordering, dan struktur lock-free\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Mengapa `std::sync::Mutex` hampir selalu lebih baik daripada `SpinLock` buatan sendiri di aplikasi *user-space*?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "Jika thread pemegang SpinLock di-preempt oleh OS scheduler, thread lain membakar 100% CPU (priority inversion/starvation), sedangkan `Mutex` tidur hemat CPU via `futex`",
+      "SpinLock tidak bisa dibuat sound di Rust",
+      "`Mutex` tidak menggunakan instruksi atomik sama sekali",
+      "SpinLock hanya bekerja pada 1 core CPU"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "SpinLock hanya masuk akal di kernel OS (dengan preemption dimatikan) atau critical section super singkat terukur; di user-space gunakan `Mutex` atau channel.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-19-atomics-memory-ordering-dan-struktur-q08",
@@ -33783,26 +33667,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 4,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Atomics, memory ordering, dan struktur lock-free\" (bukan sekadar pernah membaca)?",
+    "prompt": "Alat apa di ekosistem Rust yang secara sistematis mengeksplorasi semua kemungkinan interleaving thread & memory reordering untuk memverifikasi kode atomik?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "Crate **`loom`** (model checker konkurensi untuk atomics & primitives sinkronisasi)",
+      "`cargo fmt`",
+      "`cargo-deny`",
+      "`cbindgen`"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "`loom` (dipakai oleh Tokio dan Crossbeam) mengganti tipe atomik std dengan versi deterministik yang menguji setiap skenario reordering sesuai C++11/Rust memory model.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q01",
@@ -33814,23 +33694,19 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Profiling, alokasi, dan optimasi performa\"?",
+    "prompt": "Mengapa kamu wajib membuat profil `[profile.profiling]` (`inherits = \"release\"`, `debug = true`) sebelum menjalankan `cargo flamegraph`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Ownership, borrowing, tipe, penanganan error"
-      },
-      {
-        "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
-      },
-      {
-        "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
-      }
+      "Agar kode berjalan dengan optimasi penuh `--release` (mencerminkan performa produksi nyata) sekaligus tetap menyimpan simbol debug agar flamegraph bisa menampilkan nama fungsi Rust",
+      "Karena `cargo flamegraph` hanya mengukur mode `--debug` yang tanpa optimasi",
+      "Agar `debug = true` menonaktifkan semua alokasi heap",
+      "Karena tanpa `debug = true` binary tidak bisa dieksekusi di Linux"
     ],
-    "answer": "a",
-    "explanation": "Materi \"Profiling, alokasi, dan optimasi performa\" bertumpu langsung pada fundamental track ini: Ownership, borrowing, tipe, penanganan error."
+    "answer": 0,
+    "explanation": "Memprofil build `--debug` menyesatkan karena bottleneck-nya berbeda drastis dari `--release`. `release + debug = true` memberi performa asli plus stack trace terbaca.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q02",
@@ -33839,26 +33715,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Profiling, alokasi, dan optimasi performa\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Mengapa `line.to_lowercase().contains(\"error\")` di dalam hot loop jauh lebih lambat dibanding `line.as_bytes().windows(5).any(|w| w.eq_ignore_ascii_case(b\"error\"))`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
-      },
-      {
-        "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
-      },
-      {
-        "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
-      }
+      "Karena `to_lowercase()` mengalokasikan `String` baru di heap pada setiap iterasi, sedangkan `eq_ignore_ascii_case` melakukan 0 alokasi heap langsung di atas byte slice",
+      "Karena `contains()` menggunakan regex engine setiap kali dipanggil",
+      "Karena `as_bytes()` otomatis menjalankan SIMD di GPU",
+      "Karena `String` di Rust tidak disimpan di memori kontigu"
     ],
-    "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "answer": 0,
+    "explanation": "Menghilangkan alokasi per-iterasi di hot loop adalah optimasi dengan ROI tertinggi di Rust.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q03",
@@ -33867,26 +33739,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
+    "difficulty": 2,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Profiling, alokasi, dan optimasi performa\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Apa yang terjadi jika kamu memanggil `buf.clear()` pada `String` atau `Vec` di dalam loop yang dipakai ulang?",
     "options": [
-      {
-        "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
-      },
-      {
-        "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
-      },
-      {
-        "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
-      }
+      "Panjang (`len`) di-reset menjadi 0 tetapi kapasitas (`capacity`) heap tetap dipertahankan sehingga iterasi berikutnya tidak perlu memanggil `malloc` ulang",
+      "Memori heap langsung dibebaskan ke OS dan dialokasikan ulang di iterasi berikutnya",
+      "Seluruh isi buffer diisi angka 0 dan kapasitasnya digandakan",
+      "`buf` di-drop dan tidak bisa dipakai lagi"
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": 0,
+    "explanation": "Pola *buffer reuse* (`with_capacity` di luar loop + `clear()` di dalam loop) memangkas ribuan alokasi heap menjadi tepat 1 alokasi.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q04",
@@ -33898,23 +33766,19 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Profiling, alokasi, dan optimasi performa\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Mengapa mengubah layout dari **Array of Structs (AoS)** ke **Struct of Arrays (SoA)** dapat mempercepat loop agregasi numerik 3–10×?",
     "options": [
-      {
-        "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
-      },
-      {
-        "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
-      },
-      {
-        "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
-      }
+      "Karena field panas (`prices: Vec<f64>`) berjejer rapat di memori tanpa tercemar field dingin, memaksimalkan pemanfaatan L1 cache line 64-byte dan membuka peluang auto-vectorization SIMD",
+      "Karena SoA menghapus kebutuhan tipe `f64`",
+      "Karena AoS selalu disimpan di disk SSD bukan di RAM",
+      "Karena SoA menonaktifkan borrow checker"
     ],
-    "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "answer": 0,
+    "explanation": "Cache miss RAM (~100 ns) jauh lebih mahal daripada operasi ALU CPU (~0.3 ns). Data-oriented layout (SoA) memaksimalkan *spatial locality*.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q05",
@@ -33923,26 +33787,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 2,
+    "difficulty": 3,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Profiling, alokasi, dan optimasi performa\" dengan konsep Ownership dan borrowing?",
+    "prompt": "Apa fungsi `std::hint::black_box` saat menulis microbenchmark dengan `criterion`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
-      },
-      {
-        "id": "b",
-        "text": "Keputusan pada Profiling, alokasi, dan optimasi performa secara langsung memengaruhi perilaku Ownership dan kualitas borrowing"
-      },
-      {
-        "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
-      }
+      "Mencegah compiler LLVM melakukan *constant folding* atau *dead-code elimination* yang menghapus kode yang sedang diukur sehingga angka benchmark tetap valid",
+      "Menyembunyikan source code dari reverse engineering",
+      "Menjalankan fungsi benchmark di dalam sandbox OS terisolasi",
+      "Mengukur penggunaan memori heap secara otomatis"
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (Ownership, borrowing, tipe, penanganan error)."
+    "answer": 0,
+    "explanation": "Tanpa `black_box`, LLVM sering menghitung hasil saat compile-time dan menghasilkan waktu palsu sub-nanodetik.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q06",
@@ -33954,23 +33814,19 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Profiling, alokasi, dan optimasi performa\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Bagaimana teknik *outlining* (`fn process<P: AsRef<Path>>(p: P)` mendelegasikan ke `fn process_inner(p: &Path)`) memperbaiki performa & ukuran binary?",
     "options": [
-      {
-        "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
-      },
-      {
-        "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
-      },
-      {
-        "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
-      }
+      "Mencegah *monomorphization bloat*: badan fungsi besar hanya dikompilasi satu kali menjadi 1 salinan kode mesin, mempercepat kompilasi dan menjaga Instruction Cache CPU tetap sehat",
+      "Mengubah static dispatch menjadi dynamic dispatch vtable pada seluruh program",
+      "Menghapus error handling `std::io::Result`",
+      "Memaksa fungsi berjalan secara inline di semua pemanggil"
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": 0,
+    "explanation": "`cargo llvm-lines` sering mengungkap fungsi generic besar yang terduplikasi puluhan kali — *outlining* adalah solusi idiomatis di Rust.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q07",
@@ -33982,23 +33838,19 @@
     "difficulty": 4,
     "points": 30,
     "srs": true,
-    "prompt": "[Trade-off • Sulit] Di sistem produksi nyata, kapan penerapan \"Profiling, alokasi, dan optimasi performa\" justru bisa menjadi over-engineering yang merugikan tim?",
+    "prompt": "Apa efek mengaktifkan `lto = \"thin\"`, `codegen-units = 1`, dan `panic = \"abort\"` di `[profile.release]`?",
     "options": [
-      {
-        "id": "a",
-        "text": "Saat kompleksitas tambahannya tidak sebanding dengan skala/masalah nyata yang dihadapi tim"
-      },
-      {
-        "id": "b",
-        "text": "Saat tim sudah memiliki metrik jelas dan bottleneck terukur"
-      },
-      {
-        "id": "c",
-        "text": "Saat ada tes otomatis yang memverifikasi manfaatnya"
-      }
+      "LLVM dapat melakukan inlining lintas crate dan optimasi global lebih agresif serta membuang tabel stack unwinding — menghasilkan binary lebih cepat dan lebih kecil dengan trade-off waktu compile lebih lama",
+      "Membuat `cargo test` berjalan 10× lebih cepat",
+      "Mengizinkan `std::panic::catch_unwind` menangkap semua panic lebih cepat",
+      "Menghapus seluruh pengecekan bounds checking pada slice"
     ],
-    "answer": "a",
-    "explanation": "Engineer senior selalu mengukur bottleneck dan trade-off terlebih dahulu sebelum menambah kompleksitas."
+    "answer": 0,
+    "explanation": "Perhatikan trade-off penting: `panic = \"abort\"` mengecilkan binary, tetapi mematikan `catch_unwind` — jangan dipakai jika aplikasi bergantung pada penangkapan panic.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "rust-exp-20-profiling-alokasi-dan-optimasi-perfo-q08",
@@ -34007,26 +33859,22 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 5,
+    "difficulty": 4,
     "points": 35,
     "srs": true,
-    "prompt": "[Mastery Gate • Sulit] Apa bukti paling kuat bahwa kamu benar-benar menguasai \"Profiling, alokasi, dan optimasi performa\" (bukan sekadar pernah membaca)?",
+    "prompt": "Alat apa yang paling tepat untuk mendeteksi secara persis fungsi mana yang paling banyak melakukan **heap allocation** (`malloc`/`free`) di aplikasi Rust?",
     "options": [
-      {
-        "id": "a",
-        "text": "Mampu membangun ulang dari nol tanpa catatan, menjelaskan trade-off-nya dengan kata sendiri, dan lolos review hari ke-7"
-      },
-      {
-        "id": "b",
-        "text": "Pernah menyalin potongan kodenya sekali dan berjalan di localhost"
-      },
-      {
-        "id": "c",
-        "text": "Menyimpan banyak bookmark artikel tentang topik tersebut"
-      }
+      "**`dhat-rs`** (heap profiler) atau `jemalloc` profiling — bukan menebak dari waktu wall-clock saja",
+      "`cargo clippy --pedantic`",
+      "`rustfmt --check`",
+      "`cargo doc --open`"
     ],
-    "answer": "a",
-    "explanation": "Standar Mastery Gate ArchForge menggabungkan praktik tanpa hint, teknik Feynman (jelaskan ulang), dan retensi FSRS hari ke-7."
+    "answer": 0,
+    "explanation": "`dhat-rs` melacak jumlah blok, total byte dialokasikan, dan puncak heap per call stack sehingga kamu tahu persis alokasi mana yang paling mahal.",
+    "hints": [
+      "Tinjau ulang model mental & contoh kode produksi pada materi utama.",
+      "Fokus pada kontrak compiler/hardware yang sebenarnya terjadi di balik layar."
+    ]
   },
   {
     "id": "kotlin-exp-13-arsitektur-android-viewmodel-dan-uni-q01",

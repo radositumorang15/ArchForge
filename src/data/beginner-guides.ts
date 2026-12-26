@@ -2,6 +2,7 @@ import { FONDASI_GUIDES } from "./guides-fondasi";
 import { PYTHON_GUIDES } from "./guides-python";
 import { RUST_CORE_GUIDES } from "./guides-rust-core";
 import { RUST_ADVANCED_GUIDES } from "./guides-rust-advanced";
+import { RUST_EXPERT_GUIDES } from "./guides-rust-expert";
 import { DSA_GUIDES } from "./guides-dsa";
 import { SD_GUIDES } from "./guides-sd";
 import { ARSITEK_GUIDES } from "./guides-arsitek";
@@ -28,6 +29,7 @@ const BASE_GUIDES: Record<string, string> = {
   ...PYTHON_GUIDES,
   ...RUST_CORE_GUIDES,
   ...RUST_ADVANCED_GUIDES,
+  ...RUST_EXPERT_GUIDES,
   ...DSA_GUIDES,
   ...SD_GUIDES,
   ...ARSITEK_GUIDES,
