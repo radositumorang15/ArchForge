@@ -96,7 +96,7 @@ export default async function LandingPage() {
             <p className="text-base sm:text-lg text-white/70 max-w-xl leading-relaxed">
               Platform belajar interaktif berbahasa Indonesia mencakup <strong>15 track</strong> dari{" "}
               <strong>Python, Rust, Kotlin, Flutter, Web, Database, DevOps, hingga Cyber Security</strong>{" "}
-              — lengkap dengan eksekusi kode live 4 bahasa, 300 lab visual interaktif, simulator
+              — lengkap dengan eksekusi kode live 4 bahasa, 126 simulasi visual interaktif, simulator
               System Design, dan pengulangan berjarak (FSRS).
             </p>
 
