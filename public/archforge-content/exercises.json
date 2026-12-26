@@ -27271,8 +27271,8 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
-    "points": 25,
+    "difficulty": 1,
+    "points": 15,
     "srs": true,
     "prompt": "Cara paling efektif mencegah SQL Injection (OWASP A05) di backend adalah?",
     "options": [
@@ -27299,8 +27299,8 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
-    "points": 25,
+    "difficulty": 1,
+    "points": 15,
     "srs": true,
     "prompt": "Di OWASP Top 10:2025, mengembalikan stack trace database lengkap ke respons HTTP 500 klien termasuk kategori?",
     "options": [
@@ -27327,26 +27327,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 1,
-    "points": 15,
+    "difficulty": 2,
+    "points": 20,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Header HTTP mana yang paling kuat membatasi sumber script yang boleh dieksekusi browser untuk memitigasi **XSS**?",
     "options": [
       {
         "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
+        "text": "Content-Security-Policy (CSP)"
       },
       {
         "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
+        "text": "X-Powered-By"
       },
       {
         "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
+        "text": "Accept-Language"
       }
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": "a",
+    "explanation": "CSP membatasi asal eksekusi JavaScript dan memblokir inline script tak tepercaya."
   },
   {
     "id": "cyber-k10-keamanan-web-01-q04",
@@ -27358,23 +27358,23 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Bagaimana cara mencegah **XXE (XML External Entity)** jika aplikasi wajib memproses input XML?",
     "options": [
       {
         "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
+        "text": "Nonaktifkan DTD dan resolusi external entity pada XML parser (atau beralih ke JSON)"
       },
       {
         "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
+        "text": "Ubah ekstensi file menjadi .txt"
       },
       {
         "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
+        "text": "Tambahkan komentar HTML di awal XML"
       }
     ],
     "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "explanation": "Mematikan DTD & external entity langsung menutup celah pembacaan file lokal dan SSRF lewat XML."
   },
   {
     "id": "cyber-k10-keamanan-web-01-q05",
@@ -27383,26 +27383,26 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 2,
-    "points": 20,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers\" dengan konsep CIA dan hak akses minimal?",
+    "prompt": "Mengapa menyisipkan input user langsung ke string template server (seperti `render_template_string(user_input)`) memicu **SSTI**?",
     "options": [
       {
         "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
+        "text": "Template engine mengeksekusi ekspresi `{{ ... }}` di sisi server sehingga bisa berujung Remote Code Execution (RCE)"
       },
       {
         "id": "b",
-        "text": "Keputusan pada OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers secara langsung memengaruhi perilaku CIA dan kualitas hak akses minimal"
+        "text": "Hanya membuat font menjadi tebal"
       },
       {
         "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
+        "text": "Mengubah metode HTTP GET menjadi HEAD"
       }
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (CIA, hak akses minimal, jaringan, verifikasi input)."
+    "answer": "a",
+    "explanation": "Selalu kirim input user sebagai variabel data ke template statis, bukan merangkainya ke string template."
   },
   {
     "id": "cyber-k10-keamanan-web-01-q06",
@@ -27414,23 +27414,23 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"OWASP Top 10:2025 (A01â€“A10), XSS, CSRF & Security Headers\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Parameter `?file=../../etc/passwd` berhasil membaca file sistem karena tidak ada validasi path. Celah ini dan mitigasinya adalah?",
     "options": [
       {
         "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
+        "text": "Path Traversal — mitigasi dengan normalisasi `path.resolve` + pastikan tetap di dalam folder dasar atau gunakan ID acak"
       },
       {
         "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
+        "text": "CORS Misconfiguration — mitigasi dengan `Access-Control-Allow-Origin: *`"
       },
       {
         "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
+        "text": "Clickjacking — mitigasi dengan warna gelap"
       }
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": "a",
+    "explanation": "Selalu verifikasi path hasil normalisasi diawali direktori yang diizinkan, atau petakan file lewat ID database."
   },
   {
     "id": "cyber-k10-keamanan-web-01-q07",
@@ -27439,8 +27439,8 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 3,
-    "points": 25,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
     "prompt": "Serangan **SSRF** (*Server-Side Request Forgery*) pada aplikasi cloud sering menargetkan alamat internal apa, dan bagaimana cara menutupnya?",
     "options": [
@@ -27467,8 +27467,8 @@
     "kind": "mcq",
     "level": "advanced",
     "tier": 3,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 5,
+    "points": 35,
     "srs": true,
     "prompt": "Mengapa memanggil `pickle.loads()` pada data yang dikirim pengguna dari browser sangat berbahaya?",
     "options": [
@@ -54602,23 +54602,23 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Threat hunting dan detection engineering\"?",
+    "prompt": "Apa perbedaan utama **Threat Hunting** dibanding triase alert SOC biasa?",
     "options": [
       {
         "id": "a",
-        "text": "CIA, hak akses minimal, jaringan, verifikasi input"
+        "text": "Threat hunting bersifat proaktif berbasis hipotesis untuk mencari ancaman yang lolos dari alert otomatis"
       },
       {
         "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
+        "text": "Threat hunting menunggu laporan pelanggan dulu"
       },
       {
         "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
+        "text": "Threat hunting tidak memakai log sama sekali"
       }
     ],
     "answer": "a",
-    "explanation": "Materi \"Threat hunting dan detection engineering\" bertumpu langsung pada fundamental track ini: CIA, hak akses minimal, jaringan, verifikasi input."
+    "explanation": "Hunter secara proaktif menguji hipotesis (mis. teknik MITRE ATT&CK tertentu) pada telemetri EDR/SIEM."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q02",
@@ -54630,23 +54630,23 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Threat hunting dan detection engineering\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Bagian `logsource` pada aturan **Sigma (YAML)** berfungsi untuk menentukan?",
     "options": [
       {
         "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
+        "text": "Jenis dan sumber telemetri log yang dipantau (mis. Windows process_creation, Linux auth, proxy)"
       },
       {
         "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
+        "text": "Warna tema UI dashboard"
       },
       {
         "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
+        "text": "Password admin SIEM"
       }
     ],
     "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "explanation": "`logsource` memetakan aturan Sigma ke skema indeks SIEM tujuan saat konversi."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q03",
@@ -54655,26 +54655,26 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 1,
-    "points": 15,
+    "difficulty": 2,
+    "points": 20,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Threat hunting dan detection engineering\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa eksekusi `powershell.exe -EncodedCommand ...` sering dijadikan indikator deteksi awal di SOC?",
     "options": [
       {
         "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
+        "text": "Penyerang sering menyamarkan payload berbahaya dengan Base64 agar lolos pemeriksaan string biasa"
       },
       {
         "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
+        "text": "PowerShell tidak bisa berjalan di Windows"
       },
       {
         "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
+        "text": "EncodedCommand hanya untuk update driver printer"
       }
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": "a",
+    "explanation": "Deteksi argumen `-enc` / `-EncodedCommand` ditambah Script Block Logging (Event ID 4104) mengungkap payload tersamarkan."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q04",
@@ -54686,23 +54686,23 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Threat hunting dan detection engineering\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Apa penyebab utama **Alert Fatigue** di tim SOC dan bagaimana Detection Engineer mengatasinya?",
     "options": [
       {
         "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
+        "text": "Aturan terlalu berisik (banyak false positive); atasi dengan tuning pengecualian (filter) dan uji data baseline"
       },
       {
         "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
+        "text": "Terlalu sedikit log yang dikumpulkan"
       },
       {
         "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
+        "text": "Mematikan SIEM setiap akhir pekan"
       }
     ],
     "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "explanation": "Aturan deteksi berkualitas tinggi menyeimbangkan sensitivitas (true positive) dan presisi (false positive rendah)."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q05",
@@ -54711,26 +54711,26 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 2,
-    "points": 20,
+    "difficulty": 3,
+    "points": 25,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Threat hunting dan detection engineering\" dengan konsep CIA dan hak akses minimal?",
+    "prompt": "Dalam **Pyramid of Pain**, indikator mana yang paling sulit diubah oleh penyerang sehingga paling bernilai dideteksi?",
     "options": [
       {
         "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
+        "text": "TTPs (Tactics, Techniques, and Procedures — perilaku serangan)"
       },
       {
         "id": "b",
-        "text": "Keputusan pada Threat hunting dan detection engineering secara langsung memengaruhi perilaku CIA dan kualitas hak akses minimal"
+        "text": "Hash MD5 file tunggal"
       },
       {
         "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
+        "text": "Satu alamat IP sementara"
       }
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (CIA, hak akses minimal, jaringan, verifikasi input)."
+    "answer": "a",
+    "explanation": "Penyerang mudah mengganti IP atau recompile hash dalam 1 detik, tapi mengubah perilaku TTP jauh lebih mahal."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q06",
@@ -54742,23 +54742,23 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Threat hunting dan detection engineering\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Dalam alur *Detection-as-Code*, apa yang diuji otomatis di CI sebelum aturan Sigma baru di-deploy ke SIEM produksi?",
     "options": [
       {
         "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
+        "text": "Validasi sintaks YAML, konversi ke query SIEM, serta unit test dengan log sampel positif & negatif"
       },
       {
         "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
+        "text": "Mengirim email ke semua karyawan"
       },
       {
         "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
+        "text": "Menghapus seluruh log 30 hari terakhir"
       }
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": "a",
+    "explanation": "CI memastikan aturan baru valid secara sintaks dan tidak memicu badai false positive di produksi."
   },
   {
     "id": "cyber-security-exp-17-threat-hunting-dan-detection-enginee-q07",
@@ -54767,8 +54767,8 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 3,
-    "points": 25,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
     "prompt": "Apa keuntungan utama menulis aturan deteksi memakai format **Sigma Rules (YAML)** dalam pendekatan *Detection-as-Code*?",
     "options": [
@@ -54795,8 +54795,8 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 5,
+    "points": 35,
     "srs": true,
     "prompt": "Alat apa yang lazim dipakai tim Blue Team di lab terisolasi untuk memverifikasi apakah aturan Sigma benar-benar memicu alert MITRE ATT&CK?",
     "options": [
@@ -55050,23 +55050,23 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Prasyarat • Mudah] Pilar fundamental mana yang paling langsung mendasari materi \"Keamanan Active Directory dan identitas enterprise\"?",
+    "prompt": "Protokol autentikasi modern berbasis tiket (TGT & Service Ticket) yang menjadi standar utama di Active Directory adalah?",
     "options": [
       {
         "id": "a",
-        "text": "CIA, hak akses minimal, jaringan, verifikasi input"
+        "text": "Kerberos"
       },
       {
         "id": "b",
-        "text": "Menghafal warna tombol tanpa tahu alur data"
+        "text": "FTP"
       },
       {
         "id": "c",
-        "text": "Menghindari pengujian otomatis sepenuhnya"
+        "text": "ICMP"
       }
     ],
     "answer": "a",
-    "explanation": "Materi \"Keamanan Active Directory dan identitas enterprise\" bertumpu langsung pada fundamental track ini: CIA, hak akses minimal, jaringan, verifikasi input."
+    "explanation": "Kerberos memakai tiket terenkripsi (TGT/TGS) sehingga password tidak dikirim berulang kali di jaringan."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q02",
@@ -55078,23 +55078,23 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Fundamental • Mudah] Mengapa memahami cara kerja di balik layar \"Keamanan Active Directory dan identitas enterprise\" lebih penting daripada sekadar menyalin contoh kode?",
+    "prompt": "Apa fungsi utama **GPO (Group Policy Object)** di lingkungan Active Directory?",
     "options": [
       {
         "id": "a",
-        "text": "Agar bisa men-debug error tak terduga dan beradaptasi saat tool/versi berubah"
+        "text": "Mendistribusikan kebijakan konfigurasi & hardening keamanan secara terpusat ke komputer/user domain"
       },
       {
         "id": "b",
-        "text": "Supaya kode menjadi 10× lebih panjang tanpa alasan"
+        "text": "Menggantikan database PostgreSQL"
       },
       {
         "id": "c",
-        "text": "Agar tidak perlu membaca dokumentasi resmi lagi"
+        "text": "Mengkompilasi kode Rust"
       }
     ],
     "answer": "a",
-    "explanation": "Tool berubah cepat, tetapi fundamental tetap berlaku dan menjadi kompas saat debugging."
+    "explanation": "GPO mengelola kebijakan password, firewall, audit logging, dan pembatasan hak akses di seluruh mesin domain."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q03",
@@ -55106,23 +55106,23 @@
     "difficulty": 1,
     "points": 15,
     "srs": true,
-    "prompt": "[Konsep • Mudah] Dalam alur belajar ArchForge untuk \"Keamanan Active Directory dan identitas enterprise\", langkah apa yang dilakukan tepat setelah melihat contoh terurai?",
+    "prompt": "Mengapa organisasi berusaha menonaktifkan **NTLMv1** dan membatasi NTLM di Active Directory?",
     "options": [
       {
         "id": "a",
-        "text": "Langsung lompat ke sertifikat tanpa latihan"
+        "text": "Rentan serangan Pass-the-Hash dan NTLM Relay"
       },
       {
         "id": "b",
-        "text": "Menulis/memecahkan sendiri dari nol tanpa salin-tempel, lalu uji ubah-rusak-perbaiki"
+        "text": "Karena NTLM hanya berjalan di Linux"
       },
       {
         "id": "c",
-        "text": "Menutup editor tanpa mencatat poin kunci"
+        "text": "Karena NTLM lebih kuat dari Kerberos AES-256"
       }
     ],
-    "answer": "b",
-    "explanation": "Mengetik sendiri dari nol (active recall) dan merusak-memperbaiki lab membangun intuisi nyata."
+    "answer": "a",
+    "explanation": "NTLM memakai challenge-response lama yang mudah disalahgunakan untuk relay dan pass-the-hash."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q04",
@@ -55134,23 +55134,23 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Praktik • Sedang] Saat menguji implementasi \"Keamanan Active Directory dan identitas enterprise\" di lab, kondisi batas (edge case) apa yang wajib diperiksa lebih dulu?",
+    "prompt": "Serangan **AS-REP Roasting** memanfaatkan konfigurasi lemah yang mana pada akun Active Directory?",
     "options": [
       {
         "id": "a",
-        "text": "Input kosong, nilai ekstrem, kesalahan tipe/izin, dan kegagalan dependensi"
+        "text": "Opsi 'Do not require Kerberos preauthentication' aktif pada akun user"
       },
       {
         "id": "b",
-        "text": "Hanya 1 contoh input paling ideal (happy path)"
+        "text": "MFA Hardware FIDO2 aktif"
       },
       {
         "id": "c",
-        "text": "Tidak perlu uji batas selama tidak ada warning warna kuning"
+        "text": "Akun menggunakan gMSA"
       }
     ],
     "answer": "a",
-    "explanation": "Mayoritas bug produksi muncul di edge case yang tidak tercakup pada happy path."
+    "explanation": "Tanpa Kerberos pre-authentication, siapa saja bisa meminta AS-REP terenkripsi untuk di-crack offline."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q05",
@@ -55162,23 +55162,23 @@
     "difficulty": 2,
     "points": 20,
     "srs": true,
-    "prompt": "[Analisis • Sedang] Bagaimana hubungan antara \"Keamanan Active Directory dan identitas enterprise\" dengan konsep CIA dan hak akses minimal?",
+    "prompt": "Apa yang dilakukan serangan **DCSync** pada Active Directory, dan Event ID Windows apa yang perlu dipantau?",
     "options": [
       {
         "id": "a",
-        "text": "Tidak saling berhubungan sama sekali"
+        "text": "Akun berizin replikasi meniru Domain Controller untuk menyedot hash password; pantau Event ID 4662 & audit ACL replikasi"
       },
       {
         "id": "b",
-        "text": "Keputusan pada Keamanan Active Directory dan identitas enterprise secara langsung memengaruhi perilaku CIA dan kualitas hak akses minimal"
+        "text": "Mengganti wallpaper desktop; pantau Event ID 100"
       },
       {
         "id": "c",
-        "text": "Hanya relevan jika aplikasi memiliki tepat 1 pengguna"
+        "text": "Menghapus file CSS di browser"
       }
     ],
-    "answer": "b",
-    "explanation": "Di setiap track, topik lanjutan selalu merupakan penerapan atau trade-off dari fundamental (CIA, hak akses minimal, jaringan, verifikasi input)."
+    "answer": "a",
+    "explanation": "Izin `DS-Replication-Get-Changes-All` hanya boleh dimiliki Domain Controller resmi."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q06",
@@ -55190,23 +55190,23 @@
     "difficulty": 3,
     "points": 25,
     "srs": true,
-    "prompt": "[Debugging • Sedang] Kamu sengaja merusak 1 asumsi di lab \"Keamanan Active Directory dan identitas enterprise\" lalu error muncul. Strategi perbaikan paling tepat adalah?",
+    "prompt": "Celah **AD CS (ESC1)** memungkinkan penyerang memalsukan identitas Domain Admin ketika?",
     "options": [
       {
         "id": "a",
-        "text": "Sembunyikan error dengan try/catch kosong agar terlihat berjalan"
+        "text": "Template sertifikat mengizinkan pemohon rendah mengisi SAN bebas (*Enrollee Supplies Subject*) tanpa persetujuan manager"
       },
       {
         "id": "b",
-        "text": "Telusuri akar penyebab, perbaiki invariant-nya, lalu kunci dengan regression test"
+        "text": "Sertifikat HTTPS expired 1 hari"
       },
       {
         "id": "c",
-        "text": "Restart laptop dan berharap error hilang sendiri"
+        "text": "DNS memakai Cloudflare"
       }
     ],
-    "answer": "b",
-    "explanation": "Menelan error hanya menunda kerusakan lebih parah; perbaiki akar masalah dan kunci dengan tes otomatis."
+    "answer": "a",
+    "explanation": "Audit template AD CS (mis. Locksmith) dan matikan *Enrollee Supplies Subject* yang tidak diperlukan."
   },
   {
     "id": "cyber-security-exp-19-keamanan-active-directory-dan-identi-q07",
@@ -55215,8 +55215,8 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 3,
-    "points": 25,
+    "difficulty": 4,
+    "points": 30,
     "srs": true,
     "prompt": "Bagaimana cara pertahanan paling efektif menutup serangan **Kerberoasting** pada akun layanan Active Directory?",
     "options": [
@@ -55243,8 +55243,8 @@
     "kind": "mcq",
     "level": "expert",
     "tier": 4,
-    "difficulty": 4,
-    "points": 30,
+    "difficulty": 5,
+    "points": 35,
     "srs": true,
     "prompt": "Bagaimana tim Blue Team memanfaatkan **BloodHound** secara defensif pada lingkungan Active Directory?",
     "options": [
